@@ -1,0 +1,56 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "pnpm",
+    "analytics": "3870b739-b9c7-4ec6-b17e-ed512e21da97"
+  },
+  "newProjectRoot": "projects",
+  "projects": {
+    "@minerva-scholar/ui": {
+      "projectType": "library",
+      "root": "projects/minerva-scholar/ui",
+      "sourceRoot": "projects/minerva-scholar/ui",
+      "prefix": "mnv",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "projects/minerva-scholar/ui/tsconfig.lib.json",
+            "outputPath": "dist/minerva-scholar/ui"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "projects/minerva-scholar/ui/tsconfig.spec.json"
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": "projects/minerva-scholar/ui/.storybook",
+            "browserTarget": "@minerva-scholar/ui:build",
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": "projects/minerva-scholar/ui/.storybook",
+            "browserTarget": "@minerva-scholar/ui:build",
+            "outputDir": "storybook-static"
+          }
+        }
+      }
+    }
+  }
+}
