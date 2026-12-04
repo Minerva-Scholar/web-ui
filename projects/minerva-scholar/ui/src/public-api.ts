@@ -25,3 +25,6 @@ export type {
   MnvValidationMessageFn,
   MnvValidationMessages,
 } from './lib/components/form-field';
+
+export { MnvInputDirective } from './lib/components/input';
+export type { MnvInputSize } from './lib/components/input';
