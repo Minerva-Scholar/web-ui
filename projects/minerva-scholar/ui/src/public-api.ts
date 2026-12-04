@@ -13,3 +13,15 @@ export type {
   MnvButtonVariant,
   MnvIconButtonVariant,
 } from './lib/components/button';
+
+export {
+  MNV_FORM_FIELD_CONTROL,
+  MNV_FORM_FIELD_STATE,
+  MnvFormFieldComponent,
+} from './lib/components/form-field';
+export type {
+  MnvFormFieldControl,
+  MnvFormFieldState,
+  MnvValidationMessageFn,
+  MnvValidationMessages,
+} from './lib/components/form-field';
