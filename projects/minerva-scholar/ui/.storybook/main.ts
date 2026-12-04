@@ -7,6 +7,8 @@ export default defineMain({
     '../src/stories/foundations/borders.stories.ts',
     '../src/stories/foundations/spacing.stories.ts',
     '../src/stories/layout/grid.stories.ts',
+    '../src/stories/components/icon.mdx',
+    '../src/stories/components/icon.stories.ts',
   ],
   addons: [
     '@chromatic-com/storybook',
