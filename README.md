@@ -14,6 +14,7 @@ Biblioteca de Design System do **Minerva-Scholar**, construída em **Angular 22*
 
 ## Estrutura
 
+- `docs/CONTRIBUTING.md` — regras oficiais de implementação, estilização, testes e documentação no Storybook.
 - `projects/minerva-scholar/ui/styles/` — `tokens.css` (variáveis `--mnv-*`) e `theme.css` (mapeamento `@theme` do Tailwind v4 com nomes limpos).
 - `projects/minerva-scholar/ui/src/lib/` — utilitários (`cn`), diretivas de layout (`mnvGrid`) e componentes do Design System.
 - `projects/minerva-scholar/ui/src/stories/` e `.storybook/` — documentação viva e vitrine interativa no **Storybook**.
