@@ -1,0 +1,36 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as AvatarStories from './avatar.stories';
+
+<Meta of={AvatarStories} />
+
+# Avatar
+
+Componente `<mnv-avatar>` para representar pessoas, perfis ou entidades por meio de foto, iniciais automáticas ou ícone.
+
+## Uso básico
+
+Informe `src` para exibir uma foto com fallback automático para as iniciais de `name`. Quando não há foto nem nome, o componente exibe o ícone informado em `icon` ou o ícone padrão `user`.
+
+<Canvas of={AvatarStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e formatos
+
+`size` aceita `sm`, `md` (padrão) e `lg`; `shape` aceita `circle` (padrão) e `rounded`. Para personalizar cores semânticas de destaque, passe classes utilitárias como `bg-accent-soft text-accent-soft-fg`.
+
+<Canvas of={AvatarStories.SizesAndShapes} />
+
+## Propriedades
+
+<Canvas of={AvatarStories.Playground} />
+<Controls of={AvatarStories.Playground} />
+
+## Acessibilidade
+
+- Quando exibe uma imagem, o elemento `<img>` recebe `[alt]` resolvido a partir de `alt` ou, por fallback, de `name`.
+- Quando exibe iniciais ou ícone com `name` ou `alt` preenchido, o host aplica `role="img"` e `aria-label`.
+- Quando não há `name` nem `alt` no modo de ícone, o avatar é tratado como decorativo com `aria-hidden="true"`.
+
+## Quando não usar
+
+- Para exibir um ícone isolado sem moldura de perfil: use o componente `Icon` (`mnv-icon`).
+- Para ações clicáveis apenas com ícone: use `Icon Button` (`mnvIconButton`).
