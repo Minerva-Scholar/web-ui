@@ -9,6 +9,10 @@ export default defineMain({
     '../src/stories/layout/grid.stories.ts',
     '../src/stories/components/icon.mdx',
     '../src/stories/components/icon.stories.ts',
+    '../src/stories/components/button.mdx',
+    '../src/stories/components/button.stories.ts',
+    '../src/stories/components/icon-button.mdx',
+    '../src/stories/components/icon-button.stories.ts',
   ],
   addons: [
     '@chromatic-com/storybook',
