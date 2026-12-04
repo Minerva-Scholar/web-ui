@@ -13,6 +13,10 @@ export default defineMain({
     '../src/stories/components/button.stories.ts',
     '../src/stories/components/icon-button.mdx',
     '../src/stories/components/icon-button.stories.ts',
+    '../src/stories/components/form-field.mdx',
+    '../src/stories/components/form-field.stories.ts',
+    '../src/stories/components/input.mdx',
+    '../src/stories/components/input.stories.ts',
   ],
   addons: [
     '@chromatic-com/storybook',
