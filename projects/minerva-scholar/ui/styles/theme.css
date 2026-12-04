@@ -44,11 +44,13 @@
   --color-background: var(--mnv-bg);
   --color-surface: var(--mnv-surface);
   --color-surface-muted: var(--mnv-surface-muted);
+  --background-color-surface-hover: var(--mnv-surface-hover);
 
   --color-foreground: var(--mnv-fg);
   --color-muted: var(--mnv-muted-fg);
 
   --border-color-default: var(--mnv-border);
+  --border-color-hover: var(--mnv-border-hover);
 
   --background-color-inverted: var(--mnv-surface-inverted);
   --text-color-inverted: var(--mnv-surface-inverted-fg);
@@ -59,8 +61,10 @@
   --border-color-disabled: var(--mnv-disabled-border);
 
   --color-primary: var(--mnv-primary);
+  --background-color-primary-hover: var(--mnv-primary-hover);
   --color-primary-fg: var(--mnv-primary-fg);
   --color-primary-soft: var(--mnv-primary-soft);
+  --background-color-primary-soft-hover: var(--mnv-primary-soft-hover);
   --color-primary-soft-fg: var(--mnv-primary-soft-fg);
 
   --color-accent: var(--mnv-accent);
@@ -79,6 +83,7 @@
   --color-warning-soft-fg: var(--mnv-warning-soft-fg);
 
   --color-destructive: var(--mnv-destructive);
+  --background-color-destructive-hover: var(--mnv-destructive-hover);
   --color-destructive-fg: var(--mnv-destructive-fg);
   --color-destructive-soft: var(--mnv-destructive-soft);
   --color-destructive-soft-fg: var(--mnv-destructive-soft-fg);

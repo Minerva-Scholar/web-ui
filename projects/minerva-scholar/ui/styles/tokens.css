@@ -40,6 +40,7 @@
   --mnv-bg: #fafafa;
   --mnv-surface: #ffffff;
   --mnv-surface-muted: #f4f4f5;
+  --mnv-surface-hover: #e4e4e7;
   --mnv-surface-inverted: #f4f4f5;
   --mnv-surface-inverted-fg: #18181b;
   --mnv-surface-inverted-border: #e4e4e7;
@@ -47,14 +48,17 @@
   --mnv-fg: #18181b;
   --mnv-muted-fg: #52525b;
   --mnv-border: #e4e4e7;
+  --mnv-border-hover: #a1a1aa;
 
   --mnv-disabled-bg: #f4f4f5;
   --mnv-disabled-fg: #a1a1aa;
   --mnv-disabled-border: #e4e4e7;
 
   --mnv-primary: #18181b;
+  --mnv-primary-hover: #3f3f46;
   --mnv-primary-fg: #fafafa;
   --mnv-primary-soft: #e4e4e7;
+  --mnv-primary-soft-hover: #d4d4d8;
   --mnv-primary-soft-fg: #18181b;
 
   --mnv-accent: #52525b;
@@ -74,6 +78,7 @@
   --mnv-warning-soft-fg: #92400e;
 
   --mnv-destructive: #dc2626;
+  --mnv-destructive-hover: #b91c1c;
   --mnv-destructive-fg: #ffffff;
   --mnv-destructive-soft: #fee2e2;
   --mnv-destructive-soft-fg: #991b1b;
@@ -122,6 +127,7 @@
   --mnv-bg: #000000;
   --mnv-surface: #0c0c0e;
   --mnv-surface-muted: #16161a;
+  --mnv-surface-hover: #27272a;
   --mnv-surface-inverted: #050506;
   --mnv-surface-inverted-fg: #fafafa;
   --mnv-surface-inverted-border: #242428;
@@ -129,14 +135,17 @@
   --mnv-fg: #fafafa;
   --mnv-muted-fg: #a1a1aa;
   --mnv-border: #242428;
+  --mnv-border-hover: #52525b;
 
   --mnv-disabled-bg: #18181b;
   --mnv-disabled-fg: #52525b;
   --mnv-disabled-border: #27272a;
 
   --mnv-primary: #f4f4f5;
+  --mnv-primary-hover: #d4d4d8;
   --mnv-primary-fg: #000000;
   --mnv-primary-soft: #242428;
+  --mnv-primary-soft-hover: #3f3f46;
   --mnv-primary-soft-fg: #f4f4f5;
 
   --mnv-accent: #a1a1aa;
@@ -186,6 +195,7 @@
   --mnv-bg: #f4f7f9;
   --mnv-surface: #ffffff;
   --mnv-surface-muted: #eef3f7;
+  --mnv-surface-hover: #dce4ec;
   --mnv-surface-inverted: #1e1b4b;
   --mnv-surface-inverted-fg: #f8fafc;
   --mnv-surface-inverted-border: #312e81;
@@ -193,14 +203,17 @@
   --mnv-fg: #0f172a;
   --mnv-muted-fg: #475569;
   --mnv-border: #dce4ec;
+  --mnv-border-hover: #94a3b8;
 
   --mnv-disabled-bg: #e2e8f0;
   --mnv-disabled-fg: #94a3b8;
   --mnv-disabled-border: #cbd5e1;
 
   --mnv-primary: #0d9488;
+  --mnv-primary-hover: #0f766e;
   --mnv-primary-fg: #ffffff;
   --mnv-primary-soft: #ccfbf1;
+  --mnv-primary-soft-hover: #99f6e4;
   --mnv-primary-soft-fg: #115e59;
 
   --mnv-accent: #4f46e5;
@@ -214,6 +227,7 @@
   --mnv-bg: #000000;
   --mnv-surface: #0c0c0e;
   --mnv-surface-muted: #16161a;
+  --mnv-surface-hover: #27272a;
   --mnv-surface-inverted: #050506;
   --mnv-surface-inverted-fg: #fafafa;
   --mnv-surface-inverted-border: #242428;
@@ -221,14 +235,17 @@
   --mnv-fg: #fafafa;
   --mnv-muted-fg: #a1a1aa;
   --mnv-border: #242428;
+  --mnv-border-hover: #52525b;
 
   --mnv-disabled-bg: #18181b;
   --mnv-disabled-fg: #52525b;
   --mnv-disabled-border: #27272a;
 
   --mnv-primary: #2dd4bf;
+  --mnv-primary-hover: #14b8a6;
   --mnv-primary-fg: #042f2e;
   --mnv-primary-soft: #134e4a;
+  --mnv-primary-soft-hover: #115e59;
   --mnv-primary-soft-fg: #99f6e4;
 
   --mnv-accent: #818cf8;
