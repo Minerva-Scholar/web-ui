@@ -19,6 +19,8 @@ export default defineMain({
     '../src/stories/components/input.stories.ts',
     '../src/stories/components/avatar.mdx',
     '../src/stories/components/avatar.stories.ts',
+    '../src/stories/components/sidebar.mdx',
+    '../src/stories/components/sidebar.stories.ts',
   ],
   addons: [
     '@chromatic-com/storybook',

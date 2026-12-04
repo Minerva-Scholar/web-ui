@@ -1,0 +1,49 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SidebarStories from './sidebar.stories';
+
+<Meta of={SidebarStories} />
+
+# Sidebar
+
+Barra lateral de navegação composta por `mnv-sidebar`, controles contextuais (`mnv-sidebar-control`), grupos de itens (`mnv-sidebar-group`), itens interativos (`mnvSidebarItem` em `<a>` ou `<button>`), rodapé (`mnv-sidebar-footer`) e perfil de usuário (`mnv-sidebar-profile`).
+
+## Uso básico
+
+Importe os componentes do conjunto em `@minerva-scholar/ui`, configure o cabeçalho unificado com `title` e as propriedades de avatar (`avatarIcon`, `avatarName`, `avatarSrc` e `avatarShape`), e combine controles como busca ou seletores com grupos de navegação e perfil no rodapé.
+
+<Canvas of={SidebarStories.BasicUsage} sourceState="shown" />
+
+## Desktop, controles e modo colapsado
+
+Com `mode="desktop"`, a barra permanece fixa ao lado do conteúdo com transição suave de largura e pode ser recolhida via `[collapsed]="true"` ou pelo botão de recolher à direita do cabeçalho quando `collapsible` está habilitado. No modo compacto, o avatar permanece visível no topo e o botão de expandir fica oculto sob ele (revelado ao passar o cursor ou focar via teclado); `mnv-sidebar-control` recolhe seu conteúdo exibindo um botão de ícone que expande a barra ao clicar, grupos recolhíveis exibem divisores sutis e o perfil (`mnv-sidebar-profile`) com os itens do rodapé reduzem para sua forma compacta com `title` informativo.
+
+<Canvas of={SidebarStories.DesktopAndCollapsed} />
+
+## Navegação mobile
+
+Com `mode="mobile"` (ou `mode="responsive"` em telas menores), o componente renderiza uma barra superior com botão de menu à esquerda, o bloco fixo de marca (`avatar` + `title`) ao lado e o conteúdo de `mnv-sidebar-footer` em formato compacto à direita enquanto o drawer está fechado. Ao abrir o menu, o drawer desliza suavemente com backdrop, botão de fechamento, rodapé expandido no interior, fechamento automático ao clicar em um item (`closeOnClick`) e suporte à tecla `Esc`.
+
+<Canvas of={SidebarStories.MobileNavbar} />
+
+## Propriedades
+
+Abra a story **Playground** na barra lateral para testar a simulação em tela cheia sem margem externa usando as ferramentas do Storybook (**Viewport**, **Controls**, **Brand** e **Tema**).
+
+<Canvas of={SidebarStories.Playground} />
+<Controls of={SidebarStories.Playground} />
+
+## Acessibilidade
+
+- A região de navegação utiliza o landmark `<nav>` com `aria-label` configurável via `ariaLabel` (padrão `"Navegação principal"`).
+- Links ativos (`a[mnvSidebarItem][active]`) aplicam `aria-current="page"` para indicar a página corrente.
+- Grupos recolhíveis (`mnv-sidebar-group[collapsible]`) e o botão do menu mobile expõem `aria-expanded` e `aria-controls` vinculados ao contêiner controlado.
+- No modo mobile, o drawer fechado recebe `inert` e `aria-hidden="true"`, evitando foco por teclado fora da tela; quando aberto, assume `role="dialog"` e `aria-modal="true"`, podendo ser fechado pelo botão dedicado, clique no backdrop ou tecla `Esc`.
+- No modo compacto, os rótulos dos itens e os detalhes de `mnv-sidebar-profile` permanecem acessíveis para tecnologias assistivas e são espelhados no atributo `title` para visualização ao passar o cursor.
+- Botões compactos de `mnv-sidebar-control` aplicam `aria-label` e `title` a partir de `label`.
+- Itens desabilitados (`disabled`) assumem tokens neutros e têm cliques bloqueados.
+
+## Quando não usar
+
+- Para alternar apenas entre poucas visões dentro de uma mesma página ou seção: utilize abas (`Tabs`) ou navegação segmentada.
+- Para ações pontuais em barras de ferramentas ou cabeçalhos de tabela: utilize `Button` ou `Icon Button`.
+- Para exibir conteúdo contextual temporário de edição ou detalhes sem relação com a navegação global: utilize um `Dialog` ou painel lateral dedicado.

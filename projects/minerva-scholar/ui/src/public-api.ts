@@ -31,3 +31,15 @@ export type {
 
 export { MnvInputDirective } from './lib/components/input';
 export type { MnvInputSize } from './lib/components/input';
+
+export {
+  MNV_SIDEBAR_FOOTER_CONTEXT,
+  MNV_SIDEBAR_STATE,
+  MnvSidebarComponent,
+  MnvSidebarControlComponent,
+  MnvSidebarFooterComponent,
+  MnvSidebarGroupComponent,
+  MnvSidebarItemComponent,
+  MnvSidebarProfileComponent,
+} from './lib/components/sidebar';
+export type { MnvSidebarMode, MnvSidebarState } from './lib/components/sidebar';

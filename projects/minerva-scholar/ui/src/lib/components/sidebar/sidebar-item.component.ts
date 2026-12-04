@@ -1,0 +1,155 @@
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { injectButtonState, NgpButton } from 'ng-primitives/button';
+import { cn } from '../../utils/cn';
+import { MnvIconComponent, MnvIconWeight } from '../icon/icon.component';
+import { MNV_SIDEBAR_FOOTER_CONTEXT, MNV_SIDEBAR_STATE } from './sidebar.tokens';
+
+const ITEM_BASE_CLASSES =
+  'group flex items-center h-control-md rounded-default text-base font-sans transition-colors cursor-pointer no-underline select-none text-left overflow-hidden whitespace-nowrap focus-visible:focus-ring';
+const ITEM_COMPACT_LAYOUT_CLASSES = 'justify-center px-0 gap-0';
+const ITEM_EXPANDED_LAYOUT_CLASSES = 'justify-start px-3 gap-tight';
+const ITEM_DISABLED_CLASSES = 'bg-disabled text-disabled cursor-not-allowed';
+const ITEM_ACTIVE_CLASSES =
+  'bg-primary-soft text-primary-soft-fg font-medium hover:bg-primary-soft-hover';
+const ITEM_DEFAULT_CLASSES = 'text-foreground hover:bg-surface-hover';
+
+@Component({
+  selector: 'a[mnvSidebarItem], button[mnvSidebarItem]',
+  imports: [MnvIconComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [
+    {
+      directive: NgpButton,
+      inputs: ['disabled'],
+    },
+  ],
+  host: {
+    '[class]': 'hostClass()',
+    '[attr.type]': 'hostType()',
+    '[attr.aria-current]': 'hostAriaCurrent()',
+    '[attr.data-active]': 'active() ? "" : null',
+    '(click)': 'onClick()',
+  },
+  template: `
+    @if (icon(); as iconName) {
+      <mnv-icon [name]="iconName" [weight]="iconWeight()" size="md" class="shrink-0" />
+    }
+    <span #labelRef [class]="labelClass()">
+      <ng-content />
+    </span>
+  `,
+})
+export class MnvSidebarItemComponent {
+  private readonly buttonState = injectButtonState();
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
+  private readonly inFooter = inject(MNV_SIDEBAR_FOOTER_CONTEXT, { optional: true }) ?? false;
+  private readonly isAnchor = this.hostElement.tagName === 'A';
+  private readonly isButton = this.hostElement.tagName === 'BUTTON';
+
+  private readonly labelRef = viewChild<ElementRef<HTMLElement>>('labelRef');
+  private readonly labelText = signal('');
+
+  readonly icon = input<string | undefined>(undefined);
+  readonly iconWeight = input<MnvIconWeight>('regular');
+  readonly active = input(false, { transform: booleanAttribute });
+  readonly tooltip = input<string | undefined>(undefined);
+  readonly closeOnClick = input(true, { transform: booleanAttribute });
+  readonly type = input<'button' | 'submit' | 'reset'>('button');
+  readonly class = input<string>('');
+
+  protected readonly isDisabled = computed(() => this.buttonState().disabled() !== false);
+  protected readonly isNavbarCompact = computed(() =>
+    Boolean(this.inFooter && this.sidebarState?.isFooterInNavbar()),
+  );
+  protected readonly isCompact = computed(() =>
+    Boolean(this.sidebarState?.isCompact() || this.isNavbarCompact()),
+  );
+  protected readonly hostType = computed(() => (this.isButton ? this.type() : null));
+  protected readonly hostAriaCurrent = computed(() =>
+    this.active() && this.isAnchor ? 'page' : null,
+  );
+  protected readonly labelClass = computed(() => (this.isCompact() ? 'sr-only' : 'truncate'));
+
+  protected readonly hostClass = computed(() => {
+    const widthClasses = this.isNavbarCompact() ? 'w-control-md shrink-0' : 'w-full';
+    const layoutClasses = this.isCompact()
+      ? ITEM_COMPACT_LAYOUT_CLASSES
+      : ITEM_EXPANDED_LAYOUT_CLASSES;
+
+    const stateClasses = this.isDisabled()
+      ? ITEM_DISABLED_CLASSES
+      : this.active()
+        ? ITEM_ACTIVE_CLASSES
+        : ITEM_DEFAULT_CLASSES;
+
+    return cn(ITEM_BASE_CLASSES, widthClasses, layoutClasses, stateClasses, this.class());
+  });
+
+  constructor() {
+    const blockDisabledClick = (event: Event) => {
+      if (this.isDisabled()) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    };
+
+    this.hostElement.addEventListener('click', blockDisabledClick, { capture: true });
+    this.hostElement.addEventListener('auxclick', blockDisabledClick, { capture: true });
+
+    this.destroyRef.onDestroy(() => {
+      this.hostElement.removeEventListener('click', blockDisabledClick, { capture: true });
+      this.hostElement.removeEventListener('auxclick', blockDisabledClick, { capture: true });
+    });
+
+    effect((onCleanup) => {
+      const labelEl = this.labelRef()?.nativeElement;
+      if (!labelEl) {
+        return;
+      }
+
+      const syncText = () => this.labelText.set(labelEl.textContent?.trim() ?? '');
+      syncText();
+
+      if (typeof MutationObserver === 'undefined') {
+        return;
+      }
+
+      const observer = new MutationObserver(syncText);
+      observer.observe(labelEl, { childList: true, characterData: true, subtree: true });
+      onCleanup(() => observer.disconnect());
+    });
+
+    effect(() => {
+      const compact = this.isCompact();
+      const explicitTooltip = this.tooltip()?.trim();
+      const text = this.labelText();
+      const resolvedTitle = compact ? explicitTooltip || text || null : explicitTooltip || null;
+
+      if (resolvedTitle) {
+        this.hostElement.setAttribute('title', resolvedTitle);
+      } else {
+        this.hostElement.removeAttribute('title');
+      }
+    });
+  }
+
+  protected onClick(): void {
+    if (!this.isDisabled() && this.closeOnClick()) {
+      this.sidebarState?.closeMobile();
+    }
+  }
+}
