@@ -17,7 +17,14 @@
           "builder": "@angular/build:library",
           "options": {
             "tsConfig": "projects/minerva-scholar/ui/tsconfig.lib.json",
-            "outputPath": "dist/minerva-scholar/ui"
+            "outputPath": "dist/minerva-scholar/ui",
+            "assets": [
+              {
+                "glob": "**/*.css",
+                "input": "projects/minerva-scholar/ui/styles",
+                "output": "styles"
+              }
+            ]
           },
           "configurations": {
             "production": {},

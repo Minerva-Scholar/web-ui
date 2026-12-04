@@ -1,0 +1,238 @@
+/* ==========================================================================
+ * @minerva-scholar/ui — Design Tokens
+ * Base monocromática neutra (:root) + overrides por [data-brand] e [data-theme]
+ * ========================================================================== */
+
+:root {
+  /* Tipografia (Inter + JetBrains Mono) */
+  --mnv-font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --mnv-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Escala tipográfica */
+  --mnv-text-xs: 0.625rem;   /* 10px — etiquetas, badges, cabeçalhos técnicos */
+  --mnv-text-sm: 0.75rem;    /* 12px — rótulos, metadados, textos auxiliares */
+  --mnv-text-md: 0.875rem;   /* 14px — corpo padrão de UI */
+  --mnv-text-lg: 1rem;       /* 16px — subtítulos e cabeçalhos de card */
+  --mnv-text-xl: 1.25rem;    /* 20px — seções de destaque */
+  --mnv-text-2xl: 1.5rem;    /* 24px — título principal de página */
+
+  /* Raios de borda (design reto e técnico) */
+  --mnv-radius-none: 0px;
+  --mnv-radius-default: 2px;
+  --mnv-radius-lg: 4px;
+
+  /* Sombras */
+  --mnv-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --mnv-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.16);
+  --mnv-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.28);
+
+  /* Espaçamento semântico */
+  --mnv-space-tight: 0.5rem;    /* 8px */
+  --mnv-space-default: 1rem;    /* 16px (gutter padrão) */
+  --mnv-space-section: 1.5rem;  /* 24px */
+
+  /* Alturas de controles (padrão = lg 40px) */
+  --mnv-control-sm: 2rem;      /* 32px */
+  --mnv-control-md: 2.25rem;   /* 36px */
+  --mnv-control-lg: 2.5rem;    /* 40px */
+
+  /* Base Monocromática Cinza — Light */
+  --mnv-bg: #fafafa;
+  --mnv-surface: #ffffff;
+  --mnv-surface-muted: #f4f4f5;
+  --mnv-surface-inverted: #f4f4f5;
+  --mnv-surface-inverted-fg: #18181b;
+  --mnv-surface-inverted-border: #e4e4e7;
+
+  --mnv-fg: #18181b;
+  --mnv-muted-fg: #52525b;
+  --mnv-border: #e4e4e7;
+
+  --mnv-disabled-bg: #f4f4f5;
+  --mnv-disabled-fg: #a1a1aa;
+  --mnv-disabled-border: #e4e4e7;
+
+  --mnv-primary: #18181b;
+  --mnv-primary-fg: #fafafa;
+  --mnv-primary-soft: #e4e4e7;
+  --mnv-primary-soft-fg: #18181b;
+
+  --mnv-accent: #52525b;
+  --mnv-accent-fg: #ffffff;
+  --mnv-accent-soft: #f4f4f5;
+  --mnv-accent-soft-fg: #27272a;
+
+  /* Estados / Feedback (cores principais invariantes entre Light e Dark) */
+  --mnv-success: #16a34a;
+  --mnv-success-fg: #ffffff;
+  --mnv-success-soft: #dcfce7;
+  --mnv-success-soft-fg: #166534;
+
+  --mnv-warning: #d97706;
+  --mnv-warning-fg: #ffffff;
+  --mnv-warning-soft: #fef3c7;
+  --mnv-warning-soft-fg: #92400e;
+
+  --mnv-destructive: #dc2626;
+  --mnv-destructive-fg: #ffffff;
+  --mnv-destructive-soft: #fee2e2;
+  --mnv-destructive-soft-fg: #991b1b;
+
+  --mnv-info: #0284c7;
+  --mnv-info-fg: #ffffff;
+  --mnv-info-soft: #e0f2fe;
+  --mnv-info-soft-fg: #075985;
+
+  /* Espectro de cores auxiliares (--mnv-palette-*, independente de data-brand) */
+  --mnv-palette-gray: #64748b;
+  --mnv-palette-gray-soft: #f1f5f9;
+  --mnv-palette-gray-fg: #334155;
+
+  --mnv-palette-blue: #2563eb;
+  --mnv-palette-blue-soft: #dbeafe;
+  --mnv-palette-blue-fg: #1e40af;
+
+  --mnv-palette-purple: #7c3aed;
+  --mnv-palette-purple-soft: #ede9fe;
+  --mnv-palette-purple-fg: #5b21b6;
+
+  --mnv-palette-pink: #db2777;
+  --mnv-palette-pink-soft: #fce7f3;
+  --mnv-palette-pink-fg: #9d174d;
+
+  --mnv-palette-orange: #ea580c;
+  --mnv-palette-orange-soft: #ffedd5;
+  --mnv-palette-orange-fg: #9a3412;
+
+  --mnv-palette-yellow: #ca8a04;
+  --mnv-palette-yellow-soft: #fef9c3;
+  --mnv-palette-yellow-fg: #854d0e;
+
+  --mnv-palette-green: #059669;
+  --mnv-palette-green-soft: #d1fae5;
+  --mnv-palette-green-fg: #065f46;
+
+  --mnv-palette-cyan: #0891b2;
+  --mnv-palette-cyan-soft: #cffafe;
+  --mnv-palette-cyan-fg: #155e75;
+}
+
+/* Base Monocromática — Dark (preto sólido neutro) */
+[data-theme='dark'] {
+  --mnv-bg: #000000;
+  --mnv-surface: #0c0c0e;
+  --mnv-surface-muted: #16161a;
+  --mnv-surface-inverted: #050506;
+  --mnv-surface-inverted-fg: #fafafa;
+  --mnv-surface-inverted-border: #242428;
+
+  --mnv-fg: #fafafa;
+  --mnv-muted-fg: #a1a1aa;
+  --mnv-border: #242428;
+
+  --mnv-disabled-bg: #18181b;
+  --mnv-disabled-fg: #52525b;
+  --mnv-disabled-border: #27272a;
+
+  --mnv-primary: #f4f4f5;
+  --mnv-primary-fg: #000000;
+  --mnv-primary-soft: #242428;
+  --mnv-primary-soft-fg: #f4f4f5;
+
+  --mnv-accent: #a1a1aa;
+  --mnv-accent-fg: #000000;
+  --mnv-accent-soft: #242428;
+  --mnv-accent-soft-fg: #e4e4e7;
+
+  --mnv-success-soft: #14532d;
+  --mnv-success-soft-fg: #86efac;
+
+  --mnv-warning-soft: #78350f;
+  --mnv-warning-soft-fg: #fde68a;
+
+  --mnv-destructive-soft: #7f1d1d;
+  --mnv-destructive-soft-fg: #fca5a5;
+
+  --mnv-info-soft: #0c4a6e;
+  --mnv-info-soft-fg: #bae6fd;
+
+  --mnv-palette-gray-soft: #1e293b;
+  --mnv-palette-gray-fg: #cbd5e1;
+
+  --mnv-palette-blue-soft: #1e3a8a;
+  --mnv-palette-blue-fg: #93c5fd;
+
+  --mnv-palette-purple-soft: #4c1d95;
+  --mnv-palette-purple-fg: #c4b5fd;
+
+  --mnv-palette-pink-soft: #831843;
+  --mnv-palette-pink-fg: #f9a8d4;
+
+  --mnv-palette-orange-soft: #7c2d12;
+  --mnv-palette-orange-fg: #fdba74;
+
+  --mnv-palette-yellow-soft: #713f12;
+  --mnv-palette-yellow-fg: #fde047;
+
+  --mnv-palette-green-soft: #064e3b;
+  --mnv-palette-green-fg: #6ee7b7;
+
+  --mnv-palette-cyan-soft: #164e63;
+  --mnv-palette-cyan-fg: #67e8f9;
+}
+
+/* Brand Minerva (Turquesa Primário + Índigo Estrutural) — Light */
+[data-brand='minerva'] {
+  --mnv-bg: #f4f7f9;
+  --mnv-surface: #ffffff;
+  --mnv-surface-muted: #eef3f7;
+  --mnv-surface-inverted: #1e1b4b;
+  --mnv-surface-inverted-fg: #f8fafc;
+  --mnv-surface-inverted-border: #312e81;
+
+  --mnv-fg: #0f172a;
+  --mnv-muted-fg: #475569;
+  --mnv-border: #dce4ec;
+
+  --mnv-disabled-bg: #e2e8f0;
+  --mnv-disabled-fg: #94a3b8;
+  --mnv-disabled-border: #cbd5e1;
+
+  --mnv-primary: #0d9488;
+  --mnv-primary-fg: #ffffff;
+  --mnv-primary-soft: #ccfbf1;
+  --mnv-primary-soft-fg: #115e59;
+
+  --mnv-accent: #4f46e5;
+  --mnv-accent-fg: #ffffff;
+  --mnv-accent-soft: #e0e7ff;
+  --mnv-accent-soft-fg: #3730a3;
+}
+
+/* Brand Minerva — Dark (preto sólido neutro com destaques Turquesa + Índigo) */
+[data-brand='minerva'][data-theme='dark'] {
+  --mnv-bg: #000000;
+  --mnv-surface: #0c0c0e;
+  --mnv-surface-muted: #16161a;
+  --mnv-surface-inverted: #050506;
+  --mnv-surface-inverted-fg: #fafafa;
+  --mnv-surface-inverted-border: #242428;
+
+  --mnv-fg: #fafafa;
+  --mnv-muted-fg: #a1a1aa;
+  --mnv-border: #242428;
+
+  --mnv-disabled-bg: #18181b;
+  --mnv-disabled-fg: #52525b;
+  --mnv-disabled-border: #27272a;
+
+  --mnv-primary: #2dd4bf;
+  --mnv-primary-fg: #042f2e;
+  --mnv-primary-soft: #134e4a;
+  --mnv-primary-soft-fg: #99f6e4;
+
+  --mnv-accent: #818cf8;
+  --mnv-accent-fg: #09090b;
+  --mnv-accent-soft: #312e81;
+  --mnv-accent-soft-fg: #e0e7ff;
+}
