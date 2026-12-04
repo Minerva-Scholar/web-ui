@@ -58,10 +58,13 @@ Este documento define as convenções obrigatórias para criar componentes, dire
     - `title: 'Components/<Nome>'`
     - `argTypes` com descrições curtas e diretas em `pt-BR` e controles adequados (`select`, `boolean`, `text`).
     - Stories obrigatórias:
-      1. **`Playground`** (ou `Default`) — interativa com todas as props controláveis.
-      2. **Variantes / Tamanhos / Estados** — layout vertical limpo com `<hr class="border-default">` cobrindo `default`, `focus-ring`, `disabled` (cinza), `error` e `indeterminate` (*half-state*) quando aplicável.
+      1. **`BasicUsage`** (`tags: ['!dev']`) — exibida exclusivamente na seção `## Uso básico` do `.mdx` com `<Canvas sourceState="shown" />`, sem gerar item extra na sidebar.
+      2. **Variantes / Estados / Tamanhos** — matrizes compactas (`w-auto`) cobrindo `default`, `focus` (`focus-ring`), `loading`, `disabled` (cinza), `error` e `indeterminate` (*half-state*) quando aplicável.
+      3. **`Playground`** — sempre por último, interativa com controles para todas as props.
   - **`<nome>.mdx` (enxuto em `pt-BR`):**
-    - Usa blocos do `@storybook/addon-docs/blocks` (`Meta`, `Primary`, `Controls`, `Canvas`) com o estritamente necessário: **quando usar**, **quando não usar**, **regras de acessibilidade** e **exemplos de código reais** (exibindo classes Tailwind, nunca variáveis CSS `--mnv-*`).
+    - Usa blocos do `@storybook/addon-docs/blocks` (`Meta`, `Controls`, `Canvas`) com o estritamente necessário: **quando usar**, **quando não usar**, **regras de acessibilidade** e **exemplos de código reais** (exibindo classes Tailwind, nunca variáveis CSS `--mnv-*`).
+    - **Não revelar implementação interna:** as stories e os `.mdx` documentam exclusivamente a API pública e o comportamento esperado pelo consumidor — nunca cite detalhes internos (como `ng-primitives`, `hostDirectives`, `tailwind-merge`, etc.). A única exceção é `Icon`, que referencia o catálogo oficial do Phosphor Icons para consulta dos nomes de ícones.
+    - **Não citar tamanhos em pixels** nas stories de `Components/` — pixels pertencem apenas a `Foundations/`; em componentes, use apenas nomes de variantes/tamanhos (`sm`, `md`, `lg`, `xl`) e classes.
   - **Código copiável e completo nos exemplos:** todo exemplo documentado na story/MDX deve disponibilizar sua **versão em código completa e diretamente copiável** pelo consumidor (incluindo o template real de uso e os imports necessários, via `parameters.docs.source.code` ou bloco de código explícito no `.mdx`, sem expor wrappers internos de demonstração nem trechos truncados).
 - **Validação visual obrigatória:** testar todas as stories nas 4 combinações da toolbar (`Base` / `Minerva` × `Light` / `Dark`) e verificar o painel de acessibilidade (`addon-a11y`) sem violações.
 
