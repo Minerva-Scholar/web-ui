@@ -51,9 +51,12 @@ class SpacingFoundationComponent {
 const meta: Meta<SpacingFoundationComponent> = {
   title: 'Foundations/Espaçamento',
   component: SpacingFoundationComponent,
+  parameters: { layout: 'fullscreen' },
 };
 
 export default meta;
 type Story = StoryObj<SpacingFoundationComponent>;
 
-export const Espacamento: Story = {};
+export const Espacamento: Story = {
+  name: 'Espaçamento',
+};

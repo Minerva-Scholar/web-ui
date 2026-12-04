@@ -52,6 +52,7 @@ class BordersFoundationComponent {
 const meta: Meta<BordersFoundationComponent> = {
   title: 'Foundations/Bordas',
   component: BordersFoundationComponent,
+  parameters: { layout: 'fullscreen' },
 };
 
 export default meta;

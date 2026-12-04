@@ -1,8 +1,10 @@
 import './preview.css';
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/angular-vite';
 
 export default definePreview({
-  addons: [],
+  addons: [addonDocs(), addonA11y()],
   globalTypes: {
     brand: {
       description: 'Brand aplicada via data-brand',
@@ -36,35 +38,32 @@ export default definePreview({
   decorators: [
     (storyFn, context) => {
       const root = document.documentElement;
+      const body = document.body;
       const brand = context.globals['brand'] ?? 'minerva';
       const theme = context.globals['theme'] ?? 'light';
 
-      if (brand === 'base') {
-        root.removeAttribute('data-brand');
-      } else {
-        root.setAttribute('data-brand', brand);
-      }
+      for (const target of [root, body]) {
+        if (brand === 'base') {
+          target.removeAttribute('data-brand');
+        } else {
+          target.setAttribute('data-brand', brand);
+        }
 
-      if (theme === 'dark') {
-        root.setAttribute('data-theme', 'dark');
-      } else {
-        root.removeAttribute('data-theme');
+        if (theme === 'dark') {
+          target.setAttribute('data-theme', 'dark');
+        } else {
+          target.removeAttribute('data-theme');
+        }
       }
 
       return storyFn();
     },
   ],
   parameters: {
-    layout: 'fullscreen',
-    options: {
-      storySort: {
-        order: [
-          'Foundations',
-          ['Cores', 'Tipografia', 'Bordas', 'Espaçamento'],
-          'Layout',
-          'Components',
-          '*',
-        ],
+    layout: 'padded',
+    docs: {
+      source: {
+        language: 'ts',
       },
     },
     controls: {

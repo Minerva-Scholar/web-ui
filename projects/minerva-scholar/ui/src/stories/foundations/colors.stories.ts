@@ -399,6 +399,7 @@ class ColorsFoundationComponent {
 const meta: Meta<ColorsFoundationComponent> = {
   title: 'Foundations/Cores',
   component: ColorsFoundationComponent,
+  parameters: { layout: 'fullscreen' },
 };
 
 export default meta;

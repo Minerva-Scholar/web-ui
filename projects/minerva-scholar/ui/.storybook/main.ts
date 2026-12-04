@@ -1,15 +1,18 @@
 import { defineMain } from '@storybook/angular-vite/node';
 
 export default defineMain({
-  "stories": [
-    "../src/**/*.mdx",
-    "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
+  stories: [
+    '../src/stories/foundations/colors.stories.ts',
+    '../src/stories/foundations/typography.stories.ts',
+    '../src/stories/foundations/borders.stories.ts',
+    '../src/stories/foundations/spacing.stories.ts',
+    '../src/stories/layout/grid.stories.ts',
   ],
-  "addons": [
-    "@chromatic-com/storybook",
-    "@storybook/addon-vitest",
-    "@storybook/addon-a11y",
-    "@storybook/addon-docs"
+  addons: [
+    '@chromatic-com/storybook',
+    '@storybook/addon-vitest',
+    '@storybook/addon-a11y',
+    '@storybook/addon-docs',
   ],
-  "framework": "@storybook/angular-vite"
+  framework: '@storybook/angular-vite',
 });
