@@ -2,3 +2,8 @@
 @import '../styles/icons.css';
 @import 'tailwindcss';
 @import '../styles/theme.css';
+
+.docs-story {
+  background-color: var(--mnv-bg);
+  color: var(--mnv-fg);
+}
