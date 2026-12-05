@@ -1,0 +1,35 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as DividerStories from './divider.stories';
+
+<Meta of={DividerStories} />
+
+# Divider
+
+Componente `<mnv-divider>` para separar visualmente seções de conteúdo, blocos de formulário ou grupos de ações na horizontal ou na vertical.
+
+## Uso básico
+
+Importe `MnvDividerComponent` de `@minerva-scholar/ui` e insira `<mnv-divider />` entre blocos. Para divisores horizontais, informe `label` quando quiser exibir um texto curto centralizado entre as linhas.
+
+<Canvas of={DividerStories.BasicUsage} sourceState="shown" />
+
+## Orientações e rótulos
+
+Por padrão, `orientation` é `horizontal`. Use `orientation="vertical"` dentro de contêineres flexíveis para separar ações ou metadados em linha; nesse modo, o divisor se ajusta à altura do contêiner e ignora `label`.
+
+<Canvas of={DividerStories.OrientationsAndLabels} />
+
+## Propriedades
+
+<Canvas of={DividerStories.Playground} />
+<Controls of={DividerStories.Playground} />
+
+## Acessibilidade
+
+- Por padrão, o componente expõe `role="separator"` e `aria-orientation` (`horizontal` ou `vertical`) para tecnologias assistivas.
+- Quando o separador cumprir função exclusivamente visual e não delimitar seções relevantes para leitores de tela, ative `decorative` para aplicar `role="none"` e `aria-hidden="true"`.
+
+## Quando não usar
+
+- Quando o espaçamento semântico (`gap-default`, `gap-section`) já for suficiente para distinguir os blocos sem criar ruído visual.
+- Para estruturar barras de ferramentas ou menus completos: utilize os componentes específicos de navegação ou ação.

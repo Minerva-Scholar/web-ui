@@ -1,0 +1,50 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as DialogStories from './dialog.stories';
+
+<Meta of={DialogStories} />
+
+# Dialog
+
+Diálogo modal programático (`MnvDialogService`) com seções estruturais compostas (`mnv-dialog-header`, `mnv-dialog-body` e `mnv-dialog-footer`) e suporte à abertura de componentes standalone ou `TemplateRef`, com retorno tipado via `MnvDialogRef`.
+
+## Uso básico
+
+Injete `MnvDialogService` de `@minerva-scholar/ui`, chame `open()` passando um componente ou `TemplateRef` e aguarde o fechamento com `afterClosed()`. No componente filho, injete `MNV_DIALOG_DATA` e `MNV_DIALOG_REF`; em `TemplateRef`, utilize `$implicit` e `dialogRef`.
+
+<Canvas of={DialogStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos
+
+`size` aceita `sm`, `md` (padrão), `lg` e `xl`. O corpo (`mnv-dialog-body`) assume rolagem vertical discreta automaticamente quando o conteúdo excede a altura máxima da janela.
+
+<Canvas of={DialogStories.Sizes} />
+
+## Estrutura (Header, Body e Footer)
+
+- **Header (`mnv-dialog-header`):** já empilha título e subtítulo verticalmente sem exigir `<div>` extra.
+  - **Recomendado:** título curto e, opcionalmente, subtítulo conciso.
+  - **Pode:** badge de status ou ícone discreto ao lado do título e controle do botão de fechar via `showClose`.
+  - **Não pode:** formulários, textos longos ou múltiplas ações primárias.
+- **Body (`mnv-dialog-body`):** concentra a mensagem principal, campos de formulário ou detalhes necessários para a decisão, com rolagem vertical automática quando necessário.
+- **Footer (`mnv-dialog-footer`):** organiza as ações de conclusão do diálogo.
+  - **Recomendado:** ação principal à direita e ação secundária ou de cancelamento à esquerda, com no máximo 2 a 3 botões.
+  - **Pode:** link ou ação terciária de apoio.
+  - **Não pode:** conteúdo descritivo extenso ou excesso de botões concorrentes.
+
+## Propriedades
+
+<Canvas of={DialogStories.Playground} />
+<Controls of={DialogStories.Playground} />
+
+## Acessibilidade
+
+- O contêiner do diálogo aplica `role="dialog"` e `aria-modal="true"`, mantendo o foco aprisionado dentro do modal enquanto estiver aberto e restaurando o foco ao elemento de origem após o fechamento.
+- Quando `ariaLabel` não é informado na configuração de `open()`, `mnv-dialog-header` vincula automaticamente o título do cabeçalho ao diálogo via `aria-labelledby`.
+- O fechamento via teclado com a tecla `Esc` é habilitado por padrão e pode ser desativado com `closeOnEscape: false` para fluxos que exigem confirmação explícita.
+- O botão de fechamento opcional em `mnv-dialog-header` (`showClose`) utiliza `closeLabel` (padrão `"Fechar diálogo"`) como `aria-label`.
+
+## Quando não usar
+
+- Para mensagens breves e não bloqueantes de confirmação ou erro: prefira alertas em linha ou notificações temporárias.
+- Para navegação global persistente entre seções da aplicação: utilize a `Sidebar`.
+- Para ações simples que não exigem confirmação ou entrada adicional: execute diretamente com `Button` ou `Icon Button`.
