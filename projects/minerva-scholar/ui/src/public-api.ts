@@ -111,3 +111,17 @@ export type {
   MnvToastRecord,
   MnvToastVariant,
 } from './lib/components/toast';
+
+export {
+  MNV_SNACKBAR_CONFIG,
+  MnvSnackbarContainerComponent,
+  MnvSnackbarService,
+  provideMnvSnackbar,
+} from './lib/components/snackbar';
+export type {
+  MnvSnackbarConfig,
+  MnvSnackbarOptions,
+  MnvSnackbarPosition,
+  MnvSnackbarRecord,
+  MnvSnackbarVariant,
+} from './lib/components/snackbar';

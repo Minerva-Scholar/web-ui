@@ -1,0 +1,51 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SnackbarStories from './snackbar.stories';
+
+<Meta of={SnackbarStories} />
+
+# Snackbar
+
+Notificação breve e não bloqueante exibida via `MnvSnackbarService`, com fila sequencial de um aviso por vez, indicador `+N` de itens pendentes, variantes semânticas, ação opcional inline (por rótulo, ícone ou ambos), pausa ao interagir com o ponteiro e suporte a configuração global por `provideMnvSnackbar`.
+
+## Variantes
+
+Injete `MnvSnackbarService` de `@minerva-scholar/ui` e utilize `open()` (variante `default` por padrão) ou os atalhos semânticos `info()`, `success()`, `warning()` e `destructive()`.
+
+<Canvas of={SnackbarStories.BasicUsage} sourceState="shown" />
+
+## Ações, pausa e persistência
+
+Informe `actionLabel`, `actionIcon` (ou ambos) junto com `onAction` para oferecer uma ação imediata que encerra o aviso ao ser acionada. Quando apenas `actionIcon` é definido, utilize `actionAriaLabel` para descrever a ação aos leitores de tela.
+
+Ao passar o mouse sobre um snackbar com duração definida, a contagem regressiva é pausada e retomada ao retirar o ponteiro pelo tempo restante. O botão de fechar permanece sempre visível em todos os avisos, tanto temporários quanto persistentes (`duration: null`).
+
+<Canvas of={SnackbarStories.ActionsAndPersistence} />
+
+## Posições e fila sequencial
+
+A propriedade `position` aceita `bottom-left` (padrão), `bottom-center` e `bottom-right`. O contêiner aplica largura máxima contida (`max-w-md`, respeitando os limites da viewport) com quebra automática de palavras para mensagens longas. Na posição padrão `bottom-left`, quando há uma `Sidebar` ativa em desktop, o snackbar posiciona-se automaticamente ao lado da barra lateral e acompanha sua expansão ou recolhimento sem sobrepô-la.
+
+Chamadas consecutivas entram em fila FIFO e são exibidas uma por vez conforme cada aviso é fechado ou atinge sua duração. Enquanto houver itens aguardando na fila, o snackbar exibe um indicador compacto `+N` com a quantidade pendente. Use `dismiss()` para encerrar o aviso atual ou `clearAll()` para limpar a fila completa.
+
+<Canvas of={SnackbarStories.PositionsAndQueue} />
+
+## Propriedades
+
+Configure padrões globais na inicialização da aplicação com `provideMnvSnackbar({ position, duration })` ou sobrescreva por chamada em `open()`.
+
+<Canvas of={SnackbarStories.Playground} />
+<Controls of={SnackbarStories.Playground} />
+
+## Acessibilidade
+
+- Variantes `default`, `info`, `success` e `warning` utilizam `role="status"` e `aria-live="polite"`, anunciando novas mensagens aos leitores de tela sem interromper a navegação corrente.
+- A variante `destructive` utiliza `role="alert"` e `aria-live="assertive"` para comunicar falhas críticas imediatamente.
+- O botão de fechar permanece sempre visível e possui `aria-label="Fechar aviso"`.
+- Botões de ação apenas com ícone recebem `actionAriaLabel` (com fallback `"Executar ação"`), e o indicador de fila informa a contagem pendente por meio de `aria-label`.
+- Avisos críticos que exigem leitura detalhada ou confirmação explícita devem utilizar `duration: null` para não desaparecerem antes da interação do usuário.
+
+## Quando não usar
+
+- Para mensagens que exigem confirmação ou entrada obrigatória do usuário: utilize `Dialog`.
+- Para feedback persistente diretamente associado a um campo ou seção da página: utilize mensagens em linha no próprio fluxo do formulário.
+- Para erros bloqueantes ou diagnósticos extensos que precisam permanecer na interface: prefira um bloco de alerta contextual ou um painel dedicado.
