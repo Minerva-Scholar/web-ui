@@ -35,6 +35,8 @@ export type { MnvInputSize } from './lib/components/input';
 export { MnvCheckboxComponent } from './lib/components/checkbox/checkbox.component';
 export type { MnvCheckboxSize } from './lib/components/checkbox/checkbox.component';
 
+export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
+
 export {
   MNV_SIDEBAR_FOOTER_CONTEXT,
   MNV_SIDEBAR_STATE,

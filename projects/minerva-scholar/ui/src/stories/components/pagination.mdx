@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as PaginationStories from './pagination.stories';
+
+<Meta of={PaginationStories} />
+
+# Pagination
+
+Componente `<mnv-pagination>` para navegar entre páginas de tabelas, listas e resultados paginados, com resumo de intervalo, seletor de itens por página e truncamento automático com reticências (`…`).
+
+## Uso básico
+
+Importe `MnvPaginationComponent` de `@minerva-scholar/ui`, informe `totalItems` e vincule `[(page)]` e `[(pageSize)]` para manter o estado sincronizado com a fonte de dados. Ao alterar a quantidade de itens por página no seletor, a página atual retorna automaticamente para `1`.
+
+<Canvas of={PaginationStories.BasicUsage} sourceState="shown" />
+
+## Estados
+
+Quando há muitas páginas, o componente mantém a primeira, a última e os vizinhos definidos em `siblingCount`, substituindo intervalos intermediários por reticências. Em telas estreitas, os botões numéricos dão lugar ao indicador compacto `Página X de Y`, preservando os botões anterior e próximo. Com `totalItems` igual a `0`, o resumo exibe `0 resultados`; com `disabled`, botões e seletor assumem tokens neutros e bloqueiam interações.
+
+<Canvas of={PaginationStories.States} />
+
+## Propriedades
+
+<Canvas of={PaginationStories.Playground} />
+<Controls of={PaginationStories.Playground} />
+
+## Acessibilidade
+
+- A região de páginas usa o landmark `<nav>` com `aria-label` configurável via `ariaLabel` (padrão `"Paginação"`).
+- O botão correspondente à página corrente recebe `aria-current="page"`, e cada botão numérico recebe `aria-label` descritivo (`"Página X"`).
+- Os botões de navegação anterior e próximo utilizam `MnvIconButtonComponent` (`sm`) com `aria-label` explícito e ficam desabilitados automaticamente nos limites (`1` e última página).
+- O seletor de itens por página possui rótulo associado via `for`/`id`, e todos os controles interativos exibem anel de foco `focus-visible:focus-ring`.
+- As reticências visuais (`…`) usam `aria-hidden="true"` para não gerar ruído em leitores de tela.
+
+## Quando não usar
+
+- Para navegação entre seções principais da aplicação: utilize `Sidebar`.
+- Para fluxos sequenciais em etapas de formulário ou cadastro: utilize um componente de passos (`Stepper`).
+- Para carregamentos contínuos sem necessidade de acesso direto a páginas específicas: prefira rolagem infinita ou botão de carregar mais.
