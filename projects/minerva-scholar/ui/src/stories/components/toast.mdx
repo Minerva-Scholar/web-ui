@@ -1,0 +1,54 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as ToastStories from './toast.stories';
+
+<Meta of={ToastStories} />
+
+# Toast
+
+Notificações temporárias ou persistentes disparadas programaticamente via `MnvToastService`, com suporte às variantes semânticas `info`, `success`, `warning` e `destructive`, posicionamento configurável e pausa global ao interagir com o ponteiro.
+
+## Configuração global opcional
+
+Registre `provideMnvToast` nos `providers` da aplicação para sobrescrever os valores padrão (`position: 'top-right'` e `duration: 5000`):
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideMnvToast } from '@minerva-scholar/ui';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideMnvToast({
+      position: 'top-right',
+      duration: 5000,
+    }),
+  ],
+};
+```
+
+## Uso básico
+
+Injete `MnvToastService` de `@minerva-scholar/ui` e utilize `show()` ou os atalhos semânticos `info()`, `success()`, `warning()` e `destructive()`.
+
+<Canvas of={ToastStories.BasicUsage} sourceState="shown" />
+
+## Posições e persistência
+
+As notificações podem ser posicionadas em `top-left`, `top-center` ou `top-right` (padrão). Ao passar o mouse sobre qualquer toast com duração definida, a contagem regressiva de **todos** os toasts ativos na tela é pausada e o botão de fechar é revelado; ao retirar o mouse, a contagem continua pelo tempo restante. Toasts persistentes (`duration: null`) mantêm o botão de fechar sempre visível.
+
+<Canvas of={ToastStories.PositionsAndPersistence} />
+
+## Propriedades
+
+<Canvas of={ToastStories.Playground} />
+<Controls of={ToastStories.Playground} />
+
+## Acessibilidade
+
+- Notificações `info`, `success` e `warning` utilizam `role="status"` com `aria-live="polite"` para anunciar atualizações sem interromper a leitura atual.
+- Notificações `destructive` utilizam `role="alert"` com `aria-live="assertive"` para comunicar falhas críticas imediatamente.
+- O botão de fechar possui `aria-label="Fechar notificação"` e torna-se visível também ao receber foco via teclado.
+
+## Quando não usar
+
+- Quando a mensagem exigir confirmação explícita ou entrada de dados antes de continuar o fluxo: utilize o `Dialog`.
+- Para erros persistentes vinculados a um campo específico de formulário: exiba o feedback diretamente no `Form Field`.
