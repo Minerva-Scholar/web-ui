@@ -21,6 +21,8 @@ export default defineMain({
     '../src/stories/components/checkbox.stories.ts',
     '../src/stories/components/avatar.mdx',
     '../src/stories/components/avatar.stories.ts',
+    '../src/stories/components/data-table.mdx',
+    '../src/stories/components/data-table.stories.ts',
     '../src/stories/components/sidebar.mdx',
     '../src/stories/components/sidebar.stories.ts',
     '../src/stories/components/pagination.mdx',

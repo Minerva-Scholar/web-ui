@@ -12,6 +12,7 @@
     "@angular/common": "^22.3.0",
     "@angular/core": "^22.3.0",
     "@phosphor-icons/web": "^2.1.0",
+    "@tanstack/angular-table": "^9.3.0",
     "ng-primitives": "^0.132.0",
     "tailwind-merge": "^3.7.0"
   },

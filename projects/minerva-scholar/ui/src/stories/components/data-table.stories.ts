@@ -1,0 +1,589 @@
+import { signal } from '@angular/core';
+import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { MnvButtonComponent } from '../../lib/components/button/button.component';
+import { MnvDataTableComponent } from '../../lib/components/data-table/data-table.component';
+import {
+  createMnvColumnHelper,
+  MnvDataTableColumnDef,
+  MnvDataTableRowSelectionState,
+  MnvDataTableSortingState,
+} from '../../lib/components/data-table/data-table.types';
+import { MnvIconComponent } from '../../lib/components/icon/icon.component';
+
+interface CourseItem {
+  id: string;
+  code: string;
+  name: string;
+  department: string;
+  credits: number;
+  enrolled: number;
+  status: 'Ativa' | 'Encerrada';
+}
+
+const SAMPLE_COURSES: readonly CourseItem[] = [
+  {
+    id: 'MAT101',
+    code: 'MAT101',
+    name: 'Cálculo Diferencial e Integral I',
+    department: 'Matemática',
+    credits: 6,
+    enrolled: 58,
+    status: 'Ativa',
+  },
+  {
+    id: 'INF202',
+    code: 'INF202',
+    name: 'Algoritmos e Estruturas de Dados',
+    department: 'Computação',
+    credits: 4,
+    enrolled: 45,
+    status: 'Ativa',
+  },
+  {
+    id: 'FIS103',
+    code: 'FIS103',
+    name: 'Física Geral I',
+    department: 'Física',
+    credits: 5,
+    enrolled: 52,
+    status: 'Ativa',
+  },
+  {
+    id: 'LET110',
+    code: 'LET110',
+    name: 'Redação Científica',
+    department: 'Letras',
+    credits: 2,
+    enrolled: 32,
+    status: 'Encerrada',
+  },
+  {
+    id: 'EST301',
+    code: 'EST301',
+    name: 'Probabilidade e Estatística',
+    department: 'Estatística',
+    credits: 4,
+    enrolled: 41,
+    status: 'Ativa',
+  },
+  {
+    id: 'BIO105',
+    code: 'BIO105',
+    name: 'Biologia Celular',
+    department: 'Biologia',
+    credits: 4,
+    enrolled: 36,
+    status: 'Ativa',
+  },
+  {
+    id: 'QUI102',
+    code: 'QUI102',
+    name: 'Química Geral Experimental',
+    department: 'Química',
+    credits: 3,
+    enrolled: 28,
+    status: 'Encerrada',
+  },
+  {
+    id: 'INF305',
+    code: 'INF305',
+    name: 'Banco de Dados Relacionais',
+    department: 'Computação',
+    credits: 4,
+    enrolled: 49,
+    status: 'Ativa',
+  },
+  {
+    id: 'HIS204',
+    code: 'HIS204',
+    name: 'História da Ciência Moderna',
+    department: 'História',
+    credits: 2,
+    enrolled: 24,
+    status: 'Ativa',
+  },
+  {
+    id: 'MAT205',
+    code: 'MAT205',
+    name: 'Álgebra Linear',
+    department: 'Matemática',
+    credits: 4,
+    enrolled: 47,
+    status: 'Ativa',
+  },
+  {
+    id: 'INF410',
+    code: 'INF410',
+    name: 'Engenharia de Software',
+    department: 'Computação',
+    credits: 4,
+    enrolled: 38,
+    status: 'Ativa',
+  },
+  {
+    id: 'ECO101',
+    code: 'ECO101',
+    name: 'Introdução à Economia',
+    department: 'Economia',
+    credits: 3,
+    enrolled: 44,
+    status: 'Encerrada',
+  },
+];
+
+const columnHelper = createMnvColumnHelper<CourseItem>();
+
+const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseItem>[] = columnHelper.columns([
+  columnHelper.accessor('code', { header: 'Código' }),
+  columnHelper.accessor('name', { header: 'Disciplina' }),
+  columnHelper.accessor('department', { header: 'Departamento' }),
+  columnHelper.accessor('credits', { header: 'Créditos' }),
+  columnHelper.accessor('enrolled', { header: 'Matriculados' }),
+  columnHelper.accessor('status', { header: 'Situação' }),
+]);
+
+interface DataTableStoryArgs {
+  searchable: boolean;
+  selectable: boolean;
+  paginated: boolean;
+  loading: boolean;
+  stickyHeader: boolean;
+  striped: boolean;
+  hoverable: boolean;
+  emptyTitle: string;
+  emptyDescription: string;
+  searchPlaceholder: string;
+  ariaLabel: string;
+  showActions: boolean;
+}
+
+const meta: Meta<DataTableStoryArgs> = {
+  title: 'Components/Data Display/Data Table',
+  component: MnvDataTableComponent,
+  decorators: [
+    moduleMetadata({
+      imports: [MnvDataTableComponent, MnvButtonComponent, MnvIconComponent],
+    }),
+  ],
+  argTypes: {
+    searchable: {
+      description: 'Exibe o campo de busca global na barra de ferramentas.',
+      control: 'boolean',
+    },
+    selectable: {
+      description: 'Habilita a coluna de seleção de linhas e o resumo de selecionados.',
+      control: 'boolean',
+    },
+    paginated: {
+      description: 'Exibe o rodapé de paginação e fatia os registros conforme a página.',
+      control: 'boolean',
+    },
+    loading: {
+      description: 'Exibe linhas de carregamento (skeleton) com `aria-busy="true"`.',
+      control: 'boolean',
+    },
+    stickyHeader: {
+      description: 'Fixa o cabeçalho no topo durante a rolagem vertical.',
+      control: 'boolean',
+    },
+    striped: {
+      description: 'Alterna o fundo das linhas pares para facilitar a leitura.',
+      control: 'boolean',
+    },
+    hoverable: {
+      description: 'Destaca a linha ao passar o cursor sobre ela.',
+      control: 'boolean',
+    },
+    emptyTitle: {
+      description: 'Título exibido quando não há registros para apresentar.',
+      control: 'text',
+    },
+    emptyDescription: {
+      description: 'Descrição complementar exibida no estado vazio.',
+      control: 'text',
+    },
+    searchPlaceholder: {
+      description: 'Texto orientativo do campo de busca global.',
+      control: 'text',
+    },
+    ariaLabel: {
+      description: 'Rótulo acessível aplicado ao elemento `<table>`.',
+      control: 'text',
+    },
+    showActions: {
+      description: 'Demonstra o slot `[mnvDataTableActions]` com ação na barra de ferramentas.',
+      control: 'boolean',
+    },
+  },
+};
+
+export default meta;
+type Story = StoryObj<DataTableStoryArgs>;
+
+export const BasicUsage: Story = {
+  tags: ['!dev'],
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Component, signal } from '@angular/core';
+import {
+  createMnvColumnHelper,
+  MnvButtonComponent,
+  MnvDataTableColumnDef,
+  MnvDataTableComponent,
+  MnvDataTableRowSelectionState,
+  MnvDataTableSortingState,
+  MnvIconComponent,
+} from '@minerva-scholar/ui';
+
+interface CourseItem {
+  id: string;
+  code: string;
+  name: string;
+  department: string;
+  credits: number;
+  enrolled: number;
+  status: 'Ativa' | 'Encerrada';
+}
+
+const columnHelper = createMnvColumnHelper<CourseItem>();
+
+const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseItem>[] = columnHelper.columns([
+  columnHelper.accessor('code', { header: 'Código' }),
+  columnHelper.accessor('name', { header: 'Disciplina' }),
+  columnHelper.accessor('department', { header: 'Departamento' }),
+  columnHelper.accessor('credits', { header: 'Créditos' }),
+  columnHelper.accessor('enrolled', { header: 'Matriculados' }),
+  columnHelper.accessor('status', { header: 'Situação' }),
+]);
+
+@Component({
+  selector: 'app-courses-table',
+  imports: [MnvDataTableComponent, MnvButtonComponent, MnvIconComponent],
+  template: \`
+    <mnv-data-table
+      [data]="courses()"
+      [columns]="columns"
+      [getRowId]="getRowId"
+      searchable
+      selectable
+      [(search)]="search"
+      [(sorting)]="sorting"
+      [(rowSelection)]="rowSelection"
+      [(page)]="page"
+      [(pageSize)]="pageSize"
+      ariaLabel="Catálogo de disciplinas"
+    >
+      <button mnvDataTableActions mnvButton variant="primary" size="md" type="button">
+        <mnv-icon name="plus" size="sm" />
+        Nova disciplina
+      </button>
+    </mnv-data-table>
+  \`,
+})
+export class CoursesTableComponent {
+  readonly columns = COURSE_COLUMNS;
+  readonly getRowId = (row: CourseItem) => row.id;
+
+  readonly courses = signal<readonly CourseItem[]>([
+    {
+      id: 'MAT101',
+      code: 'MAT101',
+      name: 'Cálculo Diferencial e Integral I',
+      department: 'Matemática',
+      credits: 6,
+      enrolled: 58,
+      status: 'Ativa',
+    },
+    {
+      id: 'INF202',
+      code: 'INF202',
+      name: 'Algoritmos e Estruturas de Dados',
+      department: 'Computação',
+      credits: 4,
+      enrolled: 45,
+      status: 'Ativa',
+    },
+  ]);
+
+  readonly search = signal('');
+  readonly sorting = signal<MnvDataTableSortingState>([]);
+  readonly rowSelection = signal<MnvDataTableRowSelectionState>({});
+  readonly page = signal(1);
+  readonly pageSize = signal(5);
+}`,
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      data: SAMPLE_COURSES,
+      columns: COURSE_COLUMNS,
+      getRowId: (row: CourseItem) => row.id,
+      search: signal(''),
+      sorting: signal<MnvDataTableSortingState>([]),
+      rowSelection: signal<MnvDataTableRowSelectionState>({}),
+      page: signal(1),
+      pageSize: signal(5),
+    },
+    template: `
+      <mnv-data-table
+        [data]="data"
+        [columns]="columns"
+        [getRowId]="getRowId"
+        searchable
+        selectable
+        [(search)]="search"
+        [(sorting)]="sorting"
+        [(rowSelection)]="rowSelection"
+        [(page)]="page"
+        [(pageSize)]="pageSize"
+        [pageSizeOptions]="[5, 10, 25]"
+        ariaLabel="Catálogo de disciplinas"
+      >
+        <button mnvDataTableActions mnvButton variant="primary" size="md" type="button">
+          <mnv-icon name="plus" size="sm" />
+          Nova disciplina
+        </button>
+      </mnv-data-table>
+    `,
+  }),
+};
+
+export const States: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Component } from '@angular/core';
+import {
+  createMnvColumnHelper,
+  MnvDataTableColumnDef,
+  MnvDataTableComponent,
+} from '@minerva-scholar/ui';
+
+interface CourseSummary {
+  code: string;
+  name: string;
+  credits: number;
+}
+
+const columnHelper = createMnvColumnHelper<CourseSummary>();
+const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.columns([
+  columnHelper.accessor('code', { header: 'Código' }),
+  columnHelper.accessor('name', { header: 'Disciplina' }),
+  columnHelper.accessor('credits', { header: 'Créditos' }),
+]);
+
+@Component({
+  selector: 'app-data-table-states',
+  imports: [MnvDataTableComponent],
+  template: \`
+    <div class="flex flex-col gap-section">
+      <div class="flex flex-col gap-tight">
+        <span class="font-mono text-xs text-muted">Carregando (loading)</span>
+        <mnv-data-table
+          [data]="[]"
+          [columns]="columns"
+          [pageSize]="4"
+          [paginated]="false"
+          loading
+          ariaLabel="Tabela em carregamento"
+        />
+      </div>
+
+      <div class="flex flex-col gap-tight">
+        <span class="font-mono text-xs text-muted">Sem registros (empty)</span>
+        <mnv-data-table
+          [data]="[]"
+          [columns]="columns"
+          [paginated]="false"
+          emptyTitle="Nenhuma disciplina cadastrada"
+          emptyDescription="Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui."
+          ariaLabel="Tabela vazia"
+        />
+      </div>
+    </div>
+  \`,
+})
+export class DataTableStatesComponent {
+  readonly columns = COLUMNS;
+}`,
+      },
+    },
+  },
+  render: () => ({
+    props: {
+      columns: COURSE_COLUMNS.slice(0, 4),
+    },
+    template: `
+      <div class="flex flex-col gap-section">
+        <div class="flex flex-col gap-tight">
+          <span class="font-mono text-xs text-muted">Carregando (loading)</span>
+          <mnv-data-table
+            [data]="[]"
+            [columns]="columns"
+            [pageSize]="4"
+            [paginated]="false"
+            loading
+            ariaLabel="Tabela em carregamento"
+          />
+        </div>
+
+        <div class="flex flex-col gap-tight">
+          <span class="font-mono text-xs text-muted">Sem registros (empty)</span>
+          <mnv-data-table
+            [data]="[]"
+            [columns]="columns"
+            [paginated]="false"
+            emptyTitle="Nenhuma disciplina cadastrada"
+            emptyDescription="Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui."
+            ariaLabel="Tabela vazia"
+          />
+        </div>
+      </div>
+    `,
+  }),
+};
+
+export const Playground: Story = {
+  args: {
+    searchable: true,
+    selectable: true,
+    paginated: true,
+    loading: false,
+    stickyHeader: false,
+    striped: false,
+    hoverable: true,
+    emptyTitle: 'Nenhum registro encontrado',
+    emptyDescription: 'Ajuste os filtros ou a busca para localizar outros registros.',
+    searchPlaceholder: 'Buscar disciplina ou departamento...',
+    ariaLabel: 'Tabela de disciplinas',
+    showActions: true,
+  },
+  parameters: {
+    controls: {
+      include: [
+        'searchable',
+        'selectable',
+        'paginated',
+        'loading',
+        'stickyHeader',
+        'striped',
+        'hoverable',
+        'emptyTitle',
+        'emptyDescription',
+        'searchPlaceholder',
+        'ariaLabel',
+        'showActions',
+      ],
+    },
+    docs: {
+      source: {
+        code: `import { Component, signal } from '@angular/core';
+import {
+  createMnvColumnHelper,
+  MnvButtonComponent,
+  MnvDataTableColumnDef,
+  MnvDataTableComponent,
+  MnvIconComponent,
+} from '@minerva-scholar/ui';
+
+interface CourseItem {
+  id: string;
+  code: string;
+  name: string;
+  department: string;
+  credits: number;
+}
+
+const columnHelper = createMnvColumnHelper<CourseItem>();
+const COLUMNS: readonly MnvDataTableColumnDef<CourseItem>[] = columnHelper.columns([
+  columnHelper.accessor('code', { header: 'Código' }),
+  columnHelper.accessor('name', { header: 'Disciplina' }),
+  columnHelper.accessor('department', { header: 'Departamento' }),
+  columnHelper.accessor('credits', { header: 'Créditos' }),
+]);
+
+@Component({
+  selector: 'app-data-table-playground',
+  imports: [MnvDataTableComponent, MnvButtonComponent, MnvIconComponent],
+  template: \`
+    <mnv-data-table
+      [data]="courses()"
+      [columns]="columns"
+      [getRowId]="getRowId"
+      searchable
+      selectable
+      paginated
+      hoverable
+      searchPlaceholder="Buscar disciplina ou departamento..."
+      ariaLabel="Tabela de disciplinas"
+    >
+      <button mnvDataTableActions mnvButton variant="secondary" size="md" type="button">
+        <mnv-icon name="export" size="sm" />
+        Exportar CSV
+      </button>
+    </mnv-data-table>
+  \`,
+})
+export class DataTablePlaygroundComponent {
+  readonly columns = COLUMNS;
+  readonly getRowId = (row: CourseItem) => row.id;
+  readonly courses = signal<readonly CourseItem[]>([]);
+}`,
+      },
+    },
+  },
+  render: (args) => {
+    const search = signal('');
+    const sorting = signal<MnvDataTableSortingState>([]);
+    const rowSelection = signal<MnvDataTableRowSelectionState>({});
+    const page = signal(1);
+    const pageSize = signal(5);
+
+    return {
+      props: {
+        ...args,
+        data: SAMPLE_COURSES,
+        columns: COURSE_COLUMNS,
+        getRowId: (row: CourseItem) => row.id,
+        search,
+        sorting,
+        rowSelection,
+        page,
+        pageSize,
+      },
+      template: `
+        <mnv-data-table
+          [data]="data"
+          [columns]="columns"
+          [getRowId]="getRowId"
+          [searchable]="searchable"
+          [(search)]="search"
+          [searchPlaceholder]="searchPlaceholder"
+          [(sorting)]="sorting"
+          [selectable]="selectable"
+          [(rowSelection)]="rowSelection"
+          [paginated]="paginated"
+          [(page)]="page"
+          [(pageSize)]="pageSize"
+          [pageSizeOptions]="[5, 10, 25]"
+          [loading]="loading"
+          [stickyHeader]="stickyHeader"
+          [striped]="striped"
+          [hoverable]="hoverable"
+          [emptyTitle]="emptyTitle"
+          [emptyDescription]="emptyDescription"
+          [ariaLabel]="ariaLabel"
+        >
+          @if (showActions) {
+            <button mnvDataTableActions mnvButton variant="secondary" size="md" type="button">
+              <mnv-icon name="export" size="sm" />
+              Exportar CSV
+            </button>
+          }
+        </mnv-data-table>
+      `,
+    };
+  },
+};

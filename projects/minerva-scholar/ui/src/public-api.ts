@@ -38,6 +38,19 @@ export type { MnvCheckboxSize } from './lib/components/checkbox/checkbox.compone
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
 export {
+  MNV_DATA_TABLE_FEATURES,
+  MnvDataTableComponent,
+  createMnvColumnHelper,
+  flexRenderComponent,
+} from './lib/components/data-table';
+export type {
+  MnvDataTableColumnDef,
+  MnvDataTableFeatures,
+  MnvDataTableRowSelectionState,
+  MnvDataTableSortingState,
+} from './lib/components/data-table';
+
+export {
   MNV_SIDEBAR_FOOTER_CONTEXT,
   MNV_SIDEBAR_STATE,
   MnvSidebarComponent,
