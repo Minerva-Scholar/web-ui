@@ -1,6 +1,10 @@
 {
   "name": "@minerva-scholar/ui",
   "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Minerva-Scholar/web-ui.git"
+  },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
