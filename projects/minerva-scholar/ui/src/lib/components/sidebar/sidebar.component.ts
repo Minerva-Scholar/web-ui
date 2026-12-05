@@ -1,10 +1,11 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  effect,
   inject,
   input,
   model,
@@ -218,6 +219,7 @@ export class MnvSidebarFooterComponent {
   `,
 })
 export class MnvSidebarComponent {
+  private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
   private readonly isDesktopViewport = signal(readDesktopViewport());
 
@@ -314,6 +316,23 @@ export class MnvSidebarComponent {
   };
 
   constructor() {
+    effect(() => {
+      const root = this.document?.documentElement;
+      if (!root) {
+        return;
+      }
+
+      if (this.isMobileLayout()) {
+        root.style.setProperty('--mnv-sidebar-offset', '0px');
+      } else {
+        root.style.setProperty('--mnv-sidebar-offset', this.isCompact() ? '4rem' : '16rem');
+      }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.document?.documentElement?.style.removeProperty('--mnv-sidebar-offset');
+    });
+
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
       this.isDesktopViewport.set(mediaQuery.matches);
