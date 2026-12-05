@@ -647,4 +647,33 @@ describe('MnvSidebarComponent', () => {
     fixture.destroy();
     expect(removeEventListener).toHaveBeenCalledWith('change', mediaChangeListener);
   });
+
+  it('expands collapsed desktop sidebar when clicking empty space, but not when clicking interactive items', () => {
+    const fixture = TestBed.createComponent(SidebarHostComponent);
+    fixture.componentInstance.mode.set('desktop');
+    fixture.componentInstance.collapsed.set(true);
+    fixture.detectChanges();
+
+    const asideEl = fixture.nativeElement.querySelector('aside') as HTMLElement;
+    const navEl = fixture.nativeElement.querySelector('nav') as HTMLElement;
+    const anchorItem = fixture.nativeElement.querySelector('a[mnvSidebarItem]') as HTMLAnchorElement;
+    const logoutButton = fixture.nativeElement.querySelector(
+      'mnv-sidebar-footer button[mnvSidebarItem]',
+    ) as HTMLButtonElement;
+
+    expect(asideEl.className).toContain('cursor-e-resize');
+
+    anchorItem.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.collapsed()).toBe(true);
+
+    logoutButton.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.collapsed()).toBe(true);
+
+    navEl.click();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.collapsed()).toBe(false);
+    expect(asideEl.className).not.toContain('cursor-e-resize');
+  });
 });

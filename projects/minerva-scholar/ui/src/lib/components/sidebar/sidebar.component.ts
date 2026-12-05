@@ -137,6 +137,7 @@ export class MnvSidebarFooterComponent {
       [attr.inert]="isMobileHidden() ? '' : null"
       [attr.data-compact]="isCompact() ? '' : null"
       [attr.data-mobile-open]="mobileOpen() ? '' : null"
+      (click)="onAsideClick($event)"
     >
       <div [class]="topBarClass()">
         <div class="flex items-center gap-tight min-w-0">
@@ -205,7 +206,7 @@ export class MnvSidebarFooterComponent {
 
       <nav
         [attr.aria-label]="resolvedAriaLabel()"
-        class="flex-1 overflow-y-auto px-2 py-2 flex flex-col gap-3"
+        class="flex-1 overflow-y-auto scrollbar-subtle px-2 py-2 flex flex-col gap-3"
       >
         <ng-content />
       </nav>
@@ -295,7 +296,11 @@ export class MnvSidebarComponent {
       );
     }
 
-    return cn(ASIDE_DESKTOP_CLASSES, this.isCompact() ? 'w-16' : 'w-64');
+    return cn(
+      ASIDE_DESKTOP_CLASSES,
+      this.isCompact() ? 'w-16' : 'w-64',
+      this.isCompact() && this.showDesktopCollapse() && 'cursor-e-resize',
+    );
   });
 
   readonly sidebarState: MnvSidebarState = {
@@ -322,6 +327,22 @@ export class MnvSidebarComponent {
         mediaQuery.removeEventListener('change', onMediaChange);
       });
     }
+  }
+
+  protected onAsideClick(event: MouseEvent): void {
+    if (!this.isCompact() || !this.showDesktopCollapse()) {
+      return;
+    }
+
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('button, a, input, select, textarea, [role="button"], [role="link"]')
+    ) {
+      return;
+    }
+
+    this.expand();
   }
 
   protected expand(): void {
