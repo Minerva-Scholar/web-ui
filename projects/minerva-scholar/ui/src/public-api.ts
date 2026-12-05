@@ -1,6 +1,9 @@
 export { cn } from './lib/utils/cn';
 export type { ClassValue } from './lib/utils/cn';
 
+export { MNV_THEME_CONFIG, MnvThemeService, provideMnvTheme } from './lib/utils/theme';
+export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/theme';
+
 export { MnvGridDirective } from './lib/layout/grid.directive';
 export type { MnvGridGap } from './lib/layout/grid.directive';
 

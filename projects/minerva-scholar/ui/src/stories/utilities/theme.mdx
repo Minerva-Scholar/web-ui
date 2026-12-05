@@ -1,0 +1,53 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as ThemeStories from './theme.stories';
+
+<Meta of={ThemeStories} />
+
+# Theme
+
+Utilitário reativo baseado em Signals (`provideMnvTheme` e `MnvThemeService`) para gerenciar tema (`light`, `dark` e `system`) e marca (`brand`) em aplicações `@minerva-scholar/ui`, com sincronização automática de `data-theme` e `data-brand` na raiz do documento e persistência opcional em `localStorage`.
+
+## Configuração no bootstrap
+
+Registre `provideMnvTheme` nos `providers` da aplicação (`appConfig`) para aplicar o tema e a marca imediatamente na inicialização:
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideMnvTheme } from '@minerva-scholar/ui';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideMnvTheme({
+      defaultTheme: 'system',
+      defaultBrand: 'minerva',
+      storageKey: 'mnv-theme',
+    }),
+  ],
+};
+```
+
+- **`defaultTheme`**: `'light'`, `'dark'` ou `'system'` (padrão).
+- **`defaultBrand`**: nome da marca aplicada em `data-brand` (ex.: `'minerva'`) ou `null` para usar a base neutra (padrão).
+- **`storageKey`**: chave usada para persistência em `localStorage` (padrão `'mnv-theme'`; a marca é salva em `<storageKey>:brand`). Defina `null` para desativar a persistência.
+
+## Uso básico
+
+Injete `MnvThemeService` em qualquer componente para ler os signals reativos (`theme`, `resolvedTheme`, `isDark`, `brand`) ou alternar tema e marca com `setTheme()`, `toggleTheme()` e `setBrand()`.
+
+<Canvas of={ThemeStories.BasicUsage} sourceState="shown" />
+
+## Playground
+
+<Canvas of={ThemeStories.Playground} />
+<Controls of={ThemeStories.Playground} />
+
+## Acessibilidade e preferência do sistema
+
+- No modo `'system'`, `resolvedTheme()` e `isDark()` acompanham automaticamente a preferência do sistema operacional (`prefers-color-scheme: dark`).
+- Ao alternar entre `'light'` e `'dark'` com `toggleTheme()`, a preferência explícita passa a ser usada com base no tema atualmente resolvido.
+- Botões de seleção de tema e marca devem informar o estado ativo com texto claro ou `aria-pressed`.
+
+## Quando não usar
+
+- Para estilizar componentes individuais com variações locais de cor: use os tokens semânticos de superfície, borda e destaque diretamente nas classes Tailwind.
+- Quando a aplicação exige apenas marca e tema estáticos definidos em HTML: aplique `data-brand` e `data-theme` diretamente na tag `<html>`.
