@@ -51,7 +51,7 @@ Este documento define as convenções obrigatórias para criar componentes, dire
 
 ## 4. Documentação no Storybook (Híbrida: CSF v3 + MDX em `pt-BR`)
 
-- **Ordenação da sidebar:** `Foundations` (`Cores`, `Tipografia`, `Bordas`, `Espaçamento`) → `Layout` → `Components` → `*`.
+- **Ordenação da sidebar:** `Introduction` → `Foundations` (`Colors`, `Typography`, `Grid & Spacing` [`Spacing`, `Grid`], `Borders & Elevation` [`Borders`, `Elevation`]) → `Components` (`Forms & Inputs`, `Actions`, `Content`, `Feedback`, `Overlay`, `Page building`) → `Utilities` → `Pages` → `Legacy`.
 - **Código limpo, documentação no Storybook:** não usar Compodoc nem JSDoc obrigatório no código `.ts`; a documentação oficial em `pt-BR` vive nos arquivos da pasta `stories/`.
 - **Estrutura por componente (`src/stories/components/`):**
   - **`<nome>.stories.ts` (CSF v3):**
