@@ -17,6 +17,8 @@ export default defineMain({
     '../src/stories/components/form-field.stories.ts',
     '../src/stories/components/input.mdx',
     '../src/stories/components/input.stories.ts',
+    '../src/stories/components/checkbox.mdx',
+    '../src/stories/components/checkbox.stories.ts',
     '../src/stories/components/avatar.mdx',
     '../src/stories/components/avatar.stories.ts',
     '../src/stories/components/sidebar.mdx',
