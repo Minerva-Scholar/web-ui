@@ -28,6 +28,8 @@ export default defineMain({
     '../src/stories/components/sidebar.stories.ts',
     '../src/stories/components/pagination.mdx',
     '../src/stories/components/pagination.stories.ts',
+    '../src/stories/components/divider.mdx',
+    '../src/stories/components/divider.stories.ts',
     '../src/stories/utilities/theme.mdx',
     '../src/stories/utilities/theme.stories.ts',
   ],

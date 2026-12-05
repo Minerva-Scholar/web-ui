@@ -40,6 +40,9 @@ export type { MnvCheckboxSize } from './lib/components/checkbox/checkbox.compone
 
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
+export { MnvDividerComponent } from './lib/components/divider/divider.component';
+export type { MnvDividerOrientation } from './lib/components/divider/divider.component';
+
 export {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableComponent,
