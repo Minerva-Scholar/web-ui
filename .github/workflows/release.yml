@@ -1,0 +1,20 @@
+name: Release
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - closed
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    if: github.event.pull_request.merged == true
+    uses: Minerva-Scholar/.github/.github/workflows/web-library-release.yml@main
+    with:
+      package-json-path: projects/minerva-scholar/ui/package.json
+      dist-path: dist/minerva-scholar/ui
