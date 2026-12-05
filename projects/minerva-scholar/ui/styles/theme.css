@@ -156,3 +156,29 @@
   outline: 2px solid var(--mnv-destructive);
   outline-offset: 2px;
 }
+
+/* Barra de rolagem fina e discreta reutilizável em contêineres com scroll */
+@utility scrollbar-subtle {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mnv-border) transparent;
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--mnv-border);
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--mnv-border-hover);
+  }
+}
