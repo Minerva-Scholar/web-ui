@@ -6,6 +6,7 @@ export default defineMain({
     '../src/stories/foundations/colors.stories.ts',
     '../src/stories/foundations/typography.stories.ts',
     '../src/stories/foundations/borders.stories.ts',
+    '../src/stories/foundations/elevation.stories.ts',
     '../src/stories/foundations/spacing.stories.ts',
     '../src/stories/layout/grid.stories.ts',
     '../src/stories/components/icon.mdx',
