@@ -67,3 +67,18 @@ export {
   MnvSidebarProfileComponent,
 } from './lib/components/sidebar';
 export type { MnvSidebarMode, MnvSidebarState } from './lib/components/sidebar';
+
+export {
+  MNV_DIALOG_DATA,
+  MNV_DIALOG_REF,
+  MnvDialogBodyComponent,
+  MnvDialogFooterComponent,
+  MnvDialogHeaderComponent,
+  MnvDialogRef,
+  MnvDialogService,
+} from './lib/components/dialog';
+export type {
+  MnvDialogConfig,
+  MnvDialogSize,
+  MnvDialogTemplateContext,
+} from './lib/components/dialog';
