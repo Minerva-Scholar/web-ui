@@ -8,20 +8,28 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "peerDependencies": {
-    "@angular/common": "^22.3.0",
-    "@angular/core": "^22.3.0",
-    "@phosphor-icons/web": "^2.1.0",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@phosphor-icons/web": "^2.1.2",
     "@tanstack/angular-table": "^9.3.0",
     "ng-primitives": "^0.132.0",
     "tailwind-merge": "^3.7.0"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0"
   },
   "sideEffects": [
     "**/*.css"
   ],
   "exports": {
     ".": "./src/public-api.ts",
+    "./styles/full.css": "./styles/full.css",
+    "./styles/theme.css": "./styles/theme.css",
     "./styles/tokens.css": "./styles/tokens.css",
-    "./styles/theme.css": "./styles/theme.css"
+    "./styles/fonts.css": "./styles/fonts.css",
+    "./styles/icons.css": "./styles/icons.css"
   }
 }

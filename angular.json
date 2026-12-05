@@ -18,6 +18,14 @@
           "options": {
             "tsConfig": "projects/minerva-scholar/ui/tsconfig.lib.json",
             "outputPath": "dist/minerva-scholar/ui",
+            "allowedNonPeerDependencies": [
+              "@fontsource-variable/inter",
+              "@fontsource-variable/jetbrains-mono",
+              "@phosphor-icons/web",
+              "@tanstack/angular-table",
+              "ng-primitives",
+              "tailwind-merge"
+            ],
             "assets": [
               {
                 "glob": "**/*.css",
