@@ -16,7 +16,7 @@ interface PaginationStoryArgs {
 }
 
 const meta: Meta<PaginationStoryArgs> = {
-  title: 'Components/Navigation/Pagination',
+  title: 'Components/Page building/Pagination',
   component: MnvPaginationComponent,
   argTypes: {
     page: {

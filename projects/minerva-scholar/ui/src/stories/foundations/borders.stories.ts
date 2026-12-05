@@ -50,7 +50,7 @@ class BordersFoundationComponent {
 }
 
 const meta: Meta<BordersFoundationComponent> = {
-  title: 'Foundations/Bordas',
+  title: 'Foundations/Borders & Elevation/Borders',
   component: BordersFoundationComponent,
   parameters: { layout: 'fullscreen' },
 };
@@ -58,4 +58,6 @@ const meta: Meta<BordersFoundationComponent> = {
 export default meta;
 type Story = StoryObj<BordersFoundationComponent>;
 
-export const Bordas: Story = {};
+export const Bordas: Story = {
+  name: 'Borders',
+};

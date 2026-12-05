@@ -397,7 +397,7 @@ class ColorsFoundationComponent {
 }
 
 const meta: Meta<ColorsFoundationComponent> = {
-  title: 'Foundations/Cores',
+  title: 'Foundations/Colors',
   component: ColorsFoundationComponent,
   parameters: { layout: 'fullscreen' },
 };
@@ -405,4 +405,6 @@ const meta: Meta<ColorsFoundationComponent> = {
 export default meta;
 type Story = StoryObj<ColorsFoundationComponent>;
 
-export const Cores: Story = {};
+export const Cores: Story = {
+  name: 'Colors',
+};

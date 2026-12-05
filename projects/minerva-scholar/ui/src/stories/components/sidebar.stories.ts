@@ -42,7 +42,7 @@ interface SidebarStoryArgs {
 }
 
 const meta: Meta<SidebarStoryArgs> = {
-  title: 'Components/Navigation/Sidebar',
+  title: 'Components/Page building/Sidebar',
   component: MnvSidebarComponent,
   decorators: [
     moduleMetadata({

@@ -15,7 +15,7 @@ const SAMPLE_PHOTO_SRC =
   );
 
 const meta: Meta<MnvAvatarComponent> = {
-  title: 'Components/Data Display/Avatar',
+  title: 'Components/Content/Avatar',
   component: MnvAvatarComponent,
   argTypes: {
     src: {

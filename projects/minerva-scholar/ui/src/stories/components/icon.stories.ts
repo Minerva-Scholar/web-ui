@@ -24,7 +24,7 @@ const ICON_NAMES = [
 ];
 
 const meta: Meta<MnvIconComponent> = {
-  title: 'Components/Icon',
+  title: 'Components/Content/Icon',
   component: MnvIconComponent,
   argTypes: {
     name: {

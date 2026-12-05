@@ -55,7 +55,7 @@ class TypographyFoundationComponent {
 }
 
 const meta: Meta<TypographyFoundationComponent> = {
-  title: 'Foundations/Tipografia',
+  title: 'Foundations/Typography',
   component: TypographyFoundationComponent,
   parameters: { layout: 'fullscreen' },
 };
@@ -63,4 +63,6 @@ const meta: Meta<TypographyFoundationComponent> = {
 export default meta;
 type Story = StoryObj<TypographyFoundationComponent>;
 
-export const Tipografia: Story = {};
+export const Tipografia: Story = {
+  name: 'Typography',
+};

@@ -158,7 +158,7 @@ interface DataTableStoryArgs {
 }
 
 const meta: Meta<DataTableStoryArgs> = {
-  title: 'Components/Data Display/Data Table',
+  title: 'Components/Content/Data Table',
   component: MnvDataTableComponent,
   decorators: [
     moduleMetadata({

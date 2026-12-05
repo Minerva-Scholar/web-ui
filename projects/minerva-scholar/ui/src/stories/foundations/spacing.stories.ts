@@ -49,7 +49,7 @@ class SpacingFoundationComponent {
 }
 
 const meta: Meta<SpacingFoundationComponent> = {
-  title: 'Foundations/Espaçamento',
+  title: 'Foundations/Grid & Spacing/Spacing',
   component: SpacingFoundationComponent,
   parameters: { layout: 'fullscreen' },
 };
@@ -58,5 +58,5 @@ export default meta;
 type Story = StoryObj<SpacingFoundationComponent>;
 
 export const Espacamento: Story = {
-  name: 'Espaçamento',
+  name: 'Spacing',
 };
