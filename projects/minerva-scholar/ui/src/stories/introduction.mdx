@@ -1,0 +1,125 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction" />
+
+# Minerva-Scholar UI (`@minerva-scholar/ui`)
+
+O **`@minerva-scholar/ui`** é o Design System oficial do **Minerva-Scholar**, construído em **Angular 22** com componentes e diretivas *standalone* baseados em Signals, **Tailwind CSS v4** e **Design Tokens semânticos** preparados para múltiplas marcas e temas claro/escuro.
+
+---
+
+## Instalação e configuração
+
+Instale apenas o pacote da biblioteca na sua aplicação Angular 22 (com Tailwind CSS v4 configurado):
+
+```bash
+pnpm add @minerva-scholar/ui
+```
+
+No arquivo de estilos global da aplicação (por exemplo, `styles.css`), escolha o perfil de importação mais adequado ao seu cenário:
+
+### 1. Completa — Plug & play (recomendada para `web-shell` e apps standalone)
+
+Carrega automaticamente as fontes (`Inter` e `JetBrains Mono`), os **3 pesos principais** de ícones (`regular`, `bold` e `fill`), os tokens semânticos e o tema Tailwind v4:
+
+```css
+@import 'tailwindcss';
+@import '@minerva-scholar/ui/styles/full.css';
+```
+
+> Para manter o bundle mais enxuto, `full.css` inclui apenas os pesos `regular`, `bold` e `fill`. Se a aplicação também utilizar os pesos `light` ou `thin`, adicione `@import '@minerva-scholar/ui/styles/icons.css';` (que carrega todos os 5 pesos).
+
+### 2. Modular — Sob demanda (recomendada para MFEs ou carregamento customizado)
+
+Importa apenas os tokens e o tema Tailwind v4 sem embutir fontes nem ícones — ideal para Micro Frontends cujo *host* (`web-shell`) já carrega fontes e ícones, ou quando a aplicação gerencia fontes via CDN:
+
+```css
+@import 'tailwindcss';
+@import '@minerva-scholar/ui/styles/theme.css';
+
+/* Opcionais, caso queira compor separadamente: */
+@import '@minerva-scholar/ui/styles/fonts.css';
+@import '@minerva-scholar/ui/styles/icons.css';
+```
+
+### 3. Somente tokens CSS (sem Tailwind CSS)
+
+Expõe apenas as variáveis CSS de design (`tokens.css`) para consumo em estilos puros:
+
+```css
+@import '@minerva-scholar/ui/styles/tokens.css';
+```
+
+---
+
+## Marcas e temas
+
+O visual da interface é controlado pelos atributos `data-brand` e `data-theme` aplicados no elemento raiz (`<html>`):
+
+- **Marca padrão (`Base`):** aplicada automaticamente quando `data-brand` está ausente, oferecendo uma base monocromática neutra.
+- **Marca `Minerva`:** ativada com `data-brand="minerva"`, aplicando a identidade visual do Minerva-Scholar.
+- **Tema `Light`:** modo claro padrão (sem `data-theme`).
+- **Tema `Dark`:** modo escuro ativado com `data-theme="dark"`.
+
+```html
+<!doctype html>
+<html lang="pt-BR" data-brand="minerva">
+  <!-- Para ativar o modo escuro, adicione data-theme="dark" -->
+</html>
+```
+
+Na barra superior deste Storybook, você pode alternar entre as quatro combinações (**Base** / **Minerva** × **Light** / **Dark**) para validar o comportamento visual de cada página e componente.
+
+---
+
+## Uso dos componentes
+
+Todos os componentes e diretivas são exportados diretamente por `@minerva-scholar/ui` com prefixo `mnv` e podem ser importados em qualquer componente Angular *standalone*:
+
+```ts
+import { Component } from '@angular/core';
+import { MnvButtonComponent, MnvInputDirective } from '@minerva-scholar/ui';
+
+@Component({
+  selector: 'app-busca-rapida',
+  imports: [MnvButtonComponent, MnvInputDirective],
+  template: `
+    <form class="flex items-end gap-default">
+      <div class="flex flex-col gap-tight">
+        <label for="busca-disciplina" class="text-sm font-medium text-foreground">
+          Disciplina
+        </label>
+        <input
+          mnvInput
+          id="busca-disciplina"
+          type="search"
+          placeholder="Ex.: Cálculo I"
+        />
+      </div>
+
+      <button mnvButton type="submit" leadingIcon="magnifying-glass">
+        Buscar
+      </button>
+    </form>
+  `,
+})
+export class BuscaRapidaComponent {}
+```
+
+---
+
+## Estrutura do catálogo
+
+O catálogo do Storybook segue a taxonomia oficial abaixo:
+
+- **`Foundations`** — tokens visuais e estrutura base da interface: `Colors`, `Typography`, `Grid & Spacing` e `Borders & Elevation`.
+- **`Components`** — componentes e diretivas reutilizáveis agrupados por função:
+  - **`Forms & Inputs`** — entrada e validação de dados.
+  - **`Actions`** — disparo de ações e botões de comando.
+  - **`Content`** — exibição de conteúdo, mídia e dados tabulares.
+  - **`Feedback`** — comunicação de status, alertas e indicadores de progresso.
+  - **`Overlay`** — diálogos, popovers e camadas sobrepostas.
+  - **`Page building`** — navegação e estruturação de páginas.
+- **`Utilities`** — utilitários e recursos auxiliares públicos para composição.
+- **`Pages`** — composições completas de telas e fluxos de referência.
+- **`Legacy`** — itens mantidos temporariamente apenas para compatibilidade durante migrações.

@@ -2,6 +2,7 @@ import { defineMain } from '@storybook/angular-vite/node';
 
 export default defineMain({
   stories: [
+    '../src/stories/introduction.mdx',
     '../src/stories/foundations/colors.stories.ts',
     '../src/stories/foundations/typography.stories.ts',
     '../src/stories/foundations/borders.stories.ts',
