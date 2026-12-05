@@ -1,0 +1,50 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as InputStories from './input.stories';
+
+<Meta of={InputStories} />
+
+# Input
+
+Diretiva de campo de texto (`input[mnvInput]` e `textarea[mnvInput]`) que aplica tokens visuais, tamanhos padronizados, estados de foco, erro e desabilitado, além de integração automática com formulários Angular. Para envolver o campo com rótulo, texto auxiliar, contador e mensagens de validação, combine com **Form Field** (`<mnv-form-field>`).
+
+## Uso básico
+
+Importe `MnvInputDirective` de `@minerva-scholar/ui` e aplique `mnvInput` diretamente em `<input>` ou `<textarea>`, compatível com `[formControl]`, `formControlName` e `[(ngModel)]`. Quando nenhum `id` é informado, a diretiva gera um identificador único automaticamente.
+
+<Canvas of={InputStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e estados
+
+`size` aceita `sm`, `md` e `lg` (padrão). Quando o controle de formulário está inválido e `touched` ou `dirty`, `mnvInput` aplica borda destrutiva com destaque em `ring-1` e `aria-invalid="true"`. No estado `disabled`, aplica tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e bloqueia edição.
+
+<Canvas of={InputStories.SizesAndStates} />
+
+## Tipos textuais
+
+`mnvInput` aplica os mesmos tokens de caixa, borda e foco aos tipos nativos de `<input>` e ao `<textarea>`. Controles auxiliares específicos de cada tipo (como seletor de data/hora, setas numéricas e botão de limpeza em `search`) seguem o comportamento nativo do navegador.
+
+<Canvas of={InputStories.TextualTypes} />
+
+## Template-driven (ngModel)
+
+Com `FormsModule`, utilize `[(ngModel)]` diretamente no `<input mnvInput>` ou `<textarea mnvInput>`, combinando os atributos nativos `required`, `minlength` e `maxlength` para validação automática.
+
+<Canvas of={InputStories.TemplateDriven} />
+
+## Propriedades
+
+<Canvas of={InputStories.Playground} />
+<Controls of={InputStories.Playground} />
+
+## Acessibilidade
+
+- Todo `<input mnvInput>` ou `<textarea mnvInput>` precisa de nome acessível: associe um `<label for>`, utilize `aria-label` ou envolva o controle em `<mnv-form-field label="...">`.
+- Quando inválido e `touched` ou `dirty`, a diretiva define `aria-invalid="true"` automaticamente.
+- O foco por teclado utiliza anel sólido unificado (`focus-visible:focus-ring` ou `focus-visible:focus-ring-destructive` em estado inválido).
+- Atributos `aria-describedby` definidos diretamente no host são preservados e combinados com os gerados pelo `mnv-form-field` quando presente.
+
+## Quando não usar
+
+- Para rótulo, descrição, contador de caracteres e exibição de mensagens de erro integradas: envolva o controle em **Form Field** (`<mnv-form-field>`).
+- Para escolher entre opções conhecidas: utilize controles de seleção (`Select`, `Radio` ou `Checkbox`).
+- Para disparar ações imediatas: utilize **Button** (`mnvButton`).

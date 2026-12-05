@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as CheckboxStories from './checkbox.stories';
+
+<Meta of={CheckboxStories} />
+
+# Checkbox
+
+Controle de seleção binária (`<mnv-checkbox>`) com suporte a estado indeterminado, rótulo opcional ao lado e integração com formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`) e binding bidirecional (`[(checked)]`).
+
+## Uso básico
+
+Importe `MnvCheckboxComponent` de `@minerva-scholar/ui` e utilize `<mnv-checkbox>` com texto projetado ou com formulários Angular.
+
+<Canvas of={CheckboxStories.BasicUsage} sourceState="shown" />
+
+## Estados e tamanhos
+
+`size` aceita `sm` e `md` (padrão). Quando `indeterminate` está ativo, o controle exibe o ícone `minus` e expõe `aria-checked="mixed"`; ao interagir com ele, transita automaticamente para marcado. No estado `disabled`, assume tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e bloqueia cliques.
+
+<Canvas of={CheckboxStories.States} />
+
+## Propriedades
+
+<Canvas of={CheckboxStories.Playground} />
+<Controls of={CheckboxStories.Playground} />
+
+## Acessibilidade
+
+- Quando não houver texto projetado dentro de `<mnv-checkbox>`, informe obrigatoriamente `aria-label` ou `aria-labelledby`.
+- Expõe `role="checkbox"`, `aria-checked` (`"true"`, `"false"` ou `"mixed"`) e `aria-disabled` automaticamente.
+- Suporta ativação via teclado com a tecla `Space` (sem ativar no `Enter`) e foco visível com `focus-visible:focus-ring`.
+
+## Quando não usar
+
+- Para alternar uma preferência com efeito imediato de ligado/desligado: prefira um controle `Switch`.
+- Para escolher apenas uma opção entre alternativas mutuamente exclusivas: use `Radio` ou `Select`.
+- Para disparar ações imediatas: utilize **Button** (`mnvButton`).

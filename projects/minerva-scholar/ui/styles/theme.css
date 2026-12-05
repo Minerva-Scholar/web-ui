@@ -1,0 +1,184 @@
+@import './tokens.css';
+
+@source '../';
+
+@theme inline {
+  /* Tipografia */
+  --font-sans: var(--mnv-font-sans);
+  --font-mono: var(--mnv-font-mono);
+
+  --text-xs: var(--mnv-text-xs);
+  --text-xs--line-height: 1rem;
+  --text-sm: var(--mnv-text-sm);
+  --text-sm--line-height: 1rem;
+  --text-base: var(--mnv-text-md);
+  --text-base--line-height: 1.25rem;
+  --text-lg: var(--mnv-text-lg);
+  --text-lg--line-height: 1.5rem;
+  --text-xl: var(--mnv-text-xl);
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: var(--mnv-text-2xl);
+  --text-2xl--line-height: 2rem;
+
+  /* Espaçamento semântico (nomes limpos: gap-tight, gap-default, gap-section) */
+  --spacing-tight: var(--mnv-space-tight);
+  --spacing-default: var(--mnv-space-default);
+  --spacing-section: var(--mnv-space-section);
+
+  /* Alturas de controle (h-control-sm, h-control-md, h-control-lg) */
+  --spacing-control-sm: var(--mnv-control-sm);
+  --spacing-control-md: var(--mnv-control-md);
+  --spacing-control-lg: var(--mnv-control-lg);
+
+  /* Raios de borda (rounded-none, rounded-default, rounded-lg) */
+  --radius-none: var(--mnv-radius-none);
+  --radius-default: var(--mnv-radius-default);
+  --radius-lg: var(--mnv-radius-lg);
+
+  /* Sombras */
+  --shadow-sm: var(--mnv-shadow-sm);
+  --shadow-md: var(--mnv-shadow-md);
+  --shadow-lg: var(--mnv-shadow-lg);
+
+  /* Cores semânticas (sem redundância de prefixo/sufixo) */
+  --color-background: var(--mnv-bg);
+  --color-surface: var(--mnv-surface);
+  --color-surface-muted: var(--mnv-surface-muted);
+  --background-color-surface-hover: var(--mnv-surface-hover);
+
+  --color-foreground: var(--mnv-fg);
+  --color-muted: var(--mnv-muted-fg);
+
+  --border-color-default: var(--mnv-border);
+  --border-color-hover: var(--mnv-border-hover);
+
+  --background-color-inverted: var(--mnv-surface-inverted);
+  --text-color-inverted: var(--mnv-surface-inverted-fg);
+  --border-color-inverted: var(--mnv-surface-inverted-border);
+
+  --background-color-disabled: var(--mnv-disabled-bg);
+  --text-color-disabled: var(--mnv-disabled-fg);
+  --border-color-disabled: var(--mnv-disabled-border);
+
+  --color-primary: var(--mnv-primary);
+  --background-color-primary-hover: var(--mnv-primary-hover);
+  --color-primary-fg: var(--mnv-primary-fg);
+  --color-primary-soft: var(--mnv-primary-soft);
+  --background-color-primary-soft-hover: var(--mnv-primary-soft-hover);
+  --color-primary-soft-fg: var(--mnv-primary-soft-fg);
+
+  --color-accent: var(--mnv-accent);
+  --color-accent-fg: var(--mnv-accent-fg);
+  --color-accent-soft: var(--mnv-accent-soft);
+  --color-accent-soft-fg: var(--mnv-accent-soft-fg);
+
+  --color-success: var(--mnv-success);
+  --color-success-fg: var(--mnv-success-fg);
+  --color-success-soft: var(--mnv-success-soft);
+  --color-success-soft-fg: var(--mnv-success-soft-fg);
+
+  --color-warning: var(--mnv-warning);
+  --color-warning-fg: var(--mnv-warning-fg);
+  --color-warning-soft: var(--mnv-warning-soft);
+  --color-warning-soft-fg: var(--mnv-warning-soft-fg);
+
+  --color-destructive: var(--mnv-destructive);
+  --background-color-destructive-hover: var(--mnv-destructive-hover);
+  --color-destructive-fg: var(--mnv-destructive-fg);
+  --color-destructive-soft: var(--mnv-destructive-soft);
+  --color-destructive-soft-fg: var(--mnv-destructive-soft-fg);
+
+  --color-info: var(--mnv-info);
+  --color-info-fg: var(--mnv-info-fg);
+  --color-info-soft: var(--mnv-info-soft);
+  --color-info-soft-fg: var(--mnv-info-soft-fg);
+
+  /* Espectro de paleta auxiliar (bg-palette-blue, bg-palette-blue-soft, text-palette-blue-fg, ...) */
+  --color-palette-gray: var(--mnv-palette-gray);
+  --color-palette-gray-soft: var(--mnv-palette-gray-soft);
+  --color-palette-gray-fg: var(--mnv-palette-gray-fg);
+
+  --color-palette-blue: var(--mnv-palette-blue);
+  --color-palette-blue-soft: var(--mnv-palette-blue-soft);
+  --color-palette-blue-fg: var(--mnv-palette-blue-fg);
+
+  --color-palette-purple: var(--mnv-palette-purple);
+  --color-palette-purple-soft: var(--mnv-palette-purple-soft);
+  --color-palette-purple-fg: var(--mnv-palette-purple-fg);
+
+  --color-palette-pink: var(--mnv-palette-pink);
+  --color-palette-pink-soft: var(--mnv-palette-pink-soft);
+  --color-palette-pink-fg: var(--mnv-palette-pink-fg);
+
+  --color-palette-orange: var(--mnv-palette-orange);
+  --color-palette-orange-soft: var(--mnv-palette-orange-soft);
+  --color-palette-orange-fg: var(--mnv-palette-orange-fg);
+
+  --color-palette-yellow: var(--mnv-palette-yellow);
+  --color-palette-yellow-soft: var(--mnv-palette-yellow-soft);
+  --color-palette-yellow-fg: var(--mnv-palette-yellow-fg);
+
+  --color-palette-green: var(--mnv-palette-green);
+  --color-palette-green-soft: var(--mnv-palette-green-soft);
+  --color-palette-green-fg: var(--mnv-palette-green-fg);
+
+  --color-palette-cyan: var(--mnv-palette-cyan);
+  --color-palette-cyan-soft: var(--mnv-palette-cyan-soft);
+  --color-palette-cyan-fg: var(--mnv-palette-cyan-fg);
+}
+
+@layer base {
+  body {
+    background-color: var(--mnv-bg);
+    color: var(--mnv-fg);
+    font-family: var(--mnv-font-sans);
+    font-size: var(--mnv-text-md);
+    line-height: 1.4285714;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp {
+    font-family: var(--mnv-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Foco sólido unificado para botões, inputs e controles interativos */
+@utility focus-ring {
+  outline: 2px solid var(--mnv-primary);
+  outline-offset: 2px;
+}
+
+@utility focus-ring-destructive {
+  outline: 2px solid var(--mnv-destructive);
+  outline-offset: 2px;
+}
+
+/* Barra de rolagem fina e discreta reutilizável em contêineres com scroll */
+@utility scrollbar-subtle {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--mnv-border) transparent;
+  }
+
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--mnv-border);
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background-color: var(--mnv-border-hover);
+  }
+}

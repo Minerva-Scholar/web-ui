@@ -1,0 +1,43 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as IconStories from './icon.stories';
+
+<Meta of={IconStories} />
+
+# Icon
+
+Componente `<mnv-icon>` para exibição padronizada de ícones, com controle de tamanhos, pesos de traço e acessibilidade. Consulte os nomes disponíveis no catálogo oficial do [Phosphor Icons](https://phosphoricons.com).
+
+## Uso básico
+
+Informe o nome do ícone em kebab-case via `name` (ex.: `magnifying-glass`, `check`, `calendar`).
+
+<Canvas of={IconStories.BasicUsage} sourceState="shown" />
+
+## Variações
+
+### Tamanhos e pesos
+
+`size` aceita `sm`, `md`, `lg` (padrão) e `xl`; `weight` aceita `thin`, `light`, `regular` (padrão), `bold` e `fill`.
+
+<Canvas of={IconStories.SizesAndWeights} />
+
+### Cores
+
+O ícone herda `currentColor` — aplique qualquer classe semântica de texto (`text-primary`, `text-muted`, `text-destructive`, etc.).
+
+<Canvas of={IconStories.Colors} />
+
+## Propriedades
+
+<Canvas of={IconStories.Playground} />
+<Controls of={IconStories.Playground} />
+
+## Acessibilidade
+
+- **Decorativo** (acompanhado de texto): omita `label` — aplica `aria-hidden="true"` automaticamente.
+- **Semântico** (ícone sozinho comunicando estado): informe `label` — aplica `role="img"` e `aria-label`.
+
+## Quando não usar
+
+- Para ações clicáveis apenas com ícone, use o **Icon Button** (`mnvIconButton`).
+- Evite usar ícones sem texto ou `label` em ações críticas de ERP.

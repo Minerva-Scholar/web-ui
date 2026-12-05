@@ -1,0 +1,52 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as FormFieldStories from './form-field.stories';
+
+<Meta of={FormFieldStories} />
+
+# Form Field
+
+Contêiner estrutural (`<mnv-form-field>`) responsável por envolver controles de formulário com rótulo (`label`), texto auxiliar (`description` acima do campo), contador de caracteres na linha do título e mensagens de validação abaixo do campo.
+
+## Uso básico
+
+Envolva qualquer controle compatível (como `input[mnvInput]` ou `textarea[mnvInput]`) com `<mnv-form-field>` e informe `label` e `description`. Importe `MnvFormFieldComponent` de `@minerva-scholar/ui`.
+
+<Canvas of={FormFieldStories.BasicUsage} sourceState="shown" />
+
+## Variações
+
+### Com contador
+
+O contador de caracteres (`atual/máximo`) aparece automaticamente na linha do título assim que `[maxLength]` for definido no `mnv-form-field` ou o atributo `maxlength` estiver presente no controle projetado. Quando o título quebra em múltiplas linhas, o contador permanece alinhado à base (`items-end`) e, sem `label`, fica alinhado à direita.
+
+<Canvas of={FormFieldStories.WithCounter} />
+
+### Validação
+
+Quando o controle projetado está inválido e `touched` ou `dirty`, o `mnv-form-field` exibe automaticamente a primeira mensagem de erro em `font-semibold` abaixo do campo. Há mensagens padrão em português para `required`, `email`, `minlength`, `maxlength`, `min`, `max` e `pattern`. O asterisco `*` de obrigatoriedade aparece automaticamente quando o controle possui `Validators.required` ou o atributo `required`.
+
+<Canvas of={FormFieldStories.Validation} />
+
+### Mensagens personalizadas
+
+Use `errorMessages` (`MnvValidationMessages`) para sobrescrever mensagens padrão ou mapear validadores customizados. Cada entrada aceita uma `string` ou uma função `(error) => string`. Quando `control.setErrors({ chave: 'Mensagem' })` definir uma `string` diretamente como valor do erro, essa mensagem é exibida automaticamente caso não haja mapeamento em `errorMessages`.
+
+<Canvas of={FormFieldStories.CustomMessages} />
+
+## Propriedades
+
+<Canvas of={FormFieldStories.Playground} />
+<Controls of={FormFieldStories.Playground} />
+
+## Acessibilidade
+
+- O rótulo é renderizado como `<label [for]>` vinculado ao `id` do controle projetado, garantindo foco ao clicar e nome acessível.
+- O asterisco `*` possui `aria-hidden="true"` e é exibido automaticamente a partir da obrigatoriedade do controle projetado.
+- `description` (acima do campo) e a mensagem de erro (abaixo do campo) são associados automaticamente ao controle via `aria-describedby`.
+- Mensagens de erro usam `role="alert"` para anúncio imediato por leitores de tela.
+- O contador de caracteres utiliza `aria-live="polite"` para anunciar atualizações de forma não intrusiva.
+
+## Quando não usar
+
+- Para um campo isolado sem rótulo, descrição, contador ou mensagem de erro (como um campo de busca em barra de ferramentas com `aria-label`): utilize diretamente `input[mnvInput]`.
+- Para agrupar múltiplos campos relacionados sob um título comum: utilize agrupamento semântico (`fieldset` e `legend`) envolvendo os `mnv-form-field` individuais.

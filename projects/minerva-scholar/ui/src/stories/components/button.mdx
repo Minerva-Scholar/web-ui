@@ -1,0 +1,50 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+Botão de ação com texto (`mnvButton`), aplicado a `<button>` ou `<a>`. Em elementos `<button>`, aplica `type="button"` por padrão (com suporte a `type="submit"` e `type="reset"`); em `<a>`, o atributo `type` é omitido. Para ações somente com ícone, use o **Icon Button**.
+
+## Uso básico
+
+Importe `MnvButtonComponent` de `@minerva-scholar/ui` e aplique a diretiva `mnvButton` em `<button>` ou `<a>`.
+
+<Canvas of={ButtonStories.BasicUsage} sourceState="shown" />
+
+## Variantes e estados
+
+`variant` aceita `primary` (padrão), `secondary`, `soft`, `ghost`, `destructive` e `link`. Com `[loading]="true"`, um indicador giratório substitui o `leadingIcon`, aplica `aria-busy="true"` e bloqueia cliques; com `disabled`, cliques são bloqueados em fase de captura e o botão assume tokens neutros.
+
+<Canvas of={ButtonStories.VariantsAndStates} />
+
+## Tamanhos
+
+`size` aceita `sm`, `md` e `lg` (padrão).
+
+<Canvas of={ButtonStories.Sizes} />
+
+## Com ícones
+
+Ícones opcionais podem ser combinados ao texto por meio de `leadingIcon`, `trailingIcon` e `iconWeight` (padrão `regular`). O tamanho do ícone acompanha automaticamente o `size` do botão.
+
+<Canvas of={ButtonStories.WithIcons} />
+
+## Propriedades
+
+<Canvas of={ButtonStories.Playground} />
+<Controls of={ButtonStories.Playground} />
+
+## Acessibilidade
+
+- Use `<button mnvButton>` para ações e `<a mnvButton>` para navegação.
+- O texto projetado é o nome acessível do botão.
+- O foco por teclado utiliza `focus-visible:focus-ring` (ou `focus-visible:focus-ring-destructive` na variante `destructive`).
+- Durante `loading`, o botão aplica `aria-busy="true"` e `aria-disabled="true"` mantendo o foco e bloqueando cliques duplicados.
+
+## Quando não usar
+
+- Ação somente com ícone: use o **Icon Button** (`mnvIconButton`).
+- Navegar dentro de um texto: use um link `<a>` comum.
+- Alternar uma opção ligada/desligada: use um controle de seleção (`Switch` ou `Checkbox`).

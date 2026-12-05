@@ -1,0 +1,42 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as IconButtonStories from './icon-button.stories';
+
+<Meta of={IconButtonStories} />
+
+# Icon Button
+
+Botão de ação somente com ícone (`mnvIconButton`), para ações recorrentes em espaços compactos como barras de ferramentas, linhas de tabela e cabeçalhos. Aplicado diretamente a `<button>` ou `<a>` informando o nome do ícone na própria diretiva (`<button mnvIconButton="warning" aria-label="Alerta"></button>`). Em elementos `<button>`, aplica `type="button"` por padrão.
+
+## Uso básico
+
+Importe `MnvIconButtonComponent` de `@minerva-scholar/ui` e informe o nome do ícone em `mnvIconButton` junto ao `aria-label` obrigatório.
+
+<Canvas of={IconButtonStories.BasicUsage} sourceState="shown" />
+
+## Variantes e estados
+
+`variant` aceita `primary` (padrão), `secondary`, `soft`, `ghost` e `destructive`. Com `[loading]="true"`, o ícone dá lugar a um indicador giratório com `aria-busy="true"` e bloqueio de cliques; com `disabled`, o botão assume tokens neutros e bloqueia interações.
+
+<Canvas of={IconButtonStories.VariantsAndStates} />
+
+## Tamanhos
+
+`size` aceita `sm`, `md` e `lg` (padrão) em formato quadrado. `iconWeight` assume `bold` por padrão para maior nitidez em controles compactos, aceitando também `thin`, `light`, `regular` e `fill`.
+
+<Canvas of={IconButtonStories.Sizes} />
+
+## Propriedades
+
+<Canvas of={IconButtonStories.Playground} />
+<Controls of={IconButtonStories.Playground} />
+
+## Acessibilidade
+
+- `aria-label` ou `aria-labelledby` é **obrigatório**: omitir ambos lança erro de inicialização, garantindo que o botão nunca fique sem nome acessível.
+- Use um rótulo que descreva a ação (`"Excluir registro"`), e não o desenho do ícone (`"Lixeira"`).
+- O foco por teclado utiliza `focus-visible:focus-ring` (ou `focus-visible:focus-ring-destructive` na variante `destructive`).
+
+## Quando não usar
+
+- Quando a ação não for óbvia apenas pelo ícone: use o **Button** com texto (ou com `leadingIcon`).
+- Para a ação principal de uma tela: prefira o **Button** `primary`, que oferece maior destaque visual.

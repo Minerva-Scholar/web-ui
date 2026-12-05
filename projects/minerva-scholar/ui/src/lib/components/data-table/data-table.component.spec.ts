@@ -1,0 +1,345 @@
+import { Component, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it } from 'vitest';
+import { MnvDataTableComponent } from './data-table.component';
+import {
+  createMnvColumnHelper,
+  MnvDataTableColumnDef,
+  MnvDataTableRowSelectionState,
+  MnvDataTableSortingState,
+} from './data-table.types';
+
+interface CourseRecord {
+  id: string;
+  code: string;
+  name: string;
+  credits: number;
+}
+
+const SAMPLE_COURSES: readonly CourseRecord[] = [
+  { id: 'c1', code: 'MAT101', name: 'Cálculo I', credits: 6 },
+  { id: 'c2', code: 'INF202', name: 'Algoritmos e Estruturas', credits: 4 },
+  { id: 'c3', code: 'FIS103', name: 'Física Geral', credits: 5 },
+  { id: 'c4', code: 'LET110', name: 'Redação Científica', credits: 2 },
+  { id: 'c5', code: 'EST301', name: 'Probabilidade e Estatística', credits: 4 },
+  { id: 'c6', code: 'BIO105', name: 'Biologia Celular', credits: 3 },
+];
+
+const SERVER_PAGE_COURSES: readonly CourseRecord[] = [
+  { id: 's2', code: 'ZZZ999', name: 'Tópicos Avançados', credits: 2 },
+  { id: 's1', code: 'AAA100', name: 'Introdução Acadêmica', credits: 8 },
+];
+
+const COLUMN_HELPER = createMnvColumnHelper<CourseRecord>();
+
+const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseRecord>[] = COLUMN_HELPER.columns([
+  COLUMN_HELPER.accessor('code', { header: 'Código' }),
+  COLUMN_HELPER.accessor('name', { header: 'Disciplina' }),
+  COLUMN_HELPER.accessor('credits', { header: 'Créditos' }),
+]);
+
+const CUSTOM_ARIA_LABEL = 'Lista de disciplinas';
+const SEARCH_PLACEHOLDER = 'Buscar disciplina...';
+const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
+const CUSTOM_EMPTY_DESCRIPTION = 'Tente ajustar os termos de pesquisa.';
+const TOOLBAR_ACTION_TEXT = 'Nova disciplina';
+const DEFAULT_PAGE_SIZE = 10;
+const PAGINATED_PAGE_SIZE = 2;
+const SERVER_TOTAL_ITEMS = 25;
+
+@Component({
+  imports: [MnvDataTableComponent],
+  template: `
+    <mnv-data-table
+      [data]="data()"
+      [columns]="columns()"
+      [getRowId]="getRowId"
+      [searchable]="searchable()"
+      [(search)]="search"
+      [searchPlaceholder]="searchPlaceholder()"
+      [(sorting)]="sorting"
+      [manualSorting]="manualSorting()"
+      [selectable]="selectable()"
+      [(rowSelection)]="rowSelection"
+      (selectedRowsChange)="onSelectedRowsChange($event)"
+      [paginated]="paginated()"
+      [(page)]="page"
+      [(pageSize)]="pageSize"
+      [totalItems]="totalItems()"
+      [manualPagination]="manualPagination()"
+      [loading]="loading()"
+      [emptyTitle]="emptyTitle()"
+      [emptyDescription]="emptyDescription()"
+      [stickyHeader]="stickyHeader()"
+      [striped]="striped()"
+      [hoverable]="hoverable()"
+      [ariaLabel]="ariaLabel()"
+    >
+      @if (showActions()) {
+        <button mnvDataTableActions type="button">{{ actionLabel }}</button>
+      }
+    </mnv-data-table>
+  `,
+})
+class DataTableHostComponent {
+  readonly actionLabel = TOOLBAR_ACTION_TEXT;
+  readonly getRowId = (row: CourseRecord) => row.id;
+
+  readonly data = signal<readonly CourseRecord[]>(SAMPLE_COURSES);
+  readonly columns = signal<readonly MnvDataTableColumnDef<CourseRecord>[]>(COURSE_COLUMNS);
+  readonly searchable = signal(false);
+  readonly search = signal('');
+  readonly searchPlaceholder = signal(SEARCH_PLACEHOLDER);
+  readonly sorting = signal<MnvDataTableSortingState>([]);
+  readonly manualSorting = signal(false);
+  readonly selectable = signal(false);
+  readonly rowSelection = signal<MnvDataTableRowSelectionState>({});
+  readonly paginated = signal(true);
+  readonly page = signal(1);
+  readonly pageSize = signal(DEFAULT_PAGE_SIZE);
+  readonly totalItems = signal<number | undefined>(undefined);
+  readonly manualPagination = signal(false);
+  readonly loading = signal(false);
+  readonly emptyTitle = signal(CUSTOM_EMPTY_TITLE);
+  readonly emptyDescription = signal(CUSTOM_EMPTY_DESCRIPTION);
+  readonly stickyHeader = signal(false);
+  readonly striped = signal(false);
+  readonly hoverable = signal(true);
+  readonly ariaLabel = signal(CUSTOM_ARIA_LABEL);
+  readonly showActions = signal(false);
+
+  readonly emittedSelectedRows: CourseRecord[][] = [];
+
+  onSelectedRowsChange(rows: CourseRecord[]): void {
+    this.emittedSelectedRows.push(rows);
+  }
+}
+
+function getHeaderCells(hostEl: HTMLElement): HTMLTableCellElement[] {
+  return Array.from(hostEl.querySelectorAll('thead th'));
+}
+
+function getBodyRows(hostEl: HTMLElement): HTMLTableRowElement[] {
+  return Array.from(hostEl.querySelectorAll('tbody tr'));
+}
+
+function getSortButton(hostEl: HTMLElement, headerText: string): HTMLButtonElement {
+  const buttons = Array.from(hostEl.querySelectorAll('thead th button')) as HTMLButtonElement[];
+  const found = buttons.find((button) => button.textContent?.includes(headerText));
+  if (!found) {
+    throw new Error(`Sort button not found for header "${headerText}"`);
+  }
+  return found;
+}
+
+function getRowTextCells(row: HTMLTableRowElement, hasCheckboxColumn = false): string[] {
+  const cells = Array.from(row.querySelectorAll('td'));
+  const dataCells = hasCheckboxColumn ? cells.slice(1) : cells;
+  return dataCells.map((cell) => cell.textContent?.trim() ?? '');
+}
+
+describe('MnvDataTableComponent', () => {
+  it('renders headers, rows and optional toolbar actions slot', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.showActions.set(true);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const tableEl = tableHost.querySelector('table') as HTMLTableElement;
+    const headers = getHeaderCells(tableHost).map((th) => th.textContent?.trim());
+    const rows = getBodyRows(tableHost);
+
+    expect(tableEl.getAttribute('aria-label')).toBe(CUSTOM_ARIA_LABEL);
+    expect(headers).toEqual(['Código', 'Disciplina', 'Créditos']);
+    expect(rows.length).toBe(SAMPLE_COURSES.length);
+    expect(getRowTextCells(rows[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+    expect(tableHost.textContent).toContain(TOOLBAR_ACTION_TEXT);
+  });
+
+  it('cycles sorting through ascending, descending and none on header click and updates [(sorting)]', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const creditsButton = getSortButton(tableHost, 'Créditos');
+    const creditsHeader = creditsButton.closest('th') as HTMLTableCellElement;
+
+    expect(creditsHeader.getAttribute('aria-sort')).toBe('none');
+    expect(creditsButton.querySelector('mnv-icon i')?.className).toContain('ph-caret-up-down');
+
+    creditsButton.click();
+    fixture.detectChanges();
+
+    expect(creditsHeader.getAttribute('aria-sort')).toBe('ascending');
+    expect(creditsButton.querySelector('mnv-icon i')?.className).toContain('ph-caret-up');
+    expect(fixture.componentInstance.sorting()).toEqual([{ id: 'credits', desc: false }]);
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual([
+      'LET110',
+      'Redação Científica',
+      '2',
+    ]);
+
+    creditsButton.click();
+    fixture.detectChanges();
+
+    expect(creditsHeader.getAttribute('aria-sort')).toBe('descending');
+    expect(creditsButton.querySelector('mnv-icon i')?.className).toContain('ph-caret-down');
+    expect(fixture.componentInstance.sorting()).toEqual([{ id: 'credits', desc: true }]);
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+
+    creditsButton.click();
+    fixture.detectChanges();
+
+    expect(creditsHeader.getAttribute('aria-sort')).toBe('none');
+    expect(creditsButton.querySelector('mnv-icon i')?.className).toContain('ph-caret-up-down');
+    expect(fixture.componentInstance.sorting()).toEqual([]);
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+  });
+
+  it('filters rows via global search and resets pagination to page 1', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.page.set(2);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const searchInput = tableHost.querySelector(
+      `input[placeholder="${SEARCH_PLACEHOLDER}"]`,
+    ) as HTMLInputElement;
+
+    expect(searchInput).not.toBeNull();
+    expect(fixture.componentInstance.page()).toBe(2);
+
+    searchInput.value = 'Física';
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const rows = getBodyRows(tableHost);
+    expect(fixture.componentInstance.search()).toBe('Física');
+    expect(fixture.componentInstance.page()).toBe(1);
+    expect(rows.length).toBe(1);
+    expect(getRowTextCells(rows[0])).toEqual(['FIS103', 'Física Geral', '5']);
+  });
+
+  it('supports row selection, select-all, indeterminate header checkbox, counter and selectedRowsChange', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.selectable.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const headerCheckbox = tableHost.querySelector(
+      'thead mnv-checkbox[aria-label="Selecionar todas as linhas"]',
+    ) as HTMLElement;
+    const rowCheckboxes = Array.from(
+      tableHost.querySelectorAll('tbody mnv-checkbox[aria-label="Selecionar linha"]'),
+    ) as HTMLElement[];
+
+    expect(headerCheckbox).not.toBeNull();
+    expect(rowCheckboxes.length).toBe(PAGINATED_PAGE_SIZE);
+    expect(headerCheckbox.getAttribute('aria-checked')).toBe('false');
+
+    rowCheckboxes[0].click();
+    fixture.detectChanges();
+
+    expect(headerCheckbox.getAttribute('aria-checked')).toBe('mixed');
+    expect(tableHost.textContent).toContain('1 selecionado');
+    expect(fixture.componentInstance.rowSelection()).toEqual({ c1: true });
+    expect(fixture.componentInstance.emittedSelectedRows.at(-1)).toEqual([SAMPLE_COURSES[0]]);
+    expect(getBodyRows(tableHost)[0].hasAttribute('data-selected')).toBe(true);
+
+    headerCheckbox.click();
+    fixture.detectChanges();
+
+    expect(headerCheckbox.getAttribute('aria-checked')).toBe('true');
+    expect(tableHost.textContent).toContain('2 selecionados');
+    expect(fixture.componentInstance.rowSelection()).toEqual({ c1: true, c2: true });
+    expect(fixture.componentInstance.emittedSelectedRows.at(-1)).toEqual([
+      SAMPLE_COURSES[0],
+      SAMPLE_COURSES[1],
+    ]);
+
+    headerCheckbox.click();
+    fixture.detectChanges();
+
+    expect(headerCheckbox.getAttribute('aria-checked')).toBe('false');
+    expect(fixture.componentInstance.rowSelection()).toEqual({});
+    expect(fixture.componentInstance.emittedSelectedRows.at(-1)).toEqual([]);
+  });
+
+  it('slices rows per pageSize and navigates through mnv-pagination', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const paginationEl = tableHost.querySelector('mnv-pagination') as HTMLElement;
+
+    expect(paginationEl).not.toBeNull();
+    expect(getBodyRows(tableHost).length).toBe(PAGINATED_PAGE_SIZE);
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+    expect(paginationEl.textContent).toContain('Mostrando 1–2 de 6');
+
+    const page2Button = paginationEl.querySelector(
+      'button[aria-label="Página 2"]',
+    ) as HTMLButtonElement;
+    page2Button.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(2);
+    expect(getBodyRows(tableHost).length).toBe(PAGINATED_PAGE_SIZE);
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual(['FIS103', 'Física Geral', '5']);
+    expect(paginationEl.textContent).toContain('Mostrando 3–4 de 6');
+  });
+
+  it('preserves incoming order and uses totalItems in manual server-side mode', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set(SERVER_PAGE_COURSES);
+    fixture.componentInstance.manualSorting.set(true);
+    fixture.componentInstance.manualPagination.set(true);
+    fixture.componentInstance.totalItems.set(SERVER_TOTAL_ITEMS);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const codeButton = getSortButton(tableHost, 'Código');
+
+    codeButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.sorting()).toEqual([{ id: 'code', desc: false }]);
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual([
+      'ZZZ999',
+      'Tópicos Avançados',
+      '2',
+    ]);
+    expect(tableHost.querySelector('mnv-pagination')?.textContent).toContain(
+      `Mostrando 1–2 de ${SERVER_TOTAL_ITEMS}`,
+    );
+  });
+
+  it('renders loading skeleton with aria-busy="true" and empty state when data is empty', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.loading.set(true);
+    fixture.componentInstance.pageSize.set(DEFAULT_PAGE_SIZE);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const tableEl = tableHost.querySelector('table') as HTMLTableElement;
+    const skeletonRows = getBodyRows(tableHost);
+
+    expect(tableEl.getAttribute('aria-busy')).toBe('true');
+    expect(skeletonRows.length).toBe(5);
+    expect(tableHost.querySelectorAll('tbody .animate-pulse').length).toBe(5 * COURSE_COLUMNS.length);
+
+    fixture.componentInstance.loading.set(false);
+    fixture.componentInstance.data.set([]);
+    fixture.detectChanges();
+
+    expect(tableEl.getAttribute('aria-busy')).toBeNull();
+    expect(getBodyRows(tableHost).length).toBe(1);
+    expect(tableHost.textContent).toContain(CUSTOM_EMPTY_TITLE);
+    expect(tableHost.textContent).toContain(CUSTOM_EMPTY_DESCRIPTION);
+  });
+});
