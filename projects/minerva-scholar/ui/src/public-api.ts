@@ -82,3 +82,18 @@ export type {
   MnvDialogSize,
   MnvDialogTemplateContext,
 } from './lib/components/dialog';
+
+export {
+  MNV_DRAWER_DATA,
+  MNV_DRAWER_REF,
+  MnvDrawerBodyComponent,
+  MnvDrawerFooterComponent,
+  MnvDrawerHeaderComponent,
+  MnvDrawerService,
+} from './lib/components/drawer';
+export type {
+  MnvDrawerConfig,
+  MnvDrawerRef,
+  MnvDrawerSide,
+  MnvDrawerSize,
+} from './lib/components/drawer';

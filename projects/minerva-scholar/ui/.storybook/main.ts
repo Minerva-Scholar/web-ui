@@ -26,6 +26,8 @@ export default defineMain({
     '../src/stories/components/data-table.mdx',
     '../src/stories/components/data-table.stories.ts',    '../src/stories/components/dialog.mdx',
     '../src/stories/components/dialog.stories.ts',
+    '../src/stories/components/drawer.mdx',
+    '../src/stories/components/drawer.stories.ts',
     '../src/stories/components/sidebar.mdx',
     '../src/stories/components/sidebar.stories.ts',
     '../src/stories/components/pagination.mdx',
