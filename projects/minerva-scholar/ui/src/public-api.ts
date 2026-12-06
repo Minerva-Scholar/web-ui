@@ -40,6 +40,13 @@ export { MnvSearchInputComponent } from './lib/components/search-input/search-in
 export { MnvSelectComponent } from './lib/components/select';
 export type { MnvSelectCompareFn, MnvSelectOption, MnvSelectSize } from './lib/components/select';
 
+export { MnvMultiSelectComponent } from './lib/components/multi-select';
+export type {
+  MnvMultiSelectCompareFn,
+  MnvMultiSelectOption,
+  MnvMultiSelectSize,
+} from './lib/components/multi-select';
+
 export {
   MNV_CHECKBOX_GROUP,
   MnvCheckboxComponent,
