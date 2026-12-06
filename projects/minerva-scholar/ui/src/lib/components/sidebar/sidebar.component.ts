@@ -75,6 +75,7 @@ export class MnvSidebarFooterComponent {
   host: {
     '[class]': 'hostClass()',
     '[attr.aria-label]': 'null',
+    '[attr.title]': 'null',
     '(document:keydown.escape)': 'onEscapeKey()',
   },
   template: `
