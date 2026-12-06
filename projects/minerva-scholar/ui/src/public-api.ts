@@ -53,6 +53,8 @@ export type {
 
 export {
   MNV_RADIO_GROUP,
+  MnvRadioComponent,
+  MnvRadioGroupComponent,
   MnvRadioGroupDirective,
   MnvRadioOptionDirective,
 } from './lib/components/radio';

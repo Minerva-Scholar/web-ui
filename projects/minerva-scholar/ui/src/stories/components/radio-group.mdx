@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as RadioGroupStories from './radio-group.stories';
+
+<Meta of={RadioGroupStories} />
+
+# Radio Group
+
+Grupo de seleção única (`<mnv-radio-group>` + `<mnv-radio>`) para escolher exatamente uma opção entre um conjunto pequeno e mutuamente exclusivo de alternativas, com orientação vertical ou horizontal, tamanhos `sm` e `md`, descrição auxiliar por item e integração completa com formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`), `mnv-form-field` e `[(value)]`.
+
+## Uso básico
+
+Importe `MnvRadioGroupComponent` e `MnvRadioComponent` de `@minerva-scholar/ui` e combine `<mnv-radio-group>` com opções `<mnv-radio>`. Para comparação customizada de objetos, informe `[compareWith]`.
+
+<Canvas of={RadioGroupStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e estados
+
+`size` aceita `sm` e `md` (padrão) em cada `<mnv-radio>`. O estado `disabled` pode ser aplicado individualmente em uma opção ou no grupo inteiro, utilizando tokens neutros (`bg-disabled`, `border-disabled`, `text-disabled`). Quando inválido em formulários, aplica borda e anel de foco destrutivos.
+
+<Canvas of={RadioGroupStories.SizesAndStates} />
+
+## Propriedades
+
+<Canvas of={RadioGroupStories.Playground} />
+<Controls of={RadioGroupStories.Playground} />
+
+## Acessibilidade
+
+- Informe sempre `aria-label` ou `aria-labelledby` em `<mnv-radio-group>` (ou utilize `<mnv-form-field>` com descrição e validação integradas).
+- O grupo expõe `role="radiogroup"`, `aria-orientation`, `aria-invalid`, `aria-required`, `aria-disabled` e `aria-describedby`.
+- Cada opção expõe `role="radio"`, `aria-checked` e `aria-disabled`, com *roving tabindex* (apenas a opção selecionada — ou a primeira habilitada quando nenhuma está marcada — recebe `tabindex="0"`).
+- Suporta navegação por teclado com `ArrowDown`/`ArrowRight` (próxima opção habilitada com *wrap-around*) e `ArrowUp`/`ArrowLeft` (opção anterior habilitada com *wrap-around*), além de seleção por `Space` e `Enter`.
+
+## Quando usar e quando não usar
+
+- **Quando usar:** quando todas as opções precisam ficar visíveis simultaneamente para comparação rápida (tipicamente 2 a 6 opções mutuamente exclusivas).
+- **Quando não usar:** para ativação binária imediata (prefira **Switch** `<mnv-switch>`), múltiplas seleções independentes (prefira **Checkbox** `<mnv-checkbox>`), ou listas extensas de opções (prefira um componente de seleção em menu/lista).
+- **Cards ou layouts customizados:** utilize as diretivas `mnvRadioGroup` e `mnvRadioOption` documentadas em **Utilities / Radio Group Directive**.
