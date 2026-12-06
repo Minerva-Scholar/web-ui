@@ -128,6 +128,10 @@
 }
 
 @layer base {
+  [data-theme='dark'] {
+    color-scheme: dark;
+  }
+
   body {
     background-color: var(--mnv-bg);
     color: var(--mnv-fg);
@@ -143,6 +147,26 @@
   samp {
     font-family: var(--mnv-font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    box-shadow: 0 0 0 1000px var(--mnv-surface) inset;
+    -webkit-text-fill-color: var(--mnv-fg);
+    caret-color: var(--mnv-fg);
+    transition: background-color 9999s ease-in-out 0s;
+  }
+
+  input[type='password']::-ms-reveal,
+  input[type='password']::-ms-clear {
+    display: none;
   }
 }
 
