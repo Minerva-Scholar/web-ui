@@ -37,8 +37,17 @@ export type { MnvInputSize } from './lib/components/input';
 
 export { MnvSearchInputComponent } from './lib/components/search-input/search-input.component';
 
-export { MnvCheckboxComponent } from './lib/components/checkbox/checkbox.component';
-export type { MnvCheckboxSize } from './lib/components/checkbox/checkbox.component';
+export {
+  MNV_CHECKBOX_GROUP,
+  MnvCheckboxComponent,
+  MnvCheckboxGroupDirective,
+  MnvCheckboxOptionDirective,
+} from './lib/components/checkbox';
+export type {
+  MnvCheckboxCompareFn,
+  MnvCheckboxGroupContext,
+  MnvCheckboxSize,
+} from './lib/components/checkbox';
 
 export { MnvSwitchComponent } from './lib/components/switch/switch.component';
 export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/switch/switch.component';

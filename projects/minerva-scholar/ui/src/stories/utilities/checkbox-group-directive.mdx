@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as CheckboxGroupDirectiveStories from './checkbox-group-directive.stories';
+
+<Meta of={CheckboxGroupDirectiveStories} />
+
+# Checkbox Group Directive
+
+Conjunto de diretivas headless (`MnvCheckboxGroupDirective` via `[mnvCheckboxGroup]` e `MnvCheckboxOptionDirective` via `[mnvCheckboxOption]`) para transformar qualquer elemento HTML (cards, tags, botões customizados) em opções de múltipla seleção acessíveis, com suporte nativo a `FormControl`, `[(ngModel)]`, `mnv-form-field`, `compareWith` e estilização declarativa via atributos `data-checked`, `data-disabled` e `data-invalid`.
+
+## Uso básico
+
+Aplique `mnvCheckboxGroup` ao contêiner do grupo e `mnvCheckboxOption` com `[value]` em cada item clicável. Estilize o estado selecionado diretamente com variantes Tailwind como `data-[checked]:border-primary` e `data-[checked]:bg-primary-soft`.
+
+<Canvas of={CheckboxGroupDirectiveStories.BasicUsage} sourceState="shown" />
+
+## Validação e estados
+
+Em formulários dentro de `<mnv-form-field>`, `[mnvCheckboxGroup]` expõe automaticamente `data-invalid` e `aria-invalid="true"` quando inválido após interação, além de suportar `[disabled]` tanto no grupo quanto individualmente em cada `[mnvCheckboxOption]`.
+
+<Canvas of={CheckboxGroupDirectiveStories.ValidationAndStates} />
+
+## Propriedades
+
+<Canvas of={CheckboxGroupDirectiveStories.Playground} />
+<Controls of={CheckboxGroupDirectiveStories.Playground} />
+
+## Acessibilidade
+
+- `[mnvCheckboxGroup]` aplica `role="group"`, `aria-invalid`, `aria-disabled`, `aria-describedby` e `data-invalid`/`data-disabled`.
+- `[mnvCheckboxOption]` aplica `role="checkbox"`, `tabindex` (`0` ou `-1` quando desabilitado), `aria-checked`, `aria-disabled` e `data-checked`/`data-disabled`.
+- Cada opção aceita ativação por clique, `Space` e `Enter`, evitando rolagem acidental da página e marcando o controle como `touched` no evento `blur`.
+- Sempre informe `aria-label` ou `aria-labelledby` no grupo e garanta texto visível ou nome acessível em cada elemento `[mnvCheckboxOption]`.
+
+## Quando não usar
+
+- Para listas padrão de caixas de seleção com rótulo e descrição ao lado: utilize **Checkbox Group** (`<mnv-checkbox-group>` + `<mnv-checkbox>`).
+- Para confirmação booleana simples: utilize **Checkbox** (`<mnv-checkbox>`).
