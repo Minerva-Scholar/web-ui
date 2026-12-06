@@ -9,6 +9,9 @@ export interface MnvFormFieldControl {
   readonly currentLength: Signal<number>;
   readonly nativeMaxLength: Signal<number | undefined>;
   readonly errors: Signal<ValidationErrors | null>;
+  readonly isPasswordToggleEnabled?: Signal<boolean>;
+  readonly isPasswordVisible?: Signal<boolean>;
+  readonly togglePasswordVisibility?: () => void;
 }
 
 export const MNV_FORM_FIELD_CONTROL = new InjectionToken<MnvFormFieldControl>(

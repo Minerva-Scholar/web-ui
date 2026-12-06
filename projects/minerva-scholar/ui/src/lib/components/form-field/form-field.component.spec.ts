@@ -9,6 +9,7 @@ import {
   MNV_FORM_FIELD_STATE,
   MnvFormFieldControl,
 } from './form-field.tokens';
+import { MnvInputDirective } from '../input';
 
 const CONTROL_ID = 'mock-control-1';
 const LABEL_TEXT = 'Código da disciplina';
@@ -21,6 +22,11 @@ const SERVER_ERROR_MESSAGE = 'Código já cadastrado no período letivo.';
 const MIN_LENGTH = 4;
 const MAX_LENGTH = 10;
 const NATIVE_MAX_LENGTH = 15;
+const PASSWORD_LABEL = 'Senha de acesso';
+const SHOW_PASSWORD_LABEL = 'Mostrar senha';
+const HIDE_PASSWORD_LABEL = 'Ocultar senha';
+const PASSWORD_EYE_ICON_CLASS = 'ph-eye';
+const PASSWORD_EYE_SLASH_ICON_CLASS = 'ph-eye-slash';
 
 const CUSTOM_ERROR_MESSAGES: MnvValidationMessages = {
   [CUSTOM_ERROR_KEY]: CUSTOM_ERROR_MESSAGE,
@@ -88,6 +94,25 @@ class FormFieldHostComponent {
   `,
 })
 class MinimalAndUncontrolledHostComponent {}
+
+@Component({
+  imports: [MnvFormFieldComponent, MnvInputDirective],
+  template: `
+    <mnv-form-field [label]="passwordLabel">
+      <input
+        mnvInput
+        type="password"
+        [passwordToggle]="passwordToggle()"
+        [disabled]="disabled()"
+      />
+    </mnv-form-field>
+  `,
+})
+class PasswordFormFieldHostComponent {
+  readonly passwordLabel = PASSWORD_LABEL;
+  readonly passwordToggle = signal(true);
+  readonly disabled = signal(false);
+}
 
 describe('MnvFormFieldComponent', () => {
   it('does not expose deprecated showCounter, error or required inputs', () => {
@@ -301,5 +326,56 @@ describe('MnvFormFieldComponent', () => {
     const fallbackDesc = uncontrolledField.querySelector('p') as HTMLElement;
     expect(fallbackLabel.getAttribute('for')).toMatch(/^mnv-field-\d+$/);
     expect(fallbackDesc.id).toBe(`${fallbackLabel.getAttribute('for')}-description`);
+  });
+
+  it('renders password visibility toggle button for password inputs and toggles visibility', () => {
+    const fixture = TestBed.createComponent(PasswordFormFieldHostComponent);
+    fixture.detectChanges();
+
+    const inputEl = fixture.nativeElement.querySelector('input') as HTMLInputElement;
+    const wrapperEl = inputEl.parentElement as HTMLElement;
+    let toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
+
+    expect(wrapperEl.tagName).toBe('DIV');
+    expect(wrapperEl.className).toContain('relative');
+    expect(wrapperEl.className).toContain('flex');
+    expect(wrapperEl.className).toContain('items-center');
+    expect(inputEl.getAttribute('type')).toBe('password');
+    expect(toggleButton).not.toBeNull();
+    expect(toggleButton.getAttribute('aria-label')).toBe(SHOW_PASSWORD_LABEL);
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+    expect(toggleButton.querySelector('mnv-icon i')?.className).toContain(PASSWORD_EYE_ICON_CLASS);
+
+    toggleButton.click();
+    fixture.detectChanges();
+
+    expect(inputEl.getAttribute('type')).toBe('text');
+    expect(toggleButton.getAttribute('aria-label')).toBe(HIDE_PASSWORD_LABEL);
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('true');
+    expect(toggleButton.querySelector('mnv-icon i')?.className).toContain(
+      PASSWORD_EYE_SLASH_ICON_CLASS,
+    );
+
+    toggleButton.click();
+    fixture.detectChanges();
+
+    expect(inputEl.getAttribute('type')).toBe('password');
+    expect(toggleButton.getAttribute('aria-label')).toBe(SHOW_PASSWORD_LABEL);
+    expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
+
+    fixture.componentInstance.disabled.set(true);
+    fixture.detectChanges();
+
+    expect(toggleButton.disabled).toBe(true);
+    toggleButton.click();
+    fixture.detectChanges();
+    expect(inputEl.getAttribute('type')).toBe('password');
+
+    fixture.componentInstance.disabled.set(false);
+    fixture.componentInstance.passwordToggle.set(false);
+    fixture.detectChanges();
+
+    toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
+    expect(toggleButton).toBeNull();
   });
 });

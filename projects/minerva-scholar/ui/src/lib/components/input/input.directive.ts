@@ -1,10 +1,15 @@
 import {
+  ApplicationRef,
   booleanAttribute,
+  ComponentRef,
   computed,
+  createComponent,
   DestroyRef,
   Directive,
+  DOCUMENT,
   effect,
   ElementRef,
+  EnvironmentInjector,
   forwardRef,
   inject,
   input,
@@ -14,9 +19,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, NgControl, ValidationErrors, Validators } from '@angular/forms';
 import { ngpAutofill } from 'ng-primitives/autofill';
+import { NgpButton } from 'ng-primitives/button';
 import { ngpInteractions } from 'ng-primitives/interactions';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
+import { MnvIconButtonComponent } from '../button/button.component';
 import {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
@@ -56,6 +63,7 @@ const DISABLED_STATE_CLASSES =
   host: {
     '[class]': 'hostClass()',
     '[attr.id]': 'id()',
+    '[attr.type]': 'resolvedType()',
     '[attr.disabled]': 'isDisabled() ? "" : null',
     '[attr.required]': 'required() ? "" : null',
     '[attr.aria-invalid]': 'isInvalid() ? "true" : null',
@@ -75,6 +83,9 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly elementRef =
     inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly appRef = inject(ApplicationRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly document = inject(DOCUMENT);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
 
@@ -82,8 +93,13 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly isTextarea = this.elementRef.nativeElement instanceof HTMLTextAreaElement;
   private appliedFormFieldMaxLength = false;
   private appliedFormFieldMinLength = false;
+  private standaloneWrapper: HTMLSpanElement | null = null;
+  private standaloneButtonRef: ComponentRef<MnvIconButtonComponent> | null = null;
+  private standaloneButtonClickCleanup: (() => void) | null = null;
 
   readonly size = input<MnvInputSize>('lg');
+  readonly type = input<string | undefined>(undefined);
+  readonly passwordToggle = input(true, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly required = input(false, { transform: booleanAttribute });
   readonly class = input<string>('');
@@ -93,6 +109,8 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   readonly ariaDescribedby = input<string | undefined>(undefined, {
     alias: 'aria-describedby',
   });
+
+  private readonly passwordVisible = signal(false);
 
   private readonly controlValue = signal<string>('');
   private readonly controlInvalid = signal<boolean>(false);
@@ -106,6 +124,13 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly controlErrors = signal<ValidationErrors | null>(null);
   private readonly ownMaxLength = signal<number | undefined>(undefined);
   private readonly ownRequired = signal<boolean>(false);
+
+  protected readonly isPasswordField = computed(() => !this.isTextarea && this.type() === 'password');
+  readonly isPasswordToggleEnabled = computed(() => this.isPasswordField() && this.passwordToggle());
+  readonly isPasswordVisible = this.passwordVisible.asReadonly();
+  protected readonly resolvedType = computed(() =>
+    this.isPasswordField() ? (this.passwordVisible() ? 'text' : 'password') : (this.type() ?? null),
+  );
 
   protected readonly hasControl = computed(() => Boolean(this.ngControl?.control));
 
@@ -145,7 +170,13 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
         ? INVALID_STATE_CLASSES
         : DEFAULT_STATE_CLASSES;
 
-    return cn(BASE_CLASSES, sizeClasses, stateClasses, this.class());
+    return cn(
+      BASE_CLASSES,
+      sizeClasses,
+      stateClasses,
+      this.isPasswordToggleEnabled() ? 'pr-10' : '',
+      this.class(),
+    );
   });
 
   constructor() {
@@ -156,6 +187,27 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
       focus: true,
       disabled: this.isDisabled,
     });
+
+    effect(() => {
+      if (!this.isPasswordField()) {
+        this.passwordVisible.set(false);
+      }
+    });
+
+    if (!this.formFieldState && !this.isTextarea) {
+      effect(() => {
+        if (this.isPasswordToggleEnabled()) {
+          this.ensureStandaloneToggle();
+          this.syncStandaloneToggle();
+        } else {
+          this.teardownStandaloneToggle();
+        }
+      });
+
+      this.destroyRef.onDestroy(() => {
+        this.teardownStandaloneToggle();
+      });
+    }
 
     effect(() => {
       const maxLength = this.formFieldState?.maxLength();
@@ -212,6 +264,13 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
     });
   }
 
+  togglePasswordVisibility(): void {
+    if (this.isDisabled()) {
+      return;
+    }
+    this.passwordVisible.update((visible) => !visible);
+  }
+
   protected onDomInput(): void {
     this.syncFromDom();
     const control = this.ngControl?.control;
@@ -258,5 +317,89 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
     this.controlDisabled.set(Boolean(control.disabled));
     this.controlRequired.set(control.hasValidator(Validators.required));
     this.controlErrors.set(control.errors ?? null);
+  }
+
+  private ensureStandaloneToggle(): void {
+    if (this.standaloneWrapper && this.standaloneButtonRef) {
+      return;
+    }
+
+    const inputEl = this.elementRef.nativeElement;
+    const parent = inputEl.parentNode;
+    if (!parent) {
+      return;
+    }
+
+    const wrapper = this.document.createElement('span');
+    wrapper.className = 'relative inline-flex w-full items-center';
+    parent.insertBefore(wrapper, inputEl);
+    wrapper.appendChild(inputEl);
+
+    const buttonEl = this.document.createElement('button');
+    buttonEl.type = 'button';
+    buttonEl.setAttribute('aria-label', 'Mostrar senha');
+
+    const onClick = () => {
+      this.togglePasswordVisibility();
+    };
+    buttonEl.addEventListener('click', onClick);
+    this.standaloneButtonClickCleanup = () => {
+      buttonEl.removeEventListener('click', onClick);
+    };
+
+    const buttonRef = createComponent(MnvIconButtonComponent, {
+      environmentInjector: this.environmentInjector,
+      hostElement: buttonEl,
+    });
+    buttonRef.setInput('variant', 'ghost');
+    buttonRef.setInput('size', 'sm');
+    buttonRef.setInput('class', 'absolute right-1');
+    this.appRef.attachView(buttonRef.hostView);
+    wrapper.appendChild(buttonEl);
+
+    this.standaloneWrapper = wrapper;
+    this.standaloneButtonRef = buttonRef;
+  }
+
+  private syncStandaloneToggle(): void {
+    const buttonRef = this.standaloneButtonRef;
+    if (!buttonRef) {
+      return;
+    }
+
+    const visible = this.isPasswordVisible();
+    const disabled = this.isDisabled();
+    const buttonEl = buttonRef.location.nativeElement as HTMLButtonElement;
+
+    buttonRef.setInput('mnvIconButton', visible ? 'eye-slash' : 'eye');
+    buttonRef.injector.get(NgpButton).setDisabled(disabled);
+    buttonEl.disabled = disabled;
+    buttonEl.setAttribute('aria-label', visible ? 'Ocultar senha' : 'Mostrar senha');
+    buttonEl.setAttribute('aria-pressed', String(visible));
+    buttonRef.changeDetectorRef.detectChanges();
+  }
+
+  private teardownStandaloneToggle(): void {
+    this.standaloneButtonClickCleanup?.();
+    this.standaloneButtonClickCleanup = null;
+
+    const buttonRef = this.standaloneButtonRef;
+    this.standaloneButtonRef = null;
+    if (buttonRef) {
+      if (!this.appRef.destroyed) {
+        this.appRef.detachView(buttonRef.hostView);
+      }
+      buttonRef.destroy();
+    }
+
+    const wrapper = this.standaloneWrapper;
+    this.standaloneWrapper = null;
+    if (wrapper) {
+      const inputEl = this.elementRef.nativeElement;
+      if (wrapper.parentNode && inputEl.parentNode === wrapper) {
+        wrapper.parentNode.insertBefore(inputEl, wrapper);
+      }
+      wrapper.remove();
+    }
   }
 }
