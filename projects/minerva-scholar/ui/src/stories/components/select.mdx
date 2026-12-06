@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SelectStories from './select.stories';
+
+<Meta of={SelectStories} />
+
+# Select
+
+Seletor suspenso (`<mnv-select>`) para escolha única em listas de opções, com suporte a ícones e descrições por item, busca interna (`searchable`), limpeza rápida (`clearable`), estado de carregamento (`loading`), comparação customizada (`compareWith`) e integração completa com formulários Angular (`[formControl]`, `formControlName`, `[(ngModel)]`), binding bidirecional (`[(value)]`) e **Form Field** (`<mnv-form-field>`).
+
+## Uso básico
+
+Importe `MnvSelectComponent` e `MnvSelectOption` de `@minerva-scholar/ui` e forneça `[options]` com `[(value)]`, ou envolva em `<mnv-form-field>` quando precisar de rótulo, descrição e validação.
+
+<Canvas of={SelectStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e estados
+
+`size` aceita `sm`, `md` e `lg` (padrão). `clearable` exibe o botão para limpar quando há valor selecionado; `searchable` adiciona um campo de filtro no topo da lista; `loading` exibe o indicador giratório e define `aria-busy="true"`; em estado inválido (`touched` ou `dirty`), aplica destaque destrutivo; e `disabled` aplica tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`), bloqueando a abertura da lista.
+
+<Canvas of={SelectStories.SizesAndStates} />
+
+## Propriedades
+
+<Canvas of={SelectStories.Playground} />
+<Controls of={SelectStories.Playground} />
+
+## Acessibilidade
+
+- Informe sempre um nome acessível utilizando `aria-label` (quando usado isoladamente) ou envolvendo o componente em `<mnv-form-field label="...">`.
+- O gatilho expõe `role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-invalid`, `aria-required`, `aria-busy` e `aria-describedby`.
+- A lista expõe `role="listbox"` com itens `role="option"`, `aria-selected` e `aria-disabled` para opções indisponíveis.
+- Suporta navegação por teclado com `ArrowDown` e `ArrowUp` (pulando opções desabilitadas), `Home` e `End`, seleção por `Enter` ou `Space` (no gatilho), e fechamento por `Escape` ou clique fora do controle, devolvendo o foco ao gatilho quando fechado via teclado ou seleção.
+
+## Quando usar e quando não usar
+
+- **Quando usar:** para selecionar uma única opção em listas médias ou longas, ou quando os itens se beneficiam de ícones, descrições auxiliares e filtragem por texto.
+- **Quando não usar:** para conjuntos pequenos com poucas opções que devem ficar visíveis simultaneamente (prefira **Radio Group** `<mnv-radio-group>`), seleções múltiplas (prefira **Checkbox** `<mnv-checkbox>`) ou alternância binária imediata (prefira **Switch** `<mnv-switch>`).

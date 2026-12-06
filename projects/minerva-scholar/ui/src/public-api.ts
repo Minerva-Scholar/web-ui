@@ -37,6 +37,9 @@ export type { MnvInputSize } from './lib/components/input';
 
 export { MnvSearchInputComponent } from './lib/components/search-input/search-input.component';
 
+export { MnvSelectComponent } from './lib/components/select';
+export type { MnvSelectCompareFn, MnvSelectOption, MnvSelectSize } from './lib/components/select';
+
 export {
   MNV_CHECKBOX_GROUP,
   MnvCheckboxComponent,
