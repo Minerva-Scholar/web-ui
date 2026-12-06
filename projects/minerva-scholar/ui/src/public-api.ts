@@ -51,6 +51,19 @@ export type {
   MnvCheckboxSize,
 } from './lib/components/checkbox';
 
+export {
+  MNV_RADIO_GROUP,
+  MnvRadioGroupDirective,
+  MnvRadioOptionDirective,
+} from './lib/components/radio';
+export type {
+  MnvRadioCompareFn,
+  MnvRadioGroupContext,
+  MnvRadioOptionHandle,
+  MnvRadioOrientation,
+  MnvRadioSize,
+} from './lib/components/radio';
+
 export { MnvSwitchComponent } from './lib/components/switch/switch.component';
 export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/switch/switch.component';
 
