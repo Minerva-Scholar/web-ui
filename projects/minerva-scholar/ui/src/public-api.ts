@@ -35,6 +35,8 @@ export type {
 export { MnvInputDirective } from './lib/components/input';
 export type { MnvInputSize } from './lib/components/input';
 
+export { MnvSearchInputComponent } from './lib/components/search-input/search-input.component';
+
 export { MnvCheckboxComponent } from './lib/components/checkbox/checkbox.component';
 export type { MnvCheckboxSize } from './lib/components/checkbox/checkbox.component';
 
