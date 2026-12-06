@@ -40,12 +40,14 @@ export { MnvSearchInputComponent } from './lib/components/search-input/search-in
 export {
   MNV_CHECKBOX_GROUP,
   MnvCheckboxComponent,
+  MnvCheckboxGroupComponent,
   MnvCheckboxGroupDirective,
   MnvCheckboxOptionDirective,
 } from './lib/components/checkbox';
 export type {
   MnvCheckboxCompareFn,
   MnvCheckboxGroupContext,
+  MnvCheckboxGroupOrientation,
   MnvCheckboxSize,
 } from './lib/components/checkbox';
 
