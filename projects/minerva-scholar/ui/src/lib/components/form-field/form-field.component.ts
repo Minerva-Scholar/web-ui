@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +9,7 @@ import {
 } from '@angular/core';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
+import { MnvIconButtonComponent } from '../button/button.component';
 import {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
@@ -42,6 +44,7 @@ function optionalNumberAttribute(value: number | string | null | undefined): num
 
 @Component({
   selector: 'mnv-form-field',
+  imports: [NgTemplateOutlet, MnvIconButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -78,7 +81,28 @@ function optionalNumberAttribute(value: number | string | null | undefined): num
       </p>
     }
 
-    <ng-content />
+    <ng-template #controlOutlet>
+      <ng-content />
+    </ng-template>
+
+    @if (hasPasswordToggle()) {
+      <div class="relative flex items-center">
+        <ng-container [ngTemplateOutlet]="controlOutlet" />
+        <button
+          type="button"
+          [mnvIconButton]="isPasswordVisible() ? 'eye-slash' : 'eye'"
+          variant="ghost"
+          size="sm"
+          class="absolute right-1"
+          [disabled]="isControlDisabled()"
+          [attr.aria-label]="isPasswordVisible() ? 'Ocultar senha' : 'Mostrar senha'"
+          [attr.aria-pressed]="isPasswordVisible()"
+          (click)="togglePasswordVisibility()"
+        ></button>
+      </div>
+    } @else {
+      <ng-container [ngTemplateOutlet]="controlOutlet" />
+    }
 
     @if (resolvedError(); as errorText) {
       <p [id]="errorId()" role="alert" class="text-sm font-semibold text-destructive">
@@ -107,6 +131,13 @@ export class MnvFormFieldComponent {
   protected readonly errorId = computed(() => `${this.controlId()}-error`);
 
   readonly isRequired = computed(() => this.control()?.isRequired() ?? false);
+  protected readonly hasPasswordToggle = computed(
+    () => this.control()?.isPasswordToggleEnabled?.() ?? false,
+  );
+  protected readonly isPasswordVisible = computed(
+    () => this.control()?.isPasswordVisible?.() ?? false,
+  );
+  protected readonly isControlDisabled = computed(() => this.control()?.isDisabled() ?? false);
 
   protected readonly resolvedMaxLength = computed(
     () => this.maxLength() ?? this.control()?.nativeMaxLength(),
@@ -191,4 +222,8 @@ export class MnvFormFieldComponent {
     maxLength: this.maxLength,
     minLength: this.minLength,
   };
+
+  protected togglePasswordVisibility(): void {
+    this.control()?.togglePasswordVisibility?.();
+  }
 }

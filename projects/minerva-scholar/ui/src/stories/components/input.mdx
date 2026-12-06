@@ -21,7 +21,7 @@ Importe `MnvInputDirective` de `@minerva-scholar/ui` e aplique `mnvInput` direta
 
 ## Tipos textuais
 
-`mnvInput` aplica os mesmos tokens de caixa, borda e foco aos tipos nativos de `<input>` e ao `<textarea>`. Controles auxiliares específicos de cada tipo (como seletor de data/hora, setas numéricas e botão de limpeza em `search`) seguem o comportamento nativo do navegador.
+`mnvInput` aplica os mesmos tokens de caixa, borda e foco aos tipos nativos de `<input>` e ao `<textarea>`. Campos com `type="password"` incluem automaticamente um botão de mostrar/ocultar senha (desativável via `[passwordToggle]="false"`). Demais controles auxiliares específicos de cada tipo (como seletor de data/hora, setas numéricas e botão de limpeza em `search`) seguem o comportamento nativo do navegador.
 
 <Canvas of={InputStories.TextualTypes} />
 
