@@ -40,6 +40,9 @@ export { MnvSearchInputComponent } from './lib/components/search-input/search-in
 export { MnvCheckboxComponent } from './lib/components/checkbox/checkbox.component';
 export type { MnvCheckboxSize } from './lib/components/checkbox/checkbox.component';
 
+export { MnvSwitchComponent } from './lib/components/switch/switch.component';
+export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/switch/switch.component';
+
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
 export { MnvDividerComponent } from './lib/components/divider/divider.component';
