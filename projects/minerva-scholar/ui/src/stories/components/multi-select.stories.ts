@@ -268,7 +268,7 @@ export const SizesAndStates: Story = {
       invalidControls: createInvalidControls(),
     },
     template: `
-      <div class="overflow-x-auto pb-48">
+      <div class="overflow-x-auto">
         <table class="w-auto border-collapse text-left">
           <thead>
             <tr class="border-b border-default font-mono text-xs text-muted">
@@ -354,7 +354,7 @@ import {
   selector: 'app-multi-select-sizes-states',
   imports: [ReactiveFormsModule, MnvMultiSelectComponent],
   template: \`
-    <div class="overflow-x-auto pb-48">
+    <div class="overflow-x-auto">
       <table class="w-auto border-collapse text-left">
         <thead>
           <tr class="border-b border-default font-mono text-xs text-muted">
@@ -531,7 +531,7 @@ export class MultiSelectPlaygroundComponent {
       selected: signal<readonly string[]>(['algoritmos']),
     },
     template: `
-      <div class="max-w-md pb-56">
+      <div class="max-w-md">
         <mnv-multi-select
           [options]="options"
           [(value)]="selected"
