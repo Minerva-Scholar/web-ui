@@ -30,7 +30,9 @@ export type {
 export {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
+  MNV_VALIDATION_MESSAGES,
   MnvFormFieldComponent,
+  provideMnvValidationMessages,
 } from './lib/components/form-field';
 export type {
   MnvFormFieldControl,

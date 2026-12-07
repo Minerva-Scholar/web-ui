@@ -8,6 +8,7 @@ import {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
   MnvFormFieldControl,
+  provideMnvValidationMessages,
 } from './form-field.tokens';
 import { MnvInputDirective } from '../input';
 
@@ -27,6 +28,10 @@ const SHOW_PASSWORD_LABEL = 'Mostrar senha';
 const HIDE_PASSWORD_LABEL = 'Ocultar senha';
 const PASSWORD_EYE_ICON_CLASS = 'ph-eye';
 const PASSWORD_EYE_SLASH_ICON_CLASS = 'ph-eye-slash';
+const GLOBAL_REQUIRED_MESSAGE = 'Preenchimento obrigatório global.';
+const LOCAL_REQUIRED_MESSAGE = 'Preenchimento obrigatório local.';
+const GLOBAL_MINLENGTH_PREFIX = 'Global: mínimo de';
+const DEFAULT_EMAIL_MESSAGE = 'Informe um endereço de e-mail válido.';
 
 const CUSTOM_ERROR_MESSAGES: MnvValidationMessages = {
   [CUSTOM_ERROR_KEY]: CUSTOM_ERROR_MESSAGE,
@@ -377,5 +382,85 @@ describe('MnvFormFieldComponent', () => {
 
     toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
     expect(toggleButton).toBeNull();
+  });
+
+  it('uses global messages from provideMnvValidationMessages (string and function) and falls back to defaults for unoverridden keys', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideMnvValidationMessages({
+          required: GLOBAL_REQUIRED_MESSAGE,
+          minlength: (error: { requiredLength?: number }) =>
+            `${GLOBAL_MINLENGTH_PREFIX} ${error?.requiredLength ?? 0} caracteres.`,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(FormFieldHostComponent);
+    fixture.detectChanges();
+
+    const mockControl = fixture.debugElement
+      .query(By.directive(MockFormControlDirective))
+      .injector.get(MockFormControlDirective);
+
+    mockControl.isInvalid.set(true);
+    mockControl.errors.set({ required: true });
+    fixture.detectChanges();
+
+    let alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+    expect(alertEl.textContent?.trim()).toBe(GLOBAL_REQUIRED_MESSAGE);
+
+    mockControl.errors.set({ minlength: { requiredLength: MIN_LENGTH } });
+    fixture.detectChanges();
+    alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+    expect(alertEl.textContent?.trim()).toBe(
+      `${GLOBAL_MINLENGTH_PREFIX} ${MIN_LENGTH} caracteres.`,
+    );
+
+    mockControl.errors.set({ email: true });
+    fixture.detectChanges();
+    alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+    expect(alertEl.textContent?.trim()).toBe(DEFAULT_EMAIL_MESSAGE);
+  });
+
+  it('prioritizes local errorMessages over global provideMnvValidationMessages and keeps global/default fallback', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideMnvValidationMessages({
+          required: GLOBAL_REQUIRED_MESSAGE,
+          minlength: (error: { requiredLength?: number }) =>
+            `${GLOBAL_MINLENGTH_PREFIX} ${error?.requiredLength ?? 0} caracteres.`,
+        }),
+      ],
+    });
+
+    const fixture = TestBed.createComponent(FormFieldHostComponent);
+    fixture.componentInstance.errorMessages.set({
+      ...CUSTOM_ERROR_MESSAGES,
+      required: LOCAL_REQUIRED_MESSAGE,
+    });
+    fixture.detectChanges();
+
+    const mockControl = fixture.debugElement
+      .query(By.directive(MockFormControlDirective))
+      .injector.get(MockFormControlDirective);
+
+    mockControl.isInvalid.set(true);
+    mockControl.errors.set({ required: true });
+    fixture.detectChanges();
+
+    let alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+    expect(alertEl.textContent?.trim()).toBe(LOCAL_REQUIRED_MESSAGE);
+
+    mockControl.errors.set({ minlength: { requiredLength: MIN_LENGTH } });
+    fixture.detectChanges();
+    alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+    expect(alertEl.textContent?.trim()).toBe(
+      `${GLOBAL_MINLENGTH_PREFIX} ${MIN_LENGTH} caracteres.`,
+    );
+
+    mockControl.errors.set({ email: true });
+    fixture.detectChanges();
+    alertEl = fixture.nativeElement.querySelector('[role="alert"]') as HTMLElement;
+    expect(alertEl.textContent?.trim()).toBe(DEFAULT_EMAIL_MESSAGE);
   });
 });

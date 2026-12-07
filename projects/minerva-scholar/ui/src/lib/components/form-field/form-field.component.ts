@@ -13,12 +13,13 @@ import { MnvIconButtonComponent } from '../button/button.component';
 import {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
+  MNV_VALIDATION_MESSAGES,
   MnvFormFieldState,
+  MnvValidationMessageFn,
+  MnvValidationMessages,
 } from './form-field.tokens';
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type MnvValidationMessageFn = (error: any) => string;
-export type MnvValidationMessages = Record<string, string | MnvValidationMessageFn>;
+export type { MnvValidationMessageFn, MnvValidationMessages } from './form-field.tokens';
 
 const DEFAULT_FALLBACK_ERROR_MESSAGE = 'Valor inválido.';
 
@@ -113,6 +114,7 @@ function optionalNumberAttribute(value: number | string | null | undefined): num
 })
 export class MnvFormFieldComponent {
   private readonly fallbackId = uniqueId('mnv-field');
+  private readonly globalValidationMessages = inject(MNV_VALIDATION_MESSAGES, { optional: true });
   protected readonly control = contentChild(MNV_FORM_FIELD_CONTROL);
 
   readonly label = input<string | undefined>(undefined);
@@ -164,7 +166,10 @@ export class MnvFormFieldComponent {
     const firstKey = errorKeys[0];
     const firstValue = errors[firstKey];
     const customMessages = this.errorMessages();
-    const resolver = customMessages[firstKey] ?? DEFAULT_VALIDATION_MESSAGES[firstKey];
+    const resolver =
+      customMessages[firstKey] ??
+      this.globalValidationMessages?.[firstKey] ??
+      DEFAULT_VALIDATION_MESSAGES[firstKey];
 
     if (typeof resolver === 'function') {
       return resolver(firstValue);
