@@ -151,6 +151,9 @@ export type {
 export { MnvTooltipDirective } from './lib/components/tooltip';
 export type { MnvTooltipPlacement } from './lib/components/tooltip';
 
+export { MnvLoaderComponent } from './lib/components/loader/loader.component';
+export type { MnvLoaderSize, MnvLoaderVariant } from './lib/components/loader/loader.component';
+
 export {
   MNV_TOAST_CONFIG,
   MnvToastContainerComponent,

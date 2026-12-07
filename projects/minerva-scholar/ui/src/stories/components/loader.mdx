@@ -1,0 +1,42 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as LoaderStories from './loader.stories';
+
+<Meta of={LoaderStories} />
+
+# Loader
+
+Indicador circular de carregamento `<mnv-loader>` para comunicar operações assíncronas em andamento com anúncio acessível para leitores de tela.
+
+## Uso básico
+
+Importe `MnvLoaderComponent` de `@minerva-scholar/ui` e utilize `<mnv-loader />` em áreas em carregamento. Ative `showLabel` quando desejar exibir o texto de `label` visualmente ao lado do indicador.
+
+<Canvas of={LoaderStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e variantes
+
+`size` aceita `sm`, `md` (padrão), `lg` e `xl`. `variant` aceita `primary` (padrão), `muted` para contextos secundários e `current` para herdar a cor do texto do contêiner pai.
+
+<Canvas of={LoaderStories.SizesAndVariants} />
+
+## Rótulo visível e herança de cor
+
+Use `showLabel` com um `label` descritivo para informar o progresso da operação diretamente na interface. Em superfícies coloridas ou invertidas, `variant="current"` adapta o indicador e o rótulo à cor vigente do contêiner.
+
+<Canvas of={LoaderStories.WithVisibleLabel} />
+
+## Propriedades
+
+<Canvas of={LoaderStories.Playground} />
+<Controls of={LoaderStories.Playground} />
+
+## Acessibilidade
+
+- O elemento host define `role="status"`, `aria-live="polite"` e `aria-busy="true"`, anunciando atualizações de carregamento sem interromper a navegação corrente.
+- Quando `showLabel` é `false` (padrão), o texto de `label` (`"Carregando..."` por padrão) permanece disponível exclusivamente para leitores de tela.
+- A animação respeita automaticamente a preferência do sistema para movimento reduzido (`prefers-reduced-motion`).
+
+## Quando não usar
+
+- Para antecipar a estrutura visual de cartões, tabelas ou parágrafos durante o carregamento inicial: utilize o `Skeleton`.
+- Para indicar envio em andamento dentro de um botão de ação: utilize a propriedade `loading` diretamente no `Button`.
