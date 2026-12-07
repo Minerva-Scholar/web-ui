@@ -12,6 +12,7 @@ import {
 import { injectButtonState, NgpButton } from 'ng-primitives/button';
 import { cn } from '../../utils/cn';
 import { MnvIconComponent, MnvIconSize, MnvIconWeight } from '../icon/icon.component';
+import { MnvLoaderComponent, MnvLoaderSize } from '../loader/loader.component';
 
 export type MnvButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'destructive' | 'link';
 export type MnvIconButtonVariant = Exclude<MnvButtonVariant, 'link'>;
@@ -60,12 +61,20 @@ const ICON_BUTTON_ICON_SIZES: Record<MnvButtonSize, MnvIconSize> = {
   lg: 'lg',
 };
 
-const SPINNER_SIZE_CLASSES: Record<MnvIconSize, string> = {
-  sm: 'size-3.5',
-  md: 'size-4',
-  lg: 'size-5',
-  xl: 'size-6',
+const LOADER_SIZE_CLASSES: Record<MnvIconSize, string> = {
+  sm: 'shrink-0 [&>svg]:size-3.5',
+  md: 'shrink-0',
+  lg: 'shrink-0 [&>svg]:size-5',
+  xl: 'shrink-0',
 };
+
+function resolveSpinnerLoaderSize(iconSize: MnvIconSize): MnvLoaderSize {
+  return iconSize === 'xl' ? 'md' : 'sm';
+}
+
+function resolveSpinnerLoaderClass(iconSize: MnvIconSize): string {
+  return LOADER_SIZE_CLASSES[iconSize];
+}
 
 function resolveButtonClasses(options: {
   variant: MnvButtonVariant;
@@ -118,7 +127,7 @@ function registerDisabledClickGuard(isDisabled: Signal<boolean>): void {
 
 @Component({
   selector: 'button[mnvButton], a[mnvButton]',
-  imports: [MnvIconComponent],
+  imports: [MnvIconComponent, MnvLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [
     {
@@ -133,14 +142,7 @@ function registerDisabledClickGuard(isDisabled: Signal<boolean>): void {
   },
   template: `
     @if (isLoading()) {
-      <svg [class]="spinnerClass()" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
-        />
-      </svg>
+      <mnv-loader decorative variant="current" [size]="loaderSize()" [class]="loaderClass()" />
     } @else if (leadingIcon(); as iconName) {
       <mnv-icon [name]="iconName" [weight]="iconWeight()" [size]="iconSize()" />
     }
@@ -165,9 +167,8 @@ export class MnvButtonComponent {
   protected readonly isLoading = computed(() => this.buttonState().pending());
   protected readonly iconSize = computed(() => BUTTON_ICON_SIZES[this.size()]);
   protected readonly hostType = createHostType(this.type);
-  protected readonly spinnerClass = computed(() =>
-    cn('animate-spin shrink-0', SPINNER_SIZE_CLASSES[this.iconSize()]),
-  );
+  protected readonly loaderSize = computed(() => resolveSpinnerLoaderSize(this.iconSize()));
+  protected readonly loaderClass = computed(() => resolveSpinnerLoaderClass(this.iconSize()));
 
   protected readonly hostClass = computed(() =>
     resolveButtonClasses({
@@ -186,7 +187,7 @@ export class MnvButtonComponent {
 
 @Component({
   selector: 'button[mnvIconButton], a[mnvIconButton]',
-  imports: [MnvIconComponent],
+  imports: [MnvIconComponent, MnvLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [
     {
@@ -201,14 +202,7 @@ export class MnvButtonComponent {
   },
   template: `
     @if (isLoading()) {
-      <svg [class]="spinnerClass()" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
-        <path
-          class="opacity-75"
-          fill="currentColor"
-          d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
-        />
-      </svg>
+      <mnv-loader decorative variant="current" [size]="loaderSize()" [class]="loaderClass()" />
     } @else {
       <mnv-icon [name]="icon()" [weight]="iconWeight()" [size]="iconSize()" />
     }
@@ -229,9 +223,8 @@ export class MnvIconButtonComponent implements OnInit {
   protected readonly isLoading = computed(() => this.buttonState().pending());
   protected readonly iconSize = computed(() => ICON_BUTTON_ICON_SIZES[this.size()]);
   protected readonly hostType = createHostType(this.type, this.hostElement);
-  protected readonly spinnerClass = computed(() =>
-    cn('animate-spin shrink-0', SPINNER_SIZE_CLASSES[this.iconSize()]),
-  );
+  protected readonly loaderSize = computed(() => resolveSpinnerLoaderSize(this.iconSize()));
+  protected readonly loaderClass = computed(() => resolveSpinnerLoaderClass(this.iconSize()));
 
   protected readonly hostClass = computed(() =>
     resolveButtonClasses({

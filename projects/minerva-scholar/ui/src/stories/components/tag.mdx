@@ -1,0 +1,48 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as TagStories from './tag.stories';
+
+<Meta of={TagStories} />
+
+# Tag
+
+Etiqueta estática e informativa (`<mnv-tag>`) usada para exibir status, categorias, metadados curtos e classificações de conteúdo sem interação direta.
+
+## Uso básico
+
+Importe `MnvTagComponent` de `@minerva-scholar/ui` e informe `variant`, `appearance`, `size` ou um `icon` opcional à esquerda do texto projetado.
+
+<Canvas of={TagStories.BasicUsage} sourceState="shown" />
+
+## Variantes semânticas
+
+`variant` aceita `neutral` (padrão), `primary`, `accent` e os estados de feedback `success`, `warning`, `destructive` e `info`, combinados com `appearance` em `soft` (padrão), `outline` ou `solid`.
+
+<Canvas of={TagStories.SemanticVariants} />
+
+## Paleta auxiliar
+
+Para categorização cromática independente da marca (disciplinas, turnos, modalidades ou tipos de sala), utilize os nomes da paleta auxiliar: `gray`, `blue`, `purple`, `pink`, `orange`, `yellow`, `green` e `cyan`.
+
+<Canvas of={TagStories.AuxiliaryPalette} />
+
+## Tamanhos e ícones
+
+`size` aceita `sm` e `md` (padrão). Quando `icon` é informado, o ícone aparece alinhado à esquerda do texto.
+
+<Canvas of={TagStories.SizesAndIcons} />
+
+## Propriedades
+
+<Canvas of={TagStories.Playground} />
+<Controls of={TagStories.Playground} />
+
+## Acessibilidade
+
+- `<mnv-tag>` é um elemento estático de leitura e não recebe foco de teclado nem papel interativo.
+- O ícone exibido via `icon` é tratado como decorativo; o texto projetado deve transmitir o significado completo da etiqueta.
+- Não dependa apenas da cor para comunicar estados críticos — associe um rótulo textual claro ou ícone semântico.
+
+## Quando não usar
+
+- Para itens selecionáveis, filtros clicáveis ou etiquetas removíveis: utilize **Chip** (`<mnv-chip>`).
+- Para disparar ações imediatas: utilize **Button** (`mnvButton`).

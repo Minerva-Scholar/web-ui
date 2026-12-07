@@ -28,6 +28,28 @@ export type {
 } from './lib/components/button';
 
 export {
+  MNV_SEGMENTED_CONTROL,
+  MnvSegmentedControlComponent,
+  MnvSegmentedItemComponent,
+} from './lib/components/segmented-control';
+export type {
+  MnvSegmentedCompareFn,
+  MnvSegmentedControlContext,
+  MnvSegmentedControlSize,
+  MnvSegmentedItemHandle,
+} from './lib/components/segmented-control';
+
+export { MnvTagComponent } from './lib/components/tag/tag.component';
+export type {
+  MnvTagAppearance,
+  MnvTagSize,
+  MnvTagVariant,
+} from './lib/components/tag/tag.component';
+
+export { MnvChipComponent } from './lib/components/chip/chip.component';
+export type { MnvChipSize } from './lib/components/chip/chip.component';
+
+export {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
   MNV_VALIDATION_MESSAGES,
@@ -90,6 +112,31 @@ export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/swi
 
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
+export {
+  MNV_BREADCRUMB_STATE,
+  MnvBreadcrumbComponent,
+  MnvBreadcrumbItemComponent,
+} from './lib/components/breadcrumb';
+export type { MnvBreadcrumbSeparator, MnvBreadcrumbState } from './lib/components/breadcrumb';
+
+export {
+  MNV_TAB_LIST_STATE,
+  MNV_TABS_STATE,
+  MnvTabDirective,
+  MnvTabLinkDirective,
+  MnvTabListComponent,
+  MnvTabPanelDirective,
+  MnvTabsComponent,
+} from './lib/components/tabs';
+export type {
+  MnvTabItemHandle,
+  MnvTabListState,
+  MnvTabsNavigationKey,
+  MnvTabsSize,
+  MnvTabsState,
+  MnvTabsVariant,
+} from './lib/components/tabs';
+
 export { MnvDividerComponent } from './lib/components/divider/divider.component';
 export type { MnvDividerOrientation } from './lib/components/divider/divider.component';
 
@@ -147,6 +194,15 @@ export type {
   MnvDrawerSide,
   MnvDrawerSize,
 } from './lib/components/drawer';
+
+export { MnvTooltipDirective } from './lib/components/tooltip';
+export type { MnvTooltipPlacement } from './lib/components/tooltip';
+
+export { MnvLoaderComponent } from './lib/components/loader/loader.component';
+export type { MnvLoaderSize, MnvLoaderVariant } from './lib/components/loader/loader.component';
+
+export { MnvSkeletonComponent } from './lib/components/skeleton/skeleton.component';
+export type { MnvSkeletonVariant } from './lib/components/skeleton/skeleton.component';
 
 export {
   MNV_TOAST_CONFIG,

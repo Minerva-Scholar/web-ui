@@ -1,4 +1,4 @@
-import { computed, Directive, input } from '@angular/core';
+import { booleanAttribute, computed, Directive, input } from '@angular/core';
 import { cn } from '../utils/cn';
 
 export type MnvGridGap = 'tight' | 'default' | 'section';
@@ -17,7 +17,7 @@ const GAP_CLASSES: Record<MnvGridGap, string> = {
 })
 export class MnvGridDirective {
   readonly gap = input<MnvGridGap>('default');
-  readonly fluid = input<boolean>(false);
+  readonly fluid = input(false, { transform: booleanAttribute });
   readonly class = input<string>('');
 
   protected readonly hostClass = computed(() =>

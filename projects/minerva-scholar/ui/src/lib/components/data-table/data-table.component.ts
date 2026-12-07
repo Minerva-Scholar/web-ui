@@ -6,6 +6,7 @@ import {
   effect,
   input,
   model,
+  numberAttribute,
   output,
   untracked,
 } from '@angular/core';
@@ -21,8 +22,9 @@ import {
 import { cn } from '../../utils/cn';
 import { MnvCheckboxComponent } from '../checkbox/checkbox.component';
 import { MnvIconComponent } from '../icon/icon.component';
-import { MnvInputDirective } from '../input/input.directive';
 import { MnvPaginationComponent } from '../pagination/pagination.component';
+import { MnvSearchInputComponent } from '../search-input/search-input.component';
+import { MnvSkeletonComponent } from '../skeleton/skeleton.component';
 import {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableColumnDef,
@@ -54,7 +56,8 @@ const SORT_BUTTON_BASE_CLASSES =
     MnvCheckboxComponent,
     MnvPaginationComponent,
     MnvIconComponent,
-    MnvInputDirective,
+    MnvSearchInputComponent,
+    MnvSkeletonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -65,23 +68,14 @@ const SORT_BUTTON_BASE_CLASSES =
       @if (showToolbarContent()) {
         <div class="flex flex-col gap-tight sm:flex-row sm:items-center sm:gap-default min-w-0">
           @if (searchable()) {
-            <div class="relative w-full sm:w-72">
-              <mnv-icon
-                name="magnifying-glass"
-                size="md"
-                class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-              />
-              <input
-                mnvInput
-                type="search"
-                size="md"
-                class="pl-9"
-                [value]="search()"
-                [placeholder]="searchPlaceholder()"
-                [attr.aria-label]="searchPlaceholder()"
-                (input)="onSearchInput($event)"
-              />
-            </div>
+            <mnv-search-input
+              size="md"
+              class="w-full sm:w-72"
+              [value]="search()"
+              [placeholder]="searchPlaceholder()"
+              [aria-label]="searchPlaceholder()"
+              (valueChange)="onSearchValueChange($event)"
+            />
           }
 
           @if (selectable() && selectedCount() > 0) {
@@ -169,19 +163,13 @@ const SORT_BUTTON_BASE_CLASSES =
               <tr>
                 @if (selectable()) {
                   <td class="w-10 px-3 py-2.5">
-                    <div
-                      class="h-4 w-4 animate-pulse rounded-default bg-surface-muted"
-                      aria-hidden="true"
-                    ></div>
+                    <mnv-skeleton variant="rect" class="size-4" />
                   </td>
                 }
 
                 @for (col of visibleLeafColumns(); track col.id) {
                   <td class="px-3 py-3">
-                    <div
-                      class="animate-pulse rounded-default bg-surface-muted h-4 w-full"
-                      aria-hidden="true"
-                    ></div>
+                    <mnv-skeleton class="h-4 w-full" />
                   </td>
                 }
               </tr>
@@ -265,7 +253,10 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly page = model<number>(1);
   readonly pageSize = model<number>(10);
   readonly pageSizeOptions = input<readonly number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
-  readonly totalItems = input<number | undefined>(undefined);
+  readonly totalItems = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: (value) =>
+      value === undefined || value === null || value === '' ? undefined : numberAttribute(value),
+  });
   readonly manualPagination = input(false, { transform: booleanAttribute });
 
   readonly loading = input(false, { transform: booleanAttribute });
@@ -439,9 +430,7 @@ export class MnvDataTableComponent<TData extends RowData> {
     header.column.getToggleSortingHandler()?.(event);
   }
 
-  protected onSearchInput(event: Event): void {
-    const inputEl = event.target as HTMLInputElement | null;
-    const value = inputEl?.value ?? '';
+  protected onSearchValueChange(value: string): void {
     this.search.set(value);
     if (this.page() !== 1) {
       this.page.set(1);

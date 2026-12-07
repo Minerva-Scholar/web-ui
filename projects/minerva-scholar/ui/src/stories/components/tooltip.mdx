@@ -1,0 +1,44 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as TooltipStories from './tooltip.stories';
+
+<Meta of={TooltipStories} />
+
+# Tooltip
+
+Diretiva (`[mnvTooltip]`) para exibir dicas contextuais breves e não interativas ao passar o mouse ou focar um elemento gatilho, com suporte a texto simples ou `TemplateRef`, posicionamento automático e atrasos configuráveis.
+
+## Uso básico
+
+Importe `MnvTooltipDirective` de `@minerva-scholar/ui` e aplique `[mnvTooltip]` diretamente no elemento gatilho. Quando o valor informado for vazio, `null` ou `undefined`, nenhum balão é exibido.
+
+<Canvas of={TooltipStories.BasicUsage} sourceState="shown" />
+
+## Posicionamento
+
+`mnvTooltipPlacement` aceita `top` (padrão), `bottom`, `left` e `right`. Caso não haja espaço disponível na borda da janela de visualização, o posicionamento se ajusta automaticamente para manter o conteúdo visível, respeitando o afastamento configurado em `mnvTooltipOffset`.
+
+<Canvas of={TooltipStories.Placements} />
+
+## Conteúdo rico, atrasos e desabilitação
+
+Além de strings simples, `[mnvTooltip]` aceita um `TemplateRef` para combinar texto, ícones ou atalhos de teclado. Os tempos de abertura e fechamento podem ser ajustados com `mnvTooltipShowDelay` e `mnvTooltipHideDelay`, e `mnvTooltipDisabled` impede a exibição dinamicamente. Use `mnvTooltipClass` para adicionar classes Tailwind utilitárias ao balão.
+
+<Canvas of={TooltipStories.RichContentAndDelays} />
+
+## Propriedades
+
+<Canvas of={TooltipStories.Playground} />
+<Controls of={TooltipStories.Playground} />
+
+## Acessibilidade
+
+- O balão é renderizado no `document.body` com `role="tooltip"` e identificador único, mantendo `pointer-events-none` para não interceptar cliques ou seleção.
+- Enquanto o tooltip está visível, o atributo `aria-describedby` é adicionado ao elemento gatilho (preservando eventuais IDs já existentes) e removido automaticamente ao fechar ou destruir o componente.
+- Abre ao receber foco via teclado (`focus`) ou ponteiro (`mouseenter`) e fecha em `blur`, `mouseleave` ou ao pressionar `Escape`.
+- Não coloque botões, links ou campos de formulário dentro de um tooltip: para conteúdos interativos, utilize outros padrões como `Dialog` ou `Drawer`.
+
+## Quando não usar
+
+- Para informações essenciais ou obrigatórias que o usuário precisa ler antes de agir (como rótulos de campo ou instruções de validação): exiba o texto diretamente na interface ou em `Form Field`.
+- Para feedback resultante de uma ação concluída (sucesso, aviso ou erro): utilize `Toast` ou `Snackbar`.
+- Em elementos que exijam conteúdo interativo ou múltiplos parágrafos extensos: utilize `Dialog` ou `Drawer`.

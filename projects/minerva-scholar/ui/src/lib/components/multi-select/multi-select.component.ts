@@ -1,21 +1,34 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
+  createEnvironmentInjector,
+  DestroyRef,
   DOCUMENT,
   effect,
   ElementRef,
+  EnvironmentInjector,
   forwardRef,
   inject,
   input,
   model,
   numberAttribute,
   OnInit,
+  PLATFORM_ID,
   signal,
+  TemplateRef,
   viewChild,
+  ViewContainerRef,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import {
+  createOverlay,
+  NgpOverlay,
+  NgpOverlayTemplateContext,
+  NgpPlacement,
+} from 'ng-primitives/portal';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
 import { MnvIconButtonComponent } from '../button/button.component';
@@ -26,6 +39,7 @@ import {
 } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
+import { MnvLoaderComponent } from '../loader/loader.component';
 import {
   MnvMultiSelectCompareFn,
   MnvMultiSelectOption,
@@ -50,8 +64,11 @@ const TRIGGER_INVALID_CLASSES =
 const TRIGGER_DISABLED_CLASSES =
   'bg-disabled text-disabled border-disabled cursor-not-allowed';
 
-const DROPDOWN_PANEL_CLASSES =
-  'absolute left-0 top-full mt-1 w-full rounded-lg border border-default bg-surface shadow-md z-40 overflow-hidden';
+const DROPDOWN_OFFSET = 4;
+const VIEWPORT_SHIFT_PADDING = 8;
+
+const DROPDOWN_PANEL_BASE_CLASSES =
+  'fixed top-0 left-0 rounded-lg border border-default bg-surface shadow-md z-50 overflow-hidden';
 
 const LISTBOX_CLASSES = 'max-h-64 overflow-y-auto scrollbar-subtle py-1';
 
@@ -65,7 +82,7 @@ const OPTION_BOX_BASE_CLASSES =
 
 @Component({
   selector: 'mnv-multi-select',
-  imports: [MnvIconComponent, MnvIconButtonComponent],
+  imports: [MnvIconComponent, MnvIconButtonComponent, MnvLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -91,6 +108,7 @@ const OPTION_BOX_BASE_CLASSES =
     '[attr.data-loading]': 'loading() ? "" : null',
     '(document:pointerdown)': 'onDocumentPointerDown($event)',
     '(focusout)': 'onFocusOut($event)',
+    '(window:resize)': 'onWindowResize()',
   },
   template: `
     <div class="relative w-full">
@@ -135,34 +153,24 @@ const OPTION_BOX_BASE_CLASSES =
 
         <span [class]="trailingIconClass()" aria-hidden="true">
           @if (loading()) {
-            <svg
-              class="size-3.5 animate-spin shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                class="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                stroke-width="3"
-              />
-              <path
-                class="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
-              />
-            </svg>
+            <mnv-loader decorative variant="current" size="sm" class="shrink-0 [&>svg]:size-3.5" />
           } @else {
             <mnv-icon [name]="open() ? 'caret-up' : 'caret-down'" size="sm" />
           }
         </span>
       </div>
 
-      @if (open()) {
-        <div [class]="dropdownPanelClass">
+      <ng-template #dropdownTemplate>
+        <div
+          #dropdownPanel
+          data-overlay
+          [class]="dropdownPanelClass"
+          [attr.data-placement]="resolvedPlacement()"
+          [style.left.px]="overlayPosition().x ?? 0"
+          [style.top.px]="overlayPosition().y ?? 0"
+          [style.width.px]="panelWidth()"
+          (focusout)="onFocusOut($event)"
+        >
           @if (searchable()) {
             <div class="border-b border-default p-2">
               <div class="relative flex items-center">
@@ -237,7 +245,7 @@ const OPTION_BOX_BASE_CLASSES =
             </p>
           }
         </div>
-      }
+      </ng-template>
     </div>
   `,
 })
@@ -245,13 +253,25 @@ export class MnvMultiSelectComponent<T = unknown>
   implements OnInit, ControlValueAccessor, MnvFormFieldControl
 {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly viewContainerRef = inject(ViewContainerRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly isBrowser = isPlatformBrowser(this.platformId);
   protected readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
 
   private readonly triggerButton = viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
+  private readonly dropdownTemplate =
+    viewChild<TemplateRef<NgpOverlayTemplateContext<unknown>>>('dropdownTemplate');
+  private readonly dropdownPanel = viewChild<ElementRef<HTMLElement>>('dropdownPanel');
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   private readonly fallbackId = uniqueId('mnv-multi-select');
+  private readonly overlayRef = signal<NgpOverlay<unknown> | null>(null);
+  private readonly overlayPlacement = signal<NgpPlacement>('bottom-start').asReadonly();
+  private overlayInjector: EnvironmentInjector | null = null;
+  private closingOverlay = false;
   private onChangeFn?: (value: readonly T[]) => void;
   private onTouchedFn?: () => void;
   private wasOpenForFocus = false;
@@ -278,8 +298,15 @@ export class MnvMultiSelectComponent<T = unknown>
   readonly class = input<string>('');
 
   protected readonly open = signal(false);
+  protected readonly panelWidth = signal<number | null>(null);
   protected readonly searchQuery = signal('');
   protected readonly activeIndex = signal(-1);
+  protected readonly overlayPosition = computed(
+    () => this.overlayRef()?.position() ?? { x: 0, y: 0 },
+  );
+  protected readonly resolvedPlacement = computed<'top' | 'bottom'>(() =>
+    this.overlayRef()?.finalPlacement()?.startsWith('top') ? 'top' : 'bottom',
+  );
 
   private readonly controlSync = createFormControlSync();
   private readonly emptyNativeMaxLength = signal<number | undefined>(undefined);
@@ -400,7 +427,7 @@ export class MnvMultiSelectComponent<T = unknown>
     ),
   );
 
-  protected readonly dropdownPanelClass = DROPDOWN_PANEL_CLASSES;
+  protected readonly dropdownPanelClass = DROPDOWN_PANEL_BASE_CLASSES;
   protected readonly listboxClass = LISTBOX_CLASSES;
   protected readonly searchInputClass = SEARCH_INPUT_CLASSES;
 
@@ -410,6 +437,7 @@ export class MnvMultiSelectComponent<T = unknown>
         this.open.set(false);
         this.searchQuery.set('');
         this.activeIndex.set(-1);
+        this.destroyOverlay();
       }
     });
 
@@ -423,6 +451,10 @@ export class MnvMultiSelectComponent<T = unknown>
       } else if (!isOpen) {
         this.wasOpenForFocus = false;
       }
+    });
+
+    this.destroyRef.onDestroy(() => {
+      this.destroyOverlay();
     });
   }
 
@@ -594,7 +626,7 @@ export class MnvMultiSelectComponent<T = unknown>
     if (!(relatedTarget instanceof Node)) {
       return;
     }
-    if (this.elementRef.nativeElement.contains(relatedTarget)) {
+    if (this.isInsideComponentOrPanel(relatedTarget)) {
       return;
     }
 
@@ -609,9 +641,15 @@ export class MnvMultiSelectComponent<T = unknown>
     if (!this.open()) {
       return;
     }
-    const target = event.target;
-    if (target instanceof Node && !this.elementRef.nativeElement.contains(target)) {
+    if (!this.isInsideComponentOrPanel(event.target)) {
       this.closeDropdown(false);
+    }
+  }
+
+  protected onWindowResize(): void {
+    if (this.open()) {
+      this.syncPanelWidth();
+      this.overlayRef()?.updatePosition();
     }
   }
 
@@ -665,11 +703,19 @@ export class MnvMultiSelectComponent<T = unknown>
   }
 
   private openDropdown(initialEdge: 'first' | 'last'): void {
+    this.syncPanelWidth();
     this.searchQuery.set('');
     this.open.set(true);
     this.activeIndex.set(
       initialEdge === 'first' ? this.findFirstEnabledIndex() : this.findLastEnabledIndex(),
     );
+
+    if (!this.isBrowser) {
+      return;
+    }
+
+    const overlay = this.ensureOverlay();
+    void overlay.show({ skipCooldown: true });
   }
 
   private closeDropdown(restoreFocus: boolean): void {
@@ -680,11 +726,111 @@ export class MnvMultiSelectComponent<T = unknown>
     this.open.set(false);
     this.searchQuery.set('');
     this.activeIndex.set(-1);
+    this.destroyOverlay();
     this.markAsTouched();
 
     if (restoreFocus) {
       this.triggerButton()?.nativeElement.focus();
     }
+  }
+
+  private ensureOverlay(): NgpOverlay<unknown> {
+    const existing = this.overlayRef();
+    if (existing) {
+      return existing;
+    }
+
+    const triggerElement = this.triggerButton()?.nativeElement ?? this.elementRef.nativeElement;
+    const overlayInjector = createEnvironmentInjector([], this.environmentInjector);
+    this.overlayInjector = overlayInjector;
+
+    const overlay = createOverlay({
+      content: this.dropdownTemplate,
+      triggerElement,
+      injector: overlayInjector,
+      viewContainerRef: this.viewContainerRef,
+      container: 'body',
+      placement: this.overlayPlacement,
+      offset: DROPDOWN_OFFSET,
+      flip: true,
+      shift: { padding: VIEWPORT_SHIFT_PADDING },
+      strategy: 'fixed',
+      scrollBehaviour: 'reposition',
+      closeOnOutsideClick: true,
+      closeOnEscape: true,
+      restoreFocus: false,
+      cooldown: 0,
+      onClose: (origin) => this.handleOverlayClose(origin),
+    });
+
+    this.overlayRef.set(overlay);
+    return overlay;
+  }
+
+  private handleOverlayClose(origin: string | null): void {
+    if (this.closingOverlay || !this.open()) {
+      return;
+    }
+
+    this.open.set(false);
+    this.searchQuery.set('');
+    this.activeIndex.set(-1);
+    this.destroyOverlay();
+    this.markAsTouched();
+
+    if (origin === 'keyboard') {
+      this.triggerButton()?.nativeElement.focus();
+    }
+  }
+
+  private destroyOverlay(): void {
+    if (this.closingOverlay) {
+      return;
+    }
+
+    this.closingOverlay = true;
+    try {
+      const overlay = this.overlayRef();
+      const overlayInjector = this.overlayInjector;
+      this.overlayRef.set(null);
+      this.overlayInjector = null;
+
+      overlay?.destroy();
+      overlayInjector?.destroy();
+    } finally {
+      this.closingOverlay = false;
+    }
+  }
+
+  private syncPanelWidth(): void {
+    if (!this.isBrowser) {
+      return;
+    }
+
+    const triggerEl = this.triggerButton()?.nativeElement;
+    if (!triggerEl) {
+      return;
+    }
+
+    this.panelWidth.set(triggerEl.getBoundingClientRect().width);
+  }
+
+  private isInsideComponentOrPanel(target: EventTarget | null): boolean {
+    if (!(target instanceof Node)) {
+      return false;
+    }
+
+    if (this.elementRef.nativeElement.contains(target)) {
+      return true;
+    }
+
+    const panelEl = this.dropdownPanel()?.nativeElement;
+    if (panelEl?.contains(target)) {
+      return true;
+    }
+
+    const overlayElements = this.overlayRef()?.getElements() ?? [];
+    return overlayElements.some((element) => element.contains(target));
   }
 
   private toggleOption(item: T): void {

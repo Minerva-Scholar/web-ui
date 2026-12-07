@@ -1,0 +1,44 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SegmentedControlStories from './segmented-control.stories';
+
+<Meta of={SegmentedControlStories} />
+
+# Segmented Control
+
+Controle segmentado de seleção única (`<mnv-segmented-control>` + `<mnv-segmented-item>`) para alternar entre poucas visões, modos ou filtros mutuamente exclusivos em uma faixa horizontal compacta, com tamanhos `sm`, `md` e `lg`, suporte a `fullWidth`, ícones opcionais por item e integração completa com formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`), `mnv-form-field` e `[(value)]`.
+
+## Uso básico
+
+Importe `MnvSegmentedControlComponent` e `MnvSegmentedItemComponent` de `@minerva-scholar/ui`. Para comparação customizada de valores em objetos, informe `[compareWith]`.
+
+<Canvas of={SegmentedControlStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e estados
+
+`size` aceita `sm`, `md` (padrão) e `lg`. O estado `disabled` pode ser aplicado individualmente em um item ou em todo o controle, utilizando tokens neutros (`bg-disabled`, `text-disabled`). Quando inválido em formulários, o trilho aplica borda destrutiva (`border-destructive`).
+
+<Canvas of={SegmentedControlStories.SizesAndStates} />
+
+## Ícones e largura total
+
+Cada `<mnv-segmented-item>` aceita `icon` opcional à esquerda do rótulo — ou pode ser usado somente com ícone informando `aria-label` descritivo. Com `[fullWidth]="true"`, o trilho ocupa toda a largura disponível e distribui os itens igualmente.
+
+<Canvas of={SegmentedControlStories.IconsAndFullWidth} />
+
+## Propriedades
+
+<Canvas of={SegmentedControlStories.Playground} />
+<Controls of={SegmentedControlStories.Playground} />
+
+## Acessibilidade
+
+- Informe sempre `aria-label` ou `aria-labelledby` em `<mnv-segmented-control>` (ou utilize `<mnv-form-field>` com descrição e validação integradas).
+- Em itens exibidos somente com ícone, informe `aria-label` diretamente no `<mnv-segmented-item>`.
+- O controle expõe `role="radiogroup"`, `aria-invalid`, `aria-required`, `aria-disabled` e `aria-describedby`.
+- Cada item expõe `role="radio"`, `aria-checked` e `aria-disabled`, com *roving tabindex* (apenas o item selecionado — ou o primeiro habilitado quando nenhum está marcado — recebe `tabindex="0"`).
+- Suporta navegação por teclado com `ArrowRight` e `ArrowLeft` (com *wrap-around* e salto automático sobre itens desabilitados), `Home` (primeiro item habilitado) e `End` (último item habilitado), além de seleção via `Space` e `Enter`.
+
+## Quando usar e quando não usar
+
+- **Quando usar:** para alternar entre 2 a 5 modos de visualização, períodos ou agrupamentos mutuamente exclusivos com efeito imediato ou seleção compacta.
+- **Quando não usar:** para listas extensas de opções ou formulários com textos longos e descrições por alternativa (prefira **Radio Group** `<mnv-radio-group>` ou **Select** `<mnv-select>`), ou para ativação binária isolada (prefira **Switch** `<mnv-switch>`).

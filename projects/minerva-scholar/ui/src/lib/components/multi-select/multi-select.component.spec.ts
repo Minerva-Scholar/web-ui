@@ -1,8 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { ApplicationRef, Component, PLATFORM_ID, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MNV_FORM_FIELD_CONTROL, MnvFormFieldComponent } from '../form-field';
 import { MnvMultiSelectComponent } from './multi-select.component';
 import {
@@ -28,6 +28,35 @@ const CUSTOM_CLASS = 'w-72';
 const FORM_FIELD_LABEL = 'Disciplinas matriculadas';
 const FORM_FIELD_DESCRIPTION = 'Selecione uma ou mais disciplinas do semestre.';
 const MAX_SUMMARY_LABELS = 2;
+const VIEWPORT_WIDTH = 1280;
+const VIEWPORT_HEIGHT = 800;
+const BOTTOM_TRIGGER_TOP = 720;
+const BOTTOM_TRIGGER_BOTTOM = 760;
+const TOP_TRIGGER_TOP = 80;
+const TOP_TRIGGER_BOTTOM = 120;
+const TRIGGER_WIDTH = 240;
+const RESIZED_TRIGGER_WIDTH = 320;
+const PANEL_HEIGHT = 200;
+
+function getBodyListbox(): HTMLElement | null {
+  return document.body.querySelector('[role="listbox"]');
+}
+
+function getBodyPanel(): HTMLElement | null {
+  return document.body.querySelector('[data-overlay]');
+}
+
+function getBodyOptions(): HTMLElement[] {
+  return Array.from(document.body.querySelectorAll('[role="option"]'));
+}
+
+async function flushOverlay(fixture?: { detectChanges: () => void }): Promise<void> {
+  await vi.advanceTimersByTimeAsync(0);
+  fixture?.detectChanges();
+  TestBed.inject(ApplicationRef).tick();
+  await Promise.resolve();
+  fixture?.detectChanges();
+}
 
 const SAMPLE_OPTIONS: readonly MnvMultiSelectOption<string>[] = [
   { value: 'calc', label: 'Cálculo I', description: 'Matemática básica', icon: 'function' },
@@ -152,6 +181,17 @@ class NgModelMultiSelectHostComponent {
 }
 
 describe('MnvMultiSelectComponent', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.querySelectorAll('[data-overlay], [role="listbox"]').forEach((el) => el.remove());
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
   it('renders defaults with combobox role, lg height, muted placeholder, unique id and form-field provider', () => {
     const fixture = TestBed.createComponent(MultiSelectHostComponent);
     fixture.detectChanges();
@@ -185,6 +225,7 @@ describe('MnvMultiSelectComponent', () => {
     expect(hostEl.querySelector('i.ph-caret-down')).not.toBeNull();
     expect(hostEl.querySelector(`button[aria-label="${CLEAR_BUTTON_LABEL}"]`)).toBeNull();
     expect(hostEl.querySelector('[role="listbox"]')).toBeNull();
+    expect(getBodyListbox()).toBeNull();
   });
 
   it('supports sm, md, lg sizes, custom id, placeholder and extra host classes', () => {
@@ -211,7 +252,7 @@ describe('MnvMultiSelectComponent', () => {
     expect(triggerEl.className).toContain('h-control-md');
   });
 
-  it('opens dropdown, selects multiple options keeping dropdown open and summarizes labels without chips', () => {
+  it('opens dropdown in document.body portal, selects multiple options keeping dropdown open and summarizes labels without chips', async () => {
     const fixture = TestBed.createComponent(MultiSelectHostComponent);
     fixture.detectChanges();
 
@@ -219,22 +260,28 @@ describe('MnvMultiSelectComponent', () => {
     const triggerEl = hostEl.querySelector('button[role="combobox"]') as HTMLButtonElement;
 
     triggerEl.click();
-    fixture.detectChanges();
+    await flushOverlay(fixture);
 
     expect(triggerEl.getAttribute('aria-expanded')).toBe('true');
     expect(hostEl.getAttribute('data-open')).toBe('');
+    expect(hostEl.querySelector('[role="listbox"]')).toBeNull();
 
-    const listboxEl = hostEl.querySelector('[role="listbox"]') as HTMLElement;
+    const panelEl = getBodyPanel() as HTMLElement;
+    const listboxEl = getBodyListbox() as HTMLElement;
+    expect(panelEl).not.toBeNull();
+    expect(panelEl.parentElement).toBe(document.body);
+    expect(panelEl.className).toContain('fixed');
+    expect(panelEl.className).toContain('z-50');
     expect(listboxEl).not.toBeNull();
     expect(listboxEl.getAttribute('aria-multiselectable')).toBe('true');
 
-    const options = Array.from(listboxEl.querySelectorAll('[role="option"]')) as HTMLElement[];
+    const options = getBodyOptions();
     expect(options).toHaveLength(SAMPLE_OPTIONS.length);
 
     options[0].click();
     fixture.detectChanges();
 
-    expect(hostEl.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(getBodyListbox()).not.toBeNull();
     expect(fixture.componentInstance.selected()).toEqual(['calc']);
     expect(triggerEl.textContent?.trim()).toBe('Cálculo I');
     expect(options[0].getAttribute('aria-selected')).toBe('true');
@@ -242,7 +289,7 @@ describe('MnvMultiSelectComponent', () => {
     options[1].click();
     fixture.detectChanges();
 
-    expect(hostEl.querySelector('[role="listbox"]')).not.toBeNull();
+    expect(getBodyListbox()).not.toBeNull();
     expect(fixture.componentInstance.selected()).toEqual(['calc', 'alg']);
     expect(triggerEl.textContent?.trim()).toBe('Cálculo I, Algoritmos');
 
@@ -254,7 +301,7 @@ describe('MnvMultiSelectComponent', () => {
     expect(triggerEl.querySelectorAll('button')).toHaveLength(0);
   });
 
-  it('toggles option off on second click and clears all selections via clear button', () => {
+  it('toggles option off on second click and clears all selections via clear button', async () => {
     const fixture = TestBed.createComponent(MultiSelectHostComponent);
     fixture.componentInstance.selected.set(['calc', 'alg']);
     fixture.detectChanges();
@@ -263,9 +310,9 @@ describe('MnvMultiSelectComponent', () => {
     const triggerEl = hostEl.querySelector('button[role="combobox"]') as HTMLButtonElement;
 
     triggerEl.click();
-    fixture.detectChanges();
+    await flushOverlay(fixture);
 
-    const options = Array.from(hostEl.querySelectorAll('[role="option"]')) as HTMLElement[];
+    const options = getBodyOptions();
     options[0].click();
     fixture.detectChanges();
 
@@ -293,7 +340,7 @@ describe('MnvMultiSelectComponent', () => {
     expect(hostEl.querySelector(`button[aria-label="${CLEAR_BUTTON_LABEL}"]`)).toBeNull();
   });
 
-  it('filters options with internal search and shows emptyMessage when no option matches', () => {
+  it('filters options with internal search in portal and keeps dropdown open when interacting inside panel', async () => {
     const fixture = TestBed.createComponent(MultiSelectHostComponent);
     fixture.componentInstance.searchable.set(true);
     fixture.componentInstance.emptyMessage.set(CUSTOM_EMPTY_MESSAGE);
@@ -303,18 +350,22 @@ describe('MnvMultiSelectComponent', () => {
     const triggerEl = hostEl.querySelector('button[role="combobox"]') as HTMLButtonElement;
 
     triggerEl.click();
-    fixture.detectChanges();
+    await flushOverlay(fixture);
 
-    const searchInput = hostEl.querySelector(
+    const searchInput = document.body.querySelector(
       `input[placeholder="${SEARCH_PLACEHOLDER}"]`,
     ) as HTMLInputElement;
     expect(searchInput).not.toBeNull();
+
+    searchInput.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    fixture.detectChanges();
+    expect(getBodyListbox()).not.toBeNull();
 
     searchInput.value = 'redes';
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    let options = Array.from(hostEl.querySelectorAll('[role="option"]')) as HTMLElement[];
+    let options = getBodyOptions();
     expect(options).toHaveLength(1);
     expect(options[0].textContent).toContain('Redes de Computadores');
 
@@ -322,12 +373,14 @@ describe('MnvMultiSelectComponent', () => {
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    options = Array.from(hostEl.querySelectorAll('[role="option"]')) as HTMLElement[];
+    options = getBodyOptions();
     expect(options).toHaveLength(0);
-    expect(hostEl.querySelector('[role="status"]')?.textContent?.trim()).toBe(CUSTOM_EMPTY_MESSAGE);
+    expect(document.body.querySelector('[role="status"]')?.textContent?.trim()).toBe(
+      CUSTOM_EMPTY_MESSAGE,
+    );
   });
 
-  it('supports keyboard navigation with ArrowDown, ArrowUp, Enter, Space, Escape and outside click', () => {
+  it('supports keyboard navigation with ArrowDown, ArrowUp, Home, End, Enter, Space, Escape and outside click', async () => {
     const fixture = TestBed.createComponent(MultiSelectHostComponent);
     fixture.detectChanges();
 
@@ -337,10 +390,10 @@ describe('MnvMultiSelectComponent', () => {
     const focusSpy = vi.spyOn(triggerEl, 'focus');
 
     triggerEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
-    fixture.detectChanges();
+    await flushOverlay(fixture);
 
     expect(triggerEl.getAttribute('aria-expanded')).toBe('true');
-    const options = Array.from(hostEl.querySelectorAll('[role="option"]')) as HTMLElement[];
+    const options = getBodyOptions();
     expect(options[0].getAttribute('data-active')).toBe('');
 
     triggerEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -351,6 +404,15 @@ describe('MnvMultiSelectComponent', () => {
     fixture.detectChanges();
     expect(options[1].getAttribute('data-active')).toBe('');
 
+    triggerEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }));
+    fixture.detectChanges();
+    expect(options[4].getAttribute('data-active')).toBe('');
+
+    triggerEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    fixture.detectChanges();
+    expect(options[0].getAttribute('data-active')).toBe('');
+
+    triggerEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     triggerEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
     fixture.detectChanges();
     expect(options[3].getAttribute('data-active')).toBe('');
@@ -363,19 +425,20 @@ describe('MnvMultiSelectComponent', () => {
     fixture.detectChanges();
 
     expect(triggerEl.getAttribute('aria-expanded')).toBe('false');
-    expect(hostEl.querySelector('[role="listbox"]')).toBeNull();
+    expect(getBodyListbox()).toBeNull();
     expect(focusSpy).toHaveBeenCalledTimes(1);
 
     triggerEl.click();
-    fixture.detectChanges();
+    await flushOverlay(fixture);
     expect(triggerEl.getAttribute('aria-expanded')).toBe('true');
 
     outsideButton.dispatchEvent(new Event('pointerdown', { bubbles: true }));
     fixture.detectChanges();
     expect(triggerEl.getAttribute('aria-expanded')).toBe('false');
+    expect(getBodyListbox()).toBeNull();
   });
 
-  it('handles disabled options, disabled component and loading state', () => {
+  it('handles disabled options, disabled component and loading state', async () => {
     const fixture = TestBed.createComponent(MultiSelectHostComponent);
     fixture.detectChanges();
 
@@ -383,9 +446,9 @@ describe('MnvMultiSelectComponent', () => {
     const triggerEl = hostEl.querySelector('button[role="combobox"]') as HTMLButtonElement;
 
     triggerEl.click();
-    fixture.detectChanges();
+    await flushOverlay(fixture);
 
-    const disabledOption = hostEl.querySelectorAll('[role="option"]')[2] as HTMLElement;
+    const disabledOption = getBodyOptions()[2];
     expect(disabledOption.getAttribute('aria-disabled')).toBe('true');
     expect(disabledOption.className).toContain('text-disabled');
     expect(disabledOption.className).toContain('cursor-not-allowed');
@@ -413,11 +476,11 @@ describe('MnvMultiSelectComponent', () => {
     expect(triggerEl.className).toContain('text-disabled');
     expect(triggerEl.className).toContain('border-disabled');
     expect(triggerEl.className).toContain('cursor-not-allowed');
-    expect(hostEl.querySelector('[role="listbox"]')).toBeNull();
+    expect(getBodyListbox()).toBeNull();
     expect(hostEl.querySelector(`button[aria-label="${CLEAR_BUTTON_LABEL}"]`)).toBeNull();
   });
 
-  it('integrates with Reactive Forms inside mnv-form-field including validation and disable()', () => {
+  it('integrates with Reactive Forms inside mnv-form-field including validation, focus within portal and disable()', async () => {
     const fixture = TestBed.createComponent(ReactiveMultiSelectFormFieldHostComponent);
     fixture.detectChanges();
 
@@ -433,9 +496,27 @@ describe('MnvMultiSelectComponent', () => {
     expect(triggerEl.getAttribute('aria-invalid')).toBeNull();
     expect(formFieldEl.querySelector('[role="alert"]')).toBeNull();
 
-    control.markAsTouched();
-    fixture.detectChanges();
+    triggerEl.click();
+    await flushOverlay(fixture);
 
+    const panelEl = getBodyPanel() as HTMLElement;
+    const firstOption = getBodyOptions()[0];
+    triggerEl.dispatchEvent(new FocusEvent('focusout', { relatedTarget: firstOption, bubbles: true }));
+    fixture.detectChanges();
+    expect(control.touched).toBe(false);
+    expect(getBodyListbox()).not.toBeNull();
+
+    const outsideEl = document.createElement('button');
+    document.body.appendChild(outsideEl);
+    try {
+      panelEl.dispatchEvent(new FocusEvent('focusout', { relatedTarget: outsideEl, bubbles: true }));
+      fixture.detectChanges();
+    } finally {
+      outsideEl.remove();
+    }
+
+    expect(getBodyListbox()).toBeNull();
+    expect(control.touched).toBe(true);
     expect(triggerEl.getAttribute('aria-invalid')).toBe('true');
     expect(triggerEl.className).toContain('border-destructive');
     expect(triggerEl.className).toContain('ring-1');
@@ -446,10 +527,9 @@ describe('MnvMultiSelectComponent', () => {
     expect(triggerEl.getAttribute('aria-describedby')).toContain(`${triggerEl.id}-error`);
 
     triggerEl.click();
-    fixture.detectChanges();
+    await flushOverlay(fixture);
 
-    const firstOption = formFieldEl.querySelector('[role="option"]') as HTMLElement;
-    firstOption.click();
+    getBodyOptions()[0].click();
     fixture.detectChanges();
 
     expect(control.value).toEqual(['calc']);
@@ -461,12 +541,13 @@ describe('MnvMultiSelectComponent', () => {
 
     expect(triggerEl.disabled).toBe(true);
     expect(triggerEl.className).toContain('bg-disabled');
-    expect(formFieldEl.querySelector('[role="listbox"]')).toBeNull();
+    expect(getBodyListbox()).toBeNull();
   });
 
   it('integrates with template-driven ngModel and compareWith', async () => {
     const ngModelFixture = TestBed.createComponent(NgModelMultiSelectHostComponent);
     ngModelFixture.detectChanges();
+    await flushOverlay(ngModelFixture);
     await ngModelFixture.whenStable();
     ngModelFixture.detectChanges();
 
@@ -494,6 +575,7 @@ describe('MnvMultiSelectComponent', () => {
 
     const compareFixture = TestBed.createComponent(NgModelCompareWithHostComponent);
     compareFixture.detectChanges();
+    await flushOverlay(compareFixture);
     await compareFixture.whenStable();
     compareFixture.detectChanges();
 
@@ -503,11 +585,9 @@ describe('MnvMultiSelectComponent', () => {
     expect(compareTrigger.textContent?.trim()).toBe('Estruturas de Dados');
 
     compareTrigger.click();
-    compareFixture.detectChanges();
+    await flushOverlay(compareFixture);
 
-    const options = Array.from(
-      compareFixture.nativeElement.querySelectorAll('[role="option"]'),
-    ) as HTMLElement[];
+    const options = getBodyOptions();
     expect(options[1].getAttribute('aria-selected')).toBe('true');
 
     options[2].click();
@@ -518,5 +598,116 @@ describe('MnvMultiSelectComponent', () => {
       { code: 'COMP303', title: 'Compiladores' },
     ]);
     expect(compareTrigger.textContent?.trim()).toBe('Estruturas de Dados, Compiladores');
+  });
+
+  it('mounts panel in document.body with z-50, synchronizes width on open/resize, flips placement near viewport bottom and cleans up on destroy', async () => {
+    const fixture = TestBed.createComponent(MultiSelectHostComponent);
+    fixture.detectChanges();
+
+    const hostEl = fixture.nativeElement.querySelector('mnv-multi-select') as HTMLElement;
+    const triggerEl = hostEl.querySelector('button[role="combobox"]') as HTMLButtonElement;
+
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(VIEWPORT_HEIGHT);
+    vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(VIEWPORT_WIDTH);
+    vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(VIEWPORT_HEIGHT);
+    const originalOffsetHeight = Object.getOwnPropertyDescriptor(
+      HTMLElement.prototype,
+      'offsetHeight',
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.hasAttribute('data-overlay')) {
+        return PANEL_HEIGHT;
+      }
+      return originalOffsetHeight?.get ? originalOffsetHeight.get.call(this) : 0;
+    });
+
+    let triggerRect = {
+      top: TOP_TRIGGER_TOP,
+      bottom: TOP_TRIGGER_BOTTOM,
+      left: 0,
+      right: TRIGGER_WIDTH,
+      width: TRIGGER_WIDTH,
+      height: 40,
+      x: 0,
+      y: TOP_TRIGGER_TOP,
+      toJSON: () => ({}),
+    } as DOMRect;
+
+    const originalGetBoundingClientRect = HTMLElement.prototype.getBoundingClientRect;
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this === triggerEl) {
+        return triggerRect;
+      }
+      if (this.hasAttribute('data-overlay')) {
+        return {
+          top: 0,
+          bottom: PANEL_HEIGHT,
+          left: 0,
+          right: triggerRect.width,
+          width: triggerRect.width,
+          height: PANEL_HEIGHT,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        } as DOMRect;
+      }
+      return originalGetBoundingClientRect.call(this);
+    });
+
+    triggerEl.click();
+    await flushOverlay(fixture);
+
+    const panelEl = getBodyPanel() as HTMLElement;
+    expect(panelEl).not.toBeNull();
+    expect(panelEl.parentElement).toBe(document.body);
+    expect(hostEl.contains(panelEl)).toBe(false);
+    expect(panelEl.className).toContain('z-50');
+    expect(panelEl.className).toContain('fixed');
+    expect(panelEl.style.width).toBe(`${TRIGGER_WIDTH}px`);
+    expect(panelEl.getAttribute('data-placement')).toBe('bottom');
+
+    triggerRect = {
+      top: BOTTOM_TRIGGER_TOP,
+      bottom: BOTTOM_TRIGGER_BOTTOM,
+      left: 0,
+      right: RESIZED_TRIGGER_WIDTH,
+      width: RESIZED_TRIGGER_WIDTH,
+      height: 40,
+      x: 0,
+      y: BOTTOM_TRIGGER_TOP,
+      toJSON: () => ({}),
+    } as DOMRect;
+
+    window.dispatchEvent(new Event('resize'));
+    await flushOverlay(fixture);
+
+    expect(panelEl.style.width).toBe(`${RESIZED_TRIGGER_WIDTH}px`);
+    expect(panelEl.getAttribute('data-placement')).toBe('top');
+
+    fixture.destroy();
+    expect(getBodyPanel()).toBeNull();
+    expect(getBodyListbox()).toBeNull();
+  });
+
+  it('is SSR-safe when PLATFORM_ID is server', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: PLATFORM_ID, useValue: 'server' }],
+    });
+
+    const fixture = TestBed.createComponent(MultiSelectHostComponent);
+    fixture.detectChanges();
+
+    const triggerEl = fixture.nativeElement.querySelector(
+      'button[role="combobox"]',
+    ) as HTMLButtonElement;
+    triggerEl.click();
+    fixture.detectChanges();
+
+    expect(getBodyPanel()).toBeNull();
+    expect(getBodyListbox()).toBeNull();
   });
 });

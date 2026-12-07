@@ -206,6 +206,11 @@ describe('MnvDrawer', () => {
     expect(panel?.getAttribute('role')).toBe('dialog');
     expect(panel?.getAttribute('aria-modal')).toBe('true');
     expect(panel?.getAttribute('aria-label')).toBe(CUSTOM_ARIA_LABEL);
+    expect(panel?.className).toContain('[&>*]:flex');
+    expect(panel?.className).toContain('[&>*]:flex-col');
+    expect(panel?.className).toContain('[&>*]:flex-1');
+    expect(panel?.className).toContain('[&>*]:min-h-0');
+    expect(panel?.className).toContain('[&>*]:h-full');
     expect(panel?.textContent).toContain(INITIAL_DATA.title);
     expect(panel?.querySelector('[data-testid="drawer-semester"]')?.textContent?.trim()).toBe(
       INITIAL_DATA.selectedSemester,

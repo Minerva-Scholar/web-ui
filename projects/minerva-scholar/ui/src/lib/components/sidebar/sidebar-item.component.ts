@@ -16,6 +16,7 @@ import {
 import { injectButtonState, NgpButton } from 'ng-primitives/button';
 import { cn } from '../../utils/cn';
 import { MnvIconComponent, MnvIconWeight } from '../icon/icon.component';
+import { MnvTooltipDirective, MnvTooltipPlacement } from '../tooltip/tooltip.directive';
 import { MNV_SIDEBAR_FOOTER_CONTEXT, MNV_SIDEBAR_STATE } from './sidebar.tokens';
 
 const ITEM_BASE_CLASSES =
@@ -36,6 +37,7 @@ const ITEM_DEFAULT_CLASSES = 'text-foreground hover:bg-surface-hover';
       directive: NgpButton,
       inputs: ['disabled'],
     },
+    MnvTooltipDirective,
   ],
   host: {
     '[class]': 'hostClass()',
@@ -59,6 +61,7 @@ export class MnvSidebarItemComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
+  private readonly tooltipDirective = inject(MnvTooltipDirective, { self: true });
   private readonly inFooter = inject(MNV_SIDEBAR_FOOTER_CONTEXT, { optional: true }) ?? false;
   private readonly isAnchor = this.hostElement.tagName === 'A';
   private readonly isButton = this.hostElement.tagName === 'BUTTON';
@@ -86,6 +89,14 @@ export class MnvSidebarItemComponent {
     this.active() && this.isAnchor ? 'page' : null,
   );
   protected readonly labelClass = computed(() => (this.isCompact() ? 'sr-only' : 'truncate'));
+  protected readonly resolvedTooltip = computed(() => {
+    const explicitTooltip = this.tooltip()?.trim();
+    const text = this.labelText();
+    return this.isCompact() ? explicitTooltip || text || null : explicitTooltip || null;
+  });
+  protected readonly tooltipPlacement = computed<MnvTooltipPlacement>(() =>
+    this.isNavbarCompact() ? 'bottom' : 'right',
+  );
 
   protected readonly hostClass = computed(() => {
     const widthClasses = this.isNavbarCompact() ? 'w-control-md shrink-0' : 'w-full';
@@ -138,17 +149,9 @@ export class MnvSidebarItemComponent {
       onCleanup(() => observer.disconnect());
     });
 
-    effect(() => {
-      const compact = this.isCompact();
-      const explicitTooltip = this.tooltip()?.trim();
-      const text = this.labelText();
-      const resolvedTitle = compact ? explicitTooltip || text || null : explicitTooltip || null;
-
-      if (resolvedTitle) {
-        this.hostElement.setAttribute('title', resolvedTitle);
-      } else {
-        this.hostElement.removeAttribute('title');
-      }
+    this.tooltipDirective.setHostTooltip({
+      content: this.resolvedTooltip,
+      placement: this.tooltipPlacement,
     });
   }
 
