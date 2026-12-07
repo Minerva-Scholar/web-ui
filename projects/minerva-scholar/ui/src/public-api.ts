@@ -148,6 +148,9 @@ export type {
   MnvDrawerSize,
 } from './lib/components/drawer';
 
+export { MnvTooltipDirective } from './lib/components/tooltip';
+export type { MnvTooltipPlacement } from './lib/components/tooltip';
+
 export {
   MNV_TOAST_CONFIG,
   MnvToastContainerComponent,
