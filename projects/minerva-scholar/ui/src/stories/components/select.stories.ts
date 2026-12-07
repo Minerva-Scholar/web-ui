@@ -566,7 +566,7 @@ export class SelectPlaygroundComponent {
       accessibleLabel: args['aria-label'],
     },
     template: `
-      <div class="max-w-md pb-56">
+      <div class="max-w-md">
         <mnv-select
           [options]="options"
           [value]="value"
