@@ -27,6 +27,13 @@ export type {
   MnvIconButtonVariant,
 } from './lib/components/button';
 
+export { MnvTagComponent } from './lib/components/tag/tag.component';
+export type {
+  MnvTagAppearance,
+  MnvTagSize,
+  MnvTagVariant,
+} from './lib/components/tag/tag.component';
+
 export {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
