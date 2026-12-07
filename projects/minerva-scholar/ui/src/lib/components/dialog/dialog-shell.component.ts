@@ -27,6 +27,8 @@ const DIALOG_OVERLAY_CLASSES =
 const DIALOG_PANEL_BASE_CLASSES =
   'w-full max-h-[85vh] flex flex-col bg-surface text-foreground border border-default rounded-lg shadow-lg overflow-hidden';
 
+const DIALOG_COMPONENT_HOST_CLASSES = '[&>*]:flex [&>*]:flex-col [&>*]:flex-1 [&>*]:min-h-0';
+
 const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
@@ -88,13 +90,14 @@ export class MnvDialogShellComponent {
 
     this.closeOnBackdrop = shellData.closeOnBackdrop;
     this.ariaLabel = shellData.ariaLabel;
+    this.templateContent = shellData.content instanceof TemplateRef ? shellData.content : null;
+    this.componentContent = shellData.content instanceof TemplateRef ? null : shellData.content;
     this.panelClass = cn(
       DIALOG_PANEL_BASE_CLASSES,
       DIALOG_SIZE_CLASSES[shellData.size],
+      this.componentContent ? DIALOG_COMPONENT_HOST_CLASSES : '',
       shellData.panelClass,
     );
-    this.templateContent = shellData.content instanceof TemplateRef ? shellData.content : null;
-    this.componentContent = shellData.content instanceof TemplateRef ? null : shellData.content;
     this.templateContext = {
       $implicit: shellData.data,
       dialogRef,
