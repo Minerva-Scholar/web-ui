@@ -29,6 +29,7 @@ const VARIANT_CLASS_MAP: Record<MnvLoaderVariant, string> = {
       [variant]="variant()"
       [label]="label()"
       [showLabel]="showLabel()"
+      [decorative]="decorative()"
       [class]="extraClass()"
     />
   `,
@@ -38,6 +39,7 @@ class LoaderHostComponent {
   readonly variant = signal<MnvLoaderVariant>('primary');
   readonly label = signal<string>(DEFAULT_LABEL);
   readonly showLabel = signal(false);
+  readonly decorative = signal(false);
   readonly extraClass = signal('');
 }
 
@@ -130,5 +132,20 @@ describe('MnvLoaderComponent', () => {
     expect(hostEl.className).toContain('text-destructive');
     expect(hostEl.className).toContain('mx-2');
     expect(hostEl.className).not.toContain('text-primary');
+  });
+
+  it('omits status ARIA attributes and label span when decorative is true', () => {
+    const fixture = TestBed.createComponent(LoaderHostComponent);
+    fixture.componentInstance.decorative.set(true);
+    fixture.componentInstance.showLabel.set(true);
+    fixture.detectChanges();
+
+    const hostEl: HTMLElement = fixture.nativeElement.querySelector('mnv-loader');
+    expect(hostEl.getAttribute('role')).toBeNull();
+    expect(hostEl.getAttribute('aria-live')).toBeNull();
+    expect(hostEl.getAttribute('aria-busy')).toBeNull();
+    expect(hostEl.getAttribute('aria-hidden')).toBe('true');
+    expect(hostEl.querySelector('svg.animate-spin')).not.toBeNull();
+    expect(hostEl.querySelector('span')).toBeNull();
   });
 });

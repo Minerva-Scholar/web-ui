@@ -37,9 +37,10 @@ const LOADER_VARIANT_CLASSES: Record<MnvLoaderVariant, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClass()',
-    role: 'status',
-    'aria-live': 'polite',
-    'aria-busy': 'true',
+    '[attr.role]': "decorative() ? null : 'status'",
+    '[attr.aria-live]': "decorative() ? null : 'polite'",
+    '[attr.aria-busy]': "decorative() ? null : 'true'",
+    '[attr.aria-hidden]': "decorative() ? 'true' : null",
   },
   template: `
     <svg [class]="spinnerClass()" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -50,7 +51,9 @@ const LOADER_VARIANT_CLASSES: Record<MnvLoaderVariant, string> = {
         d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
       />
     </svg>
-    <span [class]="labelClass()">{{ resolvedLabel() }}</span>
+    @if (!decorative()) {
+      <span [class]="labelClass()">{{ resolvedLabel() }}</span>
+    }
   `,
 })
 export class MnvLoaderComponent {
@@ -58,6 +61,7 @@ export class MnvLoaderComponent {
   readonly variant = input<MnvLoaderVariant>('primary');
   readonly label = input<string>(DEFAULT_LOADER_LABEL);
   readonly showLabel = input(false, { transform: booleanAttribute });
+  readonly decorative = input(false, { transform: booleanAttribute });
   readonly class = input<string>('');
 
   protected readonly resolvedLabel = computed(

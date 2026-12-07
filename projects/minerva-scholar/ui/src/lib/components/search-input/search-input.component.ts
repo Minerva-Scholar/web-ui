@@ -27,6 +27,7 @@ import {
 import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvInputSize } from '../input/input.directive';
+import { MnvLoaderComponent } from '../loader/loader.component';
 
 const SEARCH_SIZE_CLASSES: Record<MnvInputSize, string> = {
   sm: 'h-control-sm px-2.5 text-sm',
@@ -46,7 +47,7 @@ const DISABLED_STATE_CLASSES =
 
 @Component({
   selector: 'mnv-search-input',
-  imports: [MnvIconComponent, MnvIconButtonComponent],
+  imports: [MnvIconComponent, MnvIconButtonComponent, MnvLoaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -73,14 +74,7 @@ const DISABLED_STATE_CLASSES =
     <div class="relative flex items-center w-full">
       <span [class]="leadingIconClass()" aria-hidden="true">
         @if (loading()) {
-          <svg class="size-3.5 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" />
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4Z"
-            />
-          </svg>
+          <mnv-loader decorative variant="current" size="sm" class="shrink-0 [&>svg]:size-3.5" />
         } @else {
           <mnv-icon name="magnifying-glass" size="sm" />
         }
