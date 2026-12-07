@@ -7,7 +7,6 @@ import {
   ElementRef,
   forwardRef,
   inject,
-  Injector,
   input,
   model,
   numberAttribute,
@@ -16,15 +15,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-  NgControl,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
 import { MnvIconButtonComponent } from '../button/button.component';
@@ -33,6 +24,7 @@ import {
   MNV_FORM_FIELD_STATE,
   MnvFormFieldControl,
 } from '../form-field';
+import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvInputSize } from '../input/input.directive';
 
@@ -131,13 +123,11 @@ const DISABLED_STATE_CLASSES =
   `,
 })
 export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, MnvFormFieldControl {
-  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   protected readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   private readonly fallbackId = uniqueId('mnv-search-input');
-  private ngControl: NgControl | null = null;
   private onChangeFn?: (value: string) => void;
   private onTouchedFn?: () => void;
   private debounceTimerId: ReturnType<typeof setTimeout> | null = null;
@@ -160,24 +150,19 @@ export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, Mn
   readonly searchChange = output<string>();
   readonly cleared = output<void>();
 
-  private readonly controlInvalid = signal(false);
-  private readonly controlTouched = signal(false);
-  private readonly controlDirty = signal(false);
-  private readonly controlDisabled = signal(false);
-  private readonly controlRequired = signal(false);
-  private readonly controlErrors = signal<ValidationErrors | null>(null);
+  private readonly controlSync = createFormControlSync();
   private readonly emptyNativeMaxLength = signal<number | undefined>(undefined);
 
-  readonly errors = this.controlErrors.asReadonly();
+  readonly errors = this.controlSync.errors;
   readonly nativeMaxLength = this.emptyNativeMaxLength.asReadonly();
   readonly currentLength = computed(() => this.value().length);
-  readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
-  readonly isRequired = computed(() => this.required() || this.controlRequired());
+  readonly isDisabled = computed(() => this.disabled() || this.controlSync.disabled());
+  readonly isRequired = computed(() => this.required() || this.controlSync.required());
   readonly isInvalid = computed(
-    () => this.controlInvalid() && (this.controlTouched() || this.controlDirty()),
+    () => this.controlSync.invalid() && (this.controlSync.touched() || this.controlSync.dirty()),
   );
 
-  protected readonly hasAnyError = computed(() => this.controlInvalid());
+  protected readonly hasAnyError = this.controlSync.invalid;
   protected readonly isEmpty = computed(() => this.value().length === 0);
   protected readonly showClear = computed(
     () => this.clearable() && this.value().length > 0 && !this.isDisabled(),
@@ -220,16 +205,7 @@ export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, Mn
   }
 
   ngOnInit(): void {
-    this.ngControl = this.injector.get(NgControl, null, { optional: true, self: true });
-    const control = this.ngControl?.control;
-    if (!control) {
-      return;
-    }
-
-    this.syncFromControl(control);
-    control.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncFromControl(control);
-    });
+    this.controlSync.connect();
   }
 
   writeValue(value: string | null | undefined): void {
@@ -246,7 +222,7 @@ export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, Mn
   }
 
   setDisabledState(isDisabled: boolean): void {
-    this.controlDisabled.set(isDisabled);
+    this.controlSync.setDisabled(isDisabled);
   }
 
   clear(): void {
@@ -263,7 +239,7 @@ export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, Mn
     }
 
     this.onChangeFn?.('');
-    this.syncControlState();
+    this.controlSync.sync();
     this.searchChange.emit('');
     this.cleared.emit();
     inputEl?.focus();
@@ -277,13 +253,13 @@ export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, Mn
     const nextValue = (event.target as HTMLInputElement).value;
     this.value.set(nextValue);
     this.onChangeFn?.(nextValue);
-    this.syncControlState();
+    this.controlSync.sync();
     this.emitSearchChange(nextValue);
   }
 
   protected onBlur(): void {
     this.onTouchedFn?.();
-    this.syncControlState();
+    this.controlSync.sync();
   }
 
   protected onEscape(event: Event): void {
@@ -316,21 +292,5 @@ export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, Mn
       clearTimeout(this.debounceTimerId);
       this.debounceTimerId = null;
     }
-  }
-
-  private syncControlState(): void {
-    const control = this.ngControl?.control;
-    if (control) {
-      this.syncFromControl(control);
-    }
-  }
-
-  private syncFromControl(control: AbstractControl): void {
-    this.controlInvalid.set(Boolean(control.invalid));
-    this.controlTouched.set(Boolean(control.touched));
-    this.controlDirty.set(Boolean(control.dirty));
-    this.controlDisabled.set(Boolean(control.disabled));
-    this.controlRequired.set(control.hasValidator(Validators.required));
-    this.controlErrors.set(control.errors ?? null);
   }
 }

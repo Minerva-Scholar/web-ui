@@ -3,13 +3,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   DOCUMENT,
   effect,
   ElementRef,
   forwardRef,
   inject,
-  Injector,
   input,
   model,
   numberAttribute,
@@ -17,15 +15,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-  NgControl,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
 import { MnvIconButtonComponent } from '../button/button.component';
@@ -34,6 +24,7 @@ import {
   MNV_FORM_FIELD_STATE,
   MnvFormFieldControl,
 } from '../form-field';
+import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import {
   MnvMultiSelectCompareFn,
@@ -254,16 +245,13 @@ export class MnvMultiSelectComponent<T = unknown>
   implements OnInit, ControlValueAccessor, MnvFormFieldControl
 {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
-  private readonly injector = inject(Injector);
   protected readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
 
   private readonly triggerButton = viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   private readonly fallbackId = uniqueId('mnv-multi-select');
-  private ngControl: NgControl | null = null;
   private onChangeFn?: (value: readonly T[]) => void;
   private onTouchedFn?: () => void;
   private wasOpenForFocus = false;
@@ -293,24 +281,19 @@ export class MnvMultiSelectComponent<T = unknown>
   protected readonly searchQuery = signal('');
   protected readonly activeIndex = signal(-1);
 
-  private readonly controlInvalid = signal(false);
-  private readonly controlTouched = signal(false);
-  private readonly controlDirty = signal(false);
-  private readonly controlDisabled = signal(false);
-  private readonly controlRequired = signal(false);
-  private readonly controlErrors = signal<ValidationErrors | null>(null);
+  private readonly controlSync = createFormControlSync();
   private readonly emptyNativeMaxLength = signal<number | undefined>(undefined);
 
-  readonly errors = this.controlErrors.asReadonly();
+  readonly errors = this.controlSync.errors;
   readonly nativeMaxLength = this.emptyNativeMaxLength.asReadonly();
   readonly currentLength = computed(() => this.value().length);
-  readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
-  readonly isRequired = computed(() => this.required() || this.controlRequired());
+  readonly isDisabled = computed(() => this.disabled() || this.controlSync.disabled());
+  readonly isRequired = computed(() => this.required() || this.controlSync.required());
   readonly isInvalid = computed(
-    () => this.controlInvalid() && (this.controlTouched() || this.controlDirty()),
+    () => this.controlSync.invalid() && (this.controlSync.touched() || this.controlSync.dirty()),
   );
 
-  protected readonly hasAnyError = computed(() => this.controlInvalid());
+  protected readonly hasAnyError = this.controlSync.invalid;
   protected readonly listboxId = computed(() => `${this.id()}-listbox`);
   protected readonly showClear = computed(
     () => this.clearable() && this.value().length > 0 && !this.isDisabled(),
@@ -444,16 +427,7 @@ export class MnvMultiSelectComponent<T = unknown>
   }
 
   ngOnInit(): void {
-    this.ngControl = this.injector.get(NgControl, null, { optional: true, self: true });
-    const control = this.ngControl?.control;
-    if (!control) {
-      return;
-    }
-
-    this.syncFromControl(control);
-    control.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncFromControl(control);
-    });
+    this.controlSync.connect();
   }
 
   writeValue(value: readonly T[] | null | undefined): void {
@@ -469,7 +443,7 @@ export class MnvMultiSelectComponent<T = unknown>
   }
 
   setDisabledState(isDisabled: boolean): void {
-    this.controlDisabled.set(isDisabled);
+    this.controlSync.setDisabled(isDisabled);
   }
 
   isSelected(item: T): boolean {
@@ -485,7 +459,7 @@ export class MnvMultiSelectComponent<T = unknown>
 
     this.value.set([]);
     this.onChangeFn?.([]);
-    this.syncControlState();
+    this.controlSync.sync();
     this.triggerButton()?.nativeElement.focus();
   }
 
@@ -723,7 +697,7 @@ export class MnvMultiSelectComponent<T = unknown>
 
     this.value.set(next);
     this.onChangeFn?.(next);
-    this.syncControlState();
+    this.controlSync.sync();
   }
 
   private toggleActiveOption(): void {
@@ -791,22 +765,6 @@ export class MnvMultiSelectComponent<T = unknown>
 
   private markAsTouched(): void {
     this.onTouchedFn?.();
-    this.syncControlState();
-  }
-
-  private syncControlState(): void {
-    const control = this.ngControl?.control;
-    if (control) {
-      this.syncFromControl(control);
-    }
-  }
-
-  private syncFromControl(control: AbstractControl): void {
-    this.controlInvalid.set(Boolean(control.invalid));
-    this.controlTouched.set(Boolean(control.touched));
-    this.controlDirty.set(Boolean(control.dirty));
-    this.controlDisabled.set(Boolean(control.disabled));
-    this.controlRequired.set(control.hasValidator(Validators.required));
-    this.controlErrors.set(control.errors ?? null);
+    this.controlSync.sync();
   }
 }

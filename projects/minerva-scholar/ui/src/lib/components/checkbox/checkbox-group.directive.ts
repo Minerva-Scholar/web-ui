@@ -1,31 +1,22 @@
 import {
   booleanAttribute,
   computed,
-  DestroyRef,
   Directive,
   forwardRef,
   inject,
-  Injector,
   input,
   model,
   OnInit,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-  NgControl,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { uniqueId } from 'ng-primitives/utils';
 import {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
   MnvFormFieldControl,
 } from '../form-field';
+import { createFormControlSync } from '../form-field/form-control-sync';
 import {
   MNV_CHECKBOX_GROUP,
   MnvCheckboxCompareFn,
@@ -64,12 +55,9 @@ import {
 export class MnvCheckboxGroupDirective<T = unknown>
   implements OnInit, ControlValueAccessor, MnvFormFieldControl
 {
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly fallbackId = uniqueId('mnv-checkbox-group');
 
-  private ngControl: NgControl | null = null;
   private onChangeFn?: (value: readonly T[]) => void;
   private onTouchedFn?: () => void;
 
@@ -86,21 +74,16 @@ export class MnvCheckboxGroupDirective<T = unknown>
     alias: 'aria-describedby',
   });
 
-  private readonly controlInvalid = signal(false);
-  private readonly controlTouched = signal(false);
-  private readonly controlDirty = signal(false);
-  private readonly controlDisabled = signal(false);
-  private readonly controlRequired = signal(false);
-  private readonly controlErrors = signal<ValidationErrors | null>(null);
+  private readonly controlSync = createFormControlSync();
 
-  readonly errors = this.controlErrors.asReadonly();
+  readonly errors = this.controlSync.errors;
   readonly currentLength = signal(0).asReadonly();
   readonly nativeMaxLength = signal<number | undefined>(undefined).asReadonly();
 
-  readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
-  readonly isRequired = computed(() => this.required() || this.controlRequired());
+  readonly isDisabled = computed(() => this.disabled() || this.controlSync.disabled());
+  readonly isRequired = computed(() => this.required() || this.controlSync.required());
   readonly isInvalid = computed(
-    () => this.controlInvalid() && (this.controlTouched() || this.controlDirty()),
+    () => this.controlSync.invalid() && (this.controlSync.touched() || this.controlSync.dirty()),
   );
 
   protected readonly resolvedDescribedBy = computed(() => {
@@ -120,16 +103,7 @@ export class MnvCheckboxGroupDirective<T = unknown>
   };
 
   ngOnInit(): void {
-    this.ngControl = this.injector.get(NgControl, null, { optional: true, self: true });
-    const control = this.ngControl?.control;
-    if (!control) {
-      return;
-    }
-
-    this.syncFromControl(control);
-    control.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncFromControl(control);
-    });
+    this.controlSync.connect();
   }
 
   writeValue(value: readonly T[] | null | undefined): void {
@@ -145,7 +119,7 @@ export class MnvCheckboxGroupDirective<T = unknown>
   }
 
   setDisabledState(isDisabled: boolean): void {
-    this.controlDisabled.set(isDisabled);
+    this.controlSync.setDisabled(isDisabled);
   }
 
   isSelected(item: T): boolean {
@@ -165,27 +139,12 @@ export class MnvCheckboxGroupDirective<T = unknown>
       : [...current, item];
     this.value.set(next);
     this.onChangeFn?.(next);
-    const control = this.ngControl?.control;
-    if (control) {
-      this.syncFromControl(control);
-    }
+    this.controlSync.sync();
   }
 
   markAsTouched(): void {
     this.onTouchedFn?.();
-    const control = this.ngControl?.control;
-    if (control) {
-      this.syncFromControl(control);
-    }
-  }
-
-  private syncFromControl(control: AbstractControl): void {
-    this.controlInvalid.set(Boolean(control.invalid));
-    this.controlTouched.set(Boolean(control.touched));
-    this.controlDirty.set(Boolean(control.dirty));
-    this.controlDisabled.set(Boolean(control.disabled));
-    this.controlRequired.set(control.hasValidator(Validators.required));
-    this.controlErrors.set(control.errors ?? null);
+    this.controlSync.sync();
   }
 }
 

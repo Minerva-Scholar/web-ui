@@ -4,24 +4,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  DestroyRef,
   ElementRef,
   forwardRef,
   inject,
-  Injector,
   input,
   OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  AbstractControl,
-  ControlValueAccessor,
-  NG_VALUE_ACCESSOR,
-  NgControl,
-  ValidationErrors,
-  Validators,
-} from '@angular/forms';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { injectSwitchState, NgpSwitch } from 'ng-primitives/switch';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
@@ -30,6 +21,7 @@ import {
   MNV_FORM_FIELD_STATE,
   MnvFormFieldControl,
 } from '../form-field';
+import { createFormControlSync } from '../form-field/form-control-sync';
 
 export type MnvSwitchSize = 'sm' | 'md' | 'lg';
 export type MnvSwitchLabelPosition = 'right' | 'left';
@@ -117,13 +109,10 @@ const SWITCH_THUMB_BASE_CLASSES =
 })
 export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvFormFieldControl {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly injector = inject(Injector);
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly state = injectSwitchState();
   private readonly fallbackId = uniqueId('mnv-switch');
 
-  private ngControl: NgControl | null = null;
   private onChangeFn?: (value: boolean) => void;
   private onTouchedFn?: () => void;
 
@@ -141,22 +130,19 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
   });
   readonly class = input<string>('');
 
-  private readonly controlInvalid = signal(false);
-  private readonly controlTouched = signal(false);
-  private readonly controlDirty = signal(false);
-  private readonly controlDisabled = signal(false);
-  private readonly controlRequired = signal(false);
-  private readonly controlErrors = signal<ValidationErrors | null>(null);
+  private readonly controlSync = createFormControlSync({ includeRequiredTrue: true });
 
-  readonly errors = this.controlErrors.asReadonly();
+  readonly errors = this.controlSync.errors;
   readonly currentLength = signal(0).asReadonly();
   readonly nativeMaxLength = signal<number | undefined>(undefined).asReadonly();
 
   protected readonly isChecked = computed(() => Boolean(this.state().checked()));
-  readonly isDisabled = computed(() => Boolean(this.state().disabled()) || this.controlDisabled());
-  readonly isRequired = computed(() => this.required() || this.controlRequired());
+  readonly isDisabled = computed(
+    () => Boolean(this.state().disabled()) || this.controlSync.disabled(),
+  );
+  readonly isRequired = computed(() => this.required() || this.controlSync.required());
   readonly isInvalid = computed(
-    () => this.controlInvalid() && (this.controlTouched() || this.controlDirty()),
+    () => this.controlSync.invalid() && (this.controlSync.touched() || this.controlSync.dirty()),
   );
 
   protected readonly descriptionId = computed(() => `${this.id()}-switch-description`);
@@ -216,10 +202,7 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
       .checkedChange.pipe(takeUntilDestroyed())
       .subscribe((checked) => {
         this.onChangeFn?.(checked);
-        const control = this.ngControl?.control;
-        if (control) {
-          this.syncFromControl(control);
-        }
+        this.controlSync.sync();
       });
 
     // NgpSwitch aplica seu próprio id/atributos no host; sincronizamos em um único efeito após o render.
@@ -234,16 +217,7 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
   }
 
   ngOnInit(): void {
-    this.ngControl = this.injector.get(NgControl, null, { optional: true, self: true });
-    const control = this.ngControl?.control;
-    if (!control) {
-      return;
-    }
-
-    this.syncFromControl(control);
-    control.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncFromControl(control);
-    });
+    this.controlSync.connect();
   }
 
   writeValue(value: boolean | null | undefined): void {
@@ -259,16 +233,13 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
   }
 
   setDisabledState(isDisabled: boolean): void {
-    this.controlDisabled.set(isDisabled);
+    this.controlSync.setDisabled(isDisabled);
     this.state().setDisabled(isDisabled);
   }
 
   protected onBlur(): void {
     this.onTouchedFn?.();
-    const control = this.ngControl?.control;
-    if (control) {
-      this.syncFromControl(control);
-    }
+    this.controlSync.sync();
   }
 
   private applyHostAttribute(attribute: string, value: string | null): void {
@@ -277,16 +248,5 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
     } else {
       this.elementRef.nativeElement.removeAttribute(attribute);
     }
-  }
-
-  private syncFromControl(control: AbstractControl): void {
-    this.controlInvalid.set(Boolean(control.invalid));
-    this.controlTouched.set(Boolean(control.touched));
-    this.controlDirty.set(Boolean(control.dirty));
-    this.controlDisabled.set(Boolean(control.disabled));
-    this.controlRequired.set(
-      control.hasValidator(Validators.required) || control.hasValidator(Validators.requiredTrue),
-    );
-    this.controlErrors.set(control.errors ?? null);
   }
 }
