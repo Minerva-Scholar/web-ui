@@ -1,6 +1,13 @@
 export { cn } from './lib/utils/cn';
 export type { ClassValue } from './lib/utils/cn';
 
+export {
+  MNV_BREAKPOINTS,
+  getMnvMinWidthQuery,
+  readMnvBreakpoint,
+} from './lib/utils/breakpoints';
+export type { MnvBreakpoint } from './lib/utils/breakpoints';
+
 export { MNV_THEME_CONFIG, MnvThemeService, provideMnvTheme } from './lib/utils/theme';
 export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/theme';
 
