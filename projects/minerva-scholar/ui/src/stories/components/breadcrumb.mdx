@@ -1,0 +1,39 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as BreadcrumbStories from './breadcrumb.stories';
+
+<Meta of={BreadcrumbStories} />
+
+# Breadcrumb
+
+Componente de trilha hierárquica composto por `<mnv-breadcrumb>` e `<mnv-breadcrumb-item>` para orientar a pessoa usuária dentro de páginas aninhadas e permitir retorno rápido a níveis superiores.
+
+## Uso básico
+
+Importe `MnvBreadcrumbComponent` e `MnvBreadcrumbItemComponent` de `@minerva-scholar/ui`, projete links (`<a>`) nos níveis navegáveis e marque o último item com `current`. O componente não depende de roteador específico, aceitando links nativos (`href`) ou diretivas de roteamento da aplicação (`routerLink`). Nos exemplos do Storybook abaixo, os cliques simulam a navegação localmente sem roteador ativo.
+
+<Canvas of={BreadcrumbStories.BasicUsage} sourceState="shown" />
+
+## Separadores, ícones e truncamento
+
+Use `separator` para alternar entre `chevron` (padrão) e `slash` (`/`). Cada `<mnv-breadcrumb-item>` aceita `icon` opcional no tamanho `sm` antes do rótulo e trunca automaticamente textos extensos em telas estreitas para evitar quebra desordenada em dispositivos móveis.
+
+<Canvas of={BreadcrumbStories.SeparatorsAndIcons} />
+
+## Propriedades
+
+<Canvas of={BreadcrumbStories.Playground} />
+<Controls of={BreadcrumbStories.Playground} />
+
+## Acessibilidade
+
+- A trilha é envolvida em um landmark `<nav>` com `aria-label` configurável via atributo `aria-label` (padrão `"Navegação estrutural"`).
+- Os itens formam uma lista ordenada semântica (`list` / `listitem`), facilitando a contagem e navegação por leitores de tela.
+- O item marcado com `current` aplica `aria-current="page"` e destaque tipográfico semântico para indicar a página corrente.
+- Separadores visuais recebem `aria-hidden="true"` para não gerar leitura redundante em tecnologias assistivas.
+- Links projetados exibem anel de foco visível com `focus-visible:focus-ring` e contraste adequado nos temas Light e Dark.
+
+## Quando não usar
+
+- Para navegação principal entre seções da aplicação: utilize `Sidebar`.
+- Para indicar progresso sequencial de etapas obrigatórias em um fluxo ou cadastro: utilize um componente de passos (`Stepper`).
+- Para navegar entre páginas de uma tabela ou listagem: utilize `Pagination`.

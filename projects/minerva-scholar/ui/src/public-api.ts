@@ -112,6 +112,13 @@ export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/swi
 
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
+export {
+  MNV_BREADCRUMB_STATE,
+  MnvBreadcrumbComponent,
+  MnvBreadcrumbItemComponent,
+} from './lib/components/breadcrumb';
+export type { MnvBreadcrumbSeparator, MnvBreadcrumbState } from './lib/components/breadcrumb';
+
 export { MnvDividerComponent } from './lib/components/divider/divider.component';
 export type { MnvDividerOrientation } from './lib/components/divider/divider.component';
 
