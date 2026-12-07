@@ -1,0 +1,43 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as ChipStories from './chip.stories';
+
+<Meta of={ChipStories} />
+
+# Chip
+
+Elemento interativo (`<mnv-chip>`) para representar filtros ativáveis, seleções em grupos ou itens removíveis pelo usuário.
+
+## Uso básico
+
+Importe `MnvChipComponent` de `@minerva-scholar/ui`. Combine `selectable` com `[(selected)]` para filtros alternáveis ou habilite `removable` para exibir o botão de remoção e escutar `(removed)`.
+
+<Canvas of={ChipStories.BasicUsage} sourceState="shown" />
+
+## Estados e tamanhos
+
+`size` aceita `sm` e `md` (padrão). Quando `disabled` está ativo, o chip assume tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e bloqueia tanto a alternância quanto a remoção.
+
+<Canvas of={ChipStories.StatesAndSizes} />
+
+## Composição com grupos de filtro
+
+Para grupos de seleção múltipla ou única integrados a formulários e navegação por setas, aplique `[mnvCheckboxOption]` dentro de `[mnvCheckboxGroup]` ou `[mnvRadioOption]` dentro de `[mnvRadioGroup]` diretamente sobre `<mnv-chip>`.
+
+<Canvas of={ChipStories.FilterChipsGroup} />
+
+## Propriedades
+
+<Canvas of={ChipStories.Playground} />
+<Controls of={ChipStories.Playground} />
+
+## Acessibilidade
+
+- Com `selectable`, o componente expõe `role="button"`, `aria-pressed` e foco por teclado (`Space` e `Enter` alternam o estado).
+- Com `removable`, o botão interno de exclusão possui `aria-label` configurável por `removeLabel` (padrão `Remover`) e interrompe a propagação do evento para não alternar o estado do chip ao remover.
+- Quando composto com `mnvCheckboxOption` ou `mnvRadioOption`, assume automaticamente os papéis `checkbox` ou `radio` com `aria-checked`, foco e navegação correspondentes.
+
+## Quando não usar
+
+- Para etiquetas puramente informativas de status ou categoria sem interação: utilize **Tag** (`<mnv-tag>`).
+- Para ações principais de comando ou envio: utilize **Button** (`mnvButton`).
+- Para alternar configurações binárias persistentes: utilize **Switch** (`<mnv-switch>`) ou **Checkbox** (`<mnv-checkbox>`).

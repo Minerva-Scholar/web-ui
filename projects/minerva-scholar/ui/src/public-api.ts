@@ -34,6 +34,9 @@ export type {
   MnvTagVariant,
 } from './lib/components/tag/tag.component';
 
+export { MnvChipComponent } from './lib/components/chip/chip.component';
+export type { MnvChipSize } from './lib/components/chip/chip.component';
+
 export {
   MNV_FORM_FIELD_CONTROL,
   MNV_FORM_FIELD_STATE,
