@@ -204,11 +204,16 @@ describe('MnvDataTableComponent', () => {
     fixture.detectChanges();
 
     const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
-    const searchInput = tableHost.querySelector(
+    const searchComponent = tableHost.querySelector('mnv-search-input') as HTMLElement;
+    const searchInput = searchComponent.querySelector(
       `input[placeholder="${SEARCH_PLACEHOLDER}"]`,
     ) as HTMLInputElement;
 
+    expect(searchComponent).not.toBeNull();
+    expect(searchComponent.className).toContain('sm:w-72');
     expect(searchInput).not.toBeNull();
+    expect(searchInput.getAttribute('aria-label')).toBe(SEARCH_PLACEHOLDER);
+    expect(searchInput.className).toContain('h-control-md');
     expect(fixture.componentInstance.page()).toBe(2);
 
     searchInput.value = 'Física';
@@ -220,6 +225,16 @@ describe('MnvDataTableComponent', () => {
     expect(fixture.componentInstance.page()).toBe(1);
     expect(rows.length).toBe(1);
     expect(getRowTextCells(rows[0])).toEqual(['FIS103', 'Física Geral', '5']);
+
+    const clearButton = searchComponent.querySelector(
+      'button[aria-label="Limpar busca"]',
+    ) as HTMLButtonElement;
+    expect(clearButton).not.toBeNull();
+    clearButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.search()).toBe('');
+    expect(getBodyRows(tableHost).length).toBe(PAGINATED_PAGE_SIZE);
   });
 
   it('supports row selection, select-all, indeterminate header checkbox, counter and selectedRowsChange', () => {
@@ -331,8 +346,17 @@ describe('MnvDataTableComponent', () => {
 
     expect(tableEl.getAttribute('aria-busy')).toBe('true');
     expect(skeletonRows.length).toBe(5);
-    expect(tableHost.querySelectorAll('tbody .animate-pulse').length).toBe(5 * COURSE_COLUMNS.length);
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(5 * COURSE_COLUMNS.length);
 
+    fixture.componentInstance.selectable.set(true);
+    fixture.detectChanges();
+
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(
+      5 * (COURSE_COLUMNS.length + 1),
+    );
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton.size-4').length).toBe(5);
+
+    fixture.componentInstance.selectable.set(false);
     fixture.componentInstance.loading.set(false);
     fixture.componentInstance.data.set([]);
     fixture.detectChanges();
