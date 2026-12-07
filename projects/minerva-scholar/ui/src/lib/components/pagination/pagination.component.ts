@@ -5,6 +5,7 @@ import {
   computed,
   input,
   model,
+  numberAttribute,
 } from '@angular/core';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
@@ -155,11 +156,11 @@ export function buildPaginationItems(
 export class MnvPaginationComponent {
   readonly page = model<number>(1);
   readonly pageSize = model<number>(10);
-  readonly totalItems = input.required<number>();
+  readonly totalItems = input.required<number, number | string>({ transform: numberAttribute });
   readonly pageSizeOptions = input<readonly number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
   readonly showPageSize = input(true, { transform: booleanAttribute });
   readonly showSummary = input(true, { transform: booleanAttribute });
-  readonly siblingCount = input<number>(1);
+  readonly siblingCount = input(1, { transform: numberAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly ariaLabel = input<string>(DEFAULT_ARIA_LABEL);
   readonly class = input<string>('');

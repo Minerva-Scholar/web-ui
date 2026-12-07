@@ -6,6 +6,7 @@ import {
   effect,
   input,
   model,
+  numberAttribute,
   output,
   untracked,
 } from '@angular/core';
@@ -265,7 +266,10 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly page = model<number>(1);
   readonly pageSize = model<number>(10);
   readonly pageSizeOptions = input<readonly number[]>(DEFAULT_PAGE_SIZE_OPTIONS);
-  readonly totalItems = input<number | undefined>(undefined);
+  readonly totalItems = input<number | undefined, number | string | null | undefined>(undefined, {
+    transform: (value) =>
+      value === undefined || value === null || value === '' ? undefined : numberAttribute(value),
+  });
   readonly manualPagination = input(false, { transform: booleanAttribute });
 
   readonly loading = input(false, { transform: booleanAttribute });
