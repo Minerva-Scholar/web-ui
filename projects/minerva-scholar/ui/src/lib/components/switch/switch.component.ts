@@ -222,12 +222,15 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
         }
       });
 
-    this.syncHostAttribute('id', () => this.id());
-    this.syncHostAttribute('aria-label', () => this.ariaLabel() ?? null);
-    this.syncHostAttribute('aria-labelledby', () => this.ariaLabelledby() ?? null);
-    this.syncHostAttribute('aria-describedby', () => this.resolvedDescribedBy());
-    this.syncHostAttribute('aria-invalid', () => (this.isInvalid() ? 'true' : null));
-    this.syncHostAttribute('aria-required', () => (this.isRequired() ? 'true' : null));
+    // NgpSwitch aplica seu próprio id/atributos no host; sincronizamos em um único efeito após o render.
+    afterRenderEffect(() => {
+      this.applyHostAttribute('id', this.id());
+      this.applyHostAttribute('aria-label', this.ariaLabel() ?? null);
+      this.applyHostAttribute('aria-labelledby', this.ariaLabelledby() ?? null);
+      this.applyHostAttribute('aria-describedby', this.resolvedDescribedBy());
+      this.applyHostAttribute('aria-invalid', this.isInvalid() ? 'true' : null);
+      this.applyHostAttribute('aria-required', this.isRequired() ? 'true' : null);
+    });
   }
 
   ngOnInit(): void {
@@ -256,6 +259,7 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
   }
 
   setDisabledState(isDisabled: boolean): void {
+    this.controlDisabled.set(isDisabled);
     this.state().setDisabled(isDisabled);
   }
 
@@ -267,15 +271,12 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
     }
   }
 
-  private syncHostAttribute(attribute: string, value: () => string | null): void {
-    afterRenderEffect(() => {
-      const resolved = value();
-      if (resolved !== null) {
-        this.elementRef.nativeElement.setAttribute(attribute, resolved);
-      } else {
-        this.elementRef.nativeElement.removeAttribute(attribute);
-      }
-    });
+  private applyHostAttribute(attribute: string, value: string | null): void {
+    if (value !== null) {
+      this.elementRef.nativeElement.setAttribute(attribute, value);
+    } else {
+      this.elementRef.nativeElement.removeAttribute(attribute);
+    }
   }
 
   private syncFromControl(control: AbstractControl): void {

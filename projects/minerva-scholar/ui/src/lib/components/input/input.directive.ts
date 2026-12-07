@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ApplicationRef,
   booleanAttribute,
@@ -14,6 +15,7 @@ import {
   inject,
   input,
   OnInit,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -86,6 +88,7 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly appRef = inject(ApplicationRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
 
@@ -194,7 +197,7 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
       }
     });
 
-    if (!this.formFieldState && !this.isTextarea) {
+    if (!this.formFieldState && !this.isTextarea && isPlatformBrowser(this.platformId)) {
       effect(() => {
         if (this.isPasswordToggleEnabled()) {
           this.ensureStandaloneToggle();

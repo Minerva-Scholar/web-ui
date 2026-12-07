@@ -2,9 +2,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   input,
-  signal,
+  linkedSignal,
 } from '@angular/core';
 import { cn } from '../../utils/cn';
 import { MnvIconComponent, MnvIconSize } from '../icon/icon.component';
@@ -82,7 +81,10 @@ export class MnvAvatarComponent {
   readonly shape = input<MnvAvatarShape>('circle');
   readonly class = input<string>('');
 
-  private readonly imageError = signal(false);
+  private readonly imageError = linkedSignal({
+    source: this.src,
+    computation: () => false,
+  });
 
   protected readonly resolvedSrc = computed(() => this.src()?.trim() || undefined);
   protected readonly showImage = computed(() => Boolean(this.resolvedSrc()) && !this.imageError());
@@ -109,13 +111,6 @@ export class MnvAvatarComponent {
       this.class(),
     ),
   );
-
-  constructor() {
-    effect(() => {
-      this.src();
-      this.imageError.set(false);
-    });
-  }
 
   protected onImageError(): void {
     this.imageError.set(true);
