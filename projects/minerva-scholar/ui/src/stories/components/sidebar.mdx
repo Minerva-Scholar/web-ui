@@ -15,7 +15,7 @@ Importe os componentes do conjunto em `@minerva-scholar/ui`, configure o cabeça
 
 ## Desktop, controles e modo colapsado
 
-Com `mode="desktop"`, a barra permanece fixa ao lado do conteúdo com transição suave de largura e pode ser recolhida via `[collapsed]="true"` ou pelo botão de recolher à direita do cabeçalho quando `collapsible` está habilitado. No modo compacto, o avatar permanece visível no topo e o botão de expandir fica oculto sob ele (revelado ao passar o cursor ou focar via teclado); `mnv-sidebar-control` recolhe seu conteúdo exibindo um botão de ícone que expande a barra ao clicar, grupos recolhíveis exibem divisores sutis e o perfil (`mnv-sidebar-profile`) com os itens do rodapé reduzem para sua forma compacta com `title` informativo.
+Com `mode="desktop"`, a barra permanece fixa ao lado do conteúdo com transição suave de largura e pode ser recolhida via `[collapsed]="true"` ou pelo botão de recolher à direita do cabeçalho quando `collapsible` está habilitado. No modo compacto, o avatar permanece visível no topo e o botão de expandir fica oculto sob ele (revelado ao passar o cursor ou focar via teclado); `mnv-sidebar-control` recolhe seu conteúdo exibindo um botão de ícone que expande a barra ao clicar, grupos recolhíveis exibem divisores sutis e o perfil (`mnv-sidebar-profile`) com os itens do rodapé reduzem para sua forma compacta com tooltip informativo.
 
 <Canvas of={SidebarStories.DesktopAndCollapsed} />
 
@@ -38,8 +38,8 @@ Abra a story **Playground** na barra lateral para testar a simulação em tela c
 - Links ativos (`a[mnvSidebarItem][active]`) aplicam `aria-current="page"` para indicar a página corrente.
 - Grupos recolhíveis (`mnv-sidebar-group[collapsible]`) e o botão do menu mobile expõem `aria-expanded` e `aria-controls` vinculados ao contêiner controlado.
 - No modo mobile, o drawer fechado recebe `inert` e `aria-hidden="true"`, evitando foco por teclado fora da tela; quando aberto, assume `role="dialog"` e `aria-modal="true"`, podendo ser fechado pelo botão dedicado, clique no backdrop ou tecla `Esc`.
-- No modo compacto, os rótulos dos itens e os detalhes de `mnv-sidebar-profile` permanecem acessíveis para tecnologias assistivas e são espelhados no atributo `title` para visualização ao passar o cursor.
-- Botões compactos de `mnv-sidebar-control` aplicam `aria-label` e `title` a partir de `label`.
+- No modo compacto, os rótulos dos itens e os detalhes de `mnv-sidebar-profile` permanecem acessíveis para tecnologias assistivas e são exibidos via tooltip (`MnvTooltipDirective`, posicionado à direita na barra lateral e abaixo na barra superior mobile) ao passar o cursor ou focar via teclado.
+- Botões compactos de `mnv-sidebar-control` aplicam `aria-label` e exibem tooltip à direita a partir de `label`.
 - Itens desabilitados (`disabled`) assumem tokens neutros e têm cliques bloqueados.
 
 ## Quando não usar

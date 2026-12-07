@@ -1,15 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { cn } from '../../utils/cn';
 import { MnvAvatarComponent, MnvAvatarShape, MnvAvatarSize } from '../avatar/avatar.component';
+import { MnvTooltipDirective, MnvTooltipPlacement } from '../tooltip/tooltip.directive';
 import { MNV_SIDEBAR_FOOTER_CONTEXT, MNV_SIDEBAR_STATE } from './sidebar.tokens';
 
 @Component({
   selector: 'mnv-sidebar-profile',
   imports: [MnvAvatarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  hostDirectives: [MnvTooltipDirective],
   host: {
     '[class]': 'hostClass()',
-    '[attr.title]': 'hostTitle()',
   },
   template: `
     <mnv-avatar
@@ -37,6 +38,7 @@ import { MNV_SIDEBAR_FOOTER_CONTEXT, MNV_SIDEBAR_STATE } from './sidebar.tokens'
 })
 export class MnvSidebarProfileComponent {
   private readonly sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
+  private readonly tooltipDirective = inject(MnvTooltipDirective, { self: true });
   private readonly inFooter = inject(MNV_SIDEBAR_FOOTER_CONTEXT, { optional: true }) ?? false;
 
   readonly name = input.required<string>();
@@ -68,6 +70,9 @@ export class MnvSidebarProfileComponent {
     );
     return parts.length > 0 ? parts.join(' — ') : null;
   });
+  protected readonly tooltipPlacement = computed<MnvTooltipPlacement>(() =>
+    this.isNavbarCompact() ? 'bottom' : 'right',
+  );
   protected readonly hostClass = computed(() => {
     if (this.isNavbarCompact()) {
       return cn('inline-flex items-center justify-center shrink-0', this.class());
@@ -82,4 +87,11 @@ export class MnvSidebarProfileComponent {
       this.class(),
     );
   });
+
+  constructor() {
+    this.tooltipDirective.setHostTooltip({
+      content: this.hostTitle,
+      placement: this.tooltipPlacement,
+    });
+  }
 }

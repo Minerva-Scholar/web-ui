@@ -15,6 +15,7 @@ const PAUSE_TEST_DURATION_MS = 4000;
 const ELAPSED_BEFORE_PAUSE_MS = 1500;
 const PAUSE_HOLD_MS = 10000;
 const LONG_WAIT_MS = 20000;
+const TOOLTIP_SHOW_DELAY_MS = 200;
 
 const FIRST_MESSAGE = 'Disciplina salva com sucesso.';
 const SECOND_MESSAGE = 'Alterações sincronizadas.';
@@ -143,6 +144,10 @@ function getQueueBadge(): HTMLElement | null {
     null) as HTMLElement | null;
 }
 
+function getTooltipElement(): HTMLElement | null {
+  return document.body.querySelector('[role="tooltip"]');
+}
+
 describe('MnvSnackbar', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -152,6 +157,7 @@ describe('MnvSnackbar', () => {
     TestBed.inject(MnvSnackbarService).clearAll();
     TestBed.resetTestingModule();
     document.body.querySelectorAll('mnv-snackbar-container').forEach((el) => el.remove());
+    document.body.querySelectorAll('[role="tooltip"]').forEach((el) => el.remove());
     vi.useRealTimers();
   });
 
@@ -317,10 +323,23 @@ describe('MnvSnackbar', () => {
     const firstBadge = getQueueBadge();
     expect(firstBadge).not.toBeNull();
     expect(firstBadge?.textContent?.trim()).toBe('+2');
-    expect(firstBadge?.getAttribute('title')).toBe('2 na fila');
+    expect(firstBadge?.getAttribute('title')).toBeNull();
     expect(firstBadge?.getAttribute('aria-label')).toBe('2 na fila');
 
-    vi.advanceTimersByTime(CUSTOM_DURATION_MS);
+    firstBadge?.dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(TOOLTIP_SHOW_DELAY_MS);
+    flushViews();
+
+    const firstBadgeTooltip = getTooltipElement();
+    expect(firstBadgeTooltip).not.toBeNull();
+    expect(firstBadgeTooltip?.textContent?.trim()).toBe('2 na fila');
+    expect(firstBadge?.getAttribute('aria-describedby')).toBe(firstBadgeTooltip?.id ?? null);
+
+    firstBadge?.dispatchEvent(new MouseEvent('mouseleave'));
+    flushViews();
+    expect(getTooltipElement()).toBeNull();
+
+    vi.advanceTimersByTime(CUSTOM_DURATION_MS - TOOLTIP_SHOW_DELAY_MS);
     flushViews();
 
     expect(service.current()?.id).toBe(secondId);
@@ -330,11 +349,18 @@ describe('MnvSnackbar', () => {
     const secondBadge = getQueueBadge();
     expect(secondBadge).not.toBeNull();
     expect(secondBadge?.textContent?.trim()).toBe('+1');
+    expect(secondBadge?.getAttribute('title')).toBeNull();
     expect(secondBadge?.getAttribute('aria-label')).toBe('1 na fila');
+
+    secondBadge?.dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(TOOLTIP_SHOW_DELAY_MS);
+    flushViews();
+    expect(getTooltipElement()?.textContent?.trim()).toBe('1 na fila');
 
     service.dismiss();
     flushViews();
 
+    expect(getTooltipElement()).toBeNull();
     expect(service.current()?.id).toBe(thirdId);
     expect(service.queuedCount()).toBe(0);
     expect(getSnackbarElement()?.textContent).toContain(THIRD_MESSAGE);

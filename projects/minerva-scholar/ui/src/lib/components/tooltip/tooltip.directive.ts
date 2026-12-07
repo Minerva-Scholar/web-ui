@@ -12,6 +12,7 @@ import {
   input,
   numberAttribute,
   PLATFORM_ID,
+  Signal,
   signal,
   TemplateRef,
   ViewContainerRef,
@@ -26,6 +27,11 @@ import {
 } from './tooltip-overlay.component';
 
 export type { MnvTooltipPlacement } from './tooltip-overlay.component';
+
+export interface MnvHostTooltipConfig {
+  readonly content?: Signal<string | TemplateRef<unknown> | null | undefined>;
+  readonly placement?: Signal<MnvTooltipPlacement>;
+}
 
 const DEFAULT_SHOW_DELAY = 200;
 const DEFAULT_HIDE_DELAY = 0;
@@ -68,13 +74,23 @@ export class MnvTooltipDirective {
   readonly mnvTooltipOffset = input(DEFAULT_OFFSET, { transform: numberAttribute });
   readonly mnvTooltipClass = input('');
 
+  private readonly hostTooltipConfig = signal<MnvHostTooltipConfig | null>(null);
+
+  private readonly resolvedContent = computed(
+    () => this.hostTooltipConfig()?.content?.() ?? this.mnvTooltip(),
+  );
+
+  private readonly resolvedPlacement = computed(
+    () => this.hostTooltipConfig()?.placement?.() ?? this.mnvTooltipPlacement(),
+  );
+
   private readonly tooltipText = computed(() => {
-    const value = this.mnvTooltip();
+    const value = this.resolvedContent();
     return typeof value === 'string' && value.trim().length > 0 ? value : null;
   });
 
   private readonly tooltipTemplate = computed(() => {
-    const value = this.mnvTooltip();
+    const value = this.resolvedContent();
     return value instanceof TemplateRef ? value : null;
   });
 
@@ -103,6 +119,10 @@ export class MnvTooltipDirective {
     this.destroyRef.onDestroy(() => {
       this.closeImmediate();
     });
+  }
+
+  setHostTooltip(config: MnvHostTooltipConfig | null): void {
+    this.hostTooltipConfig.set(config);
   }
 
   protected onMouseEnter(): void {
@@ -175,7 +195,7 @@ export class MnvTooltipDirective {
       id: this.tooltipId,
       text: this.tooltipText,
       template: this.tooltipTemplate,
-      placement: this.mnvTooltipPlacement,
+      placement: this.resolvedPlacement,
       tooltipClass: this.mnvTooltipClass,
       onMount: () => this.setVisible(true),
     };
@@ -189,7 +209,7 @@ export class MnvTooltipDirective {
       injector: overlayInjector,
       viewContainerRef: this.viewContainerRef,
       container: 'body',
-      placement: this.mnvTooltipPlacement,
+      placement: this.resolvedPlacement,
       offset: this.normalizeOffset(this.mnvTooltipOffset()),
       flip: true,
       shift: { padding: VIEWPORT_SHIFT_PADDING },

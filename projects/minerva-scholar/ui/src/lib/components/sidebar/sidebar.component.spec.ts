@@ -1,6 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { ApplicationRef, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMnvMinWidthQuery } from '../../utils/breakpoints';
 import { MnvAvatarShape } from '../avatar/avatar.component';
 import { MnvInputDirective } from '../input';
@@ -47,6 +47,57 @@ const CUSTOM_SIDEBAR_CLASS = 'shadow-sm';
 const CUSTOM_ITEM_CLASS = 'tracking-wide';
 const SIDEBAR_MEDIA_QUERY = getMnvMinWidthQuery('md');
 const DESKTOP_MEDIA_QUERY = getMnvMinWidthQuery('lg');
+const TOOLTIP_SHOW_DELAY_MS = 200;
+const TOOLTIP_PLACEMENT_RIGHT = 'right';
+const TOOLTIP_PLACEMENT_BOTTOM = 'bottom';
+
+function flushViews(): void {
+  TestBed.inject(ApplicationRef).tick();
+}
+
+function getTooltipElement(): HTMLElement | null {
+  return document.body.querySelector('[role="tooltip"]');
+}
+
+function expectTooltipOnEvent(
+  target: HTMLElement,
+  eventType: 'mouseenter' | 'focus',
+  expectedText: string,
+  expectedPlacement: typeof TOOLTIP_PLACEMENT_RIGHT | typeof TOOLTIP_PLACEMENT_BOTTOM,
+): void {
+  const showEvent =
+    eventType === 'focus' ? new FocusEvent('focus') : new MouseEvent('mouseenter');
+  const hideEvent =
+    eventType === 'focus' ? new FocusEvent('blur') : new MouseEvent('mouseleave');
+
+  target.dispatchEvent(showEvent);
+  vi.advanceTimersByTime(TOOLTIP_SHOW_DELAY_MS);
+  flushViews();
+
+  const tooltip = getTooltipElement();
+  expect(tooltip).not.toBeNull();
+  expect(tooltip?.textContent?.trim()).toBe(expectedText);
+  expect(tooltip?.getAttribute('data-placement')).toBe(expectedPlacement);
+  expect(target.getAttribute('aria-describedby')).toBe(tooltip?.id ?? null);
+
+  target.dispatchEvent(hideEvent);
+  flushViews();
+
+  expect(getTooltipElement()).toBeNull();
+  expect(target.getAttribute('aria-describedby')).toBeNull();
+}
+
+function expectNoTooltipOnHover(target: HTMLElement): void {
+  target.dispatchEvent(new MouseEvent('mouseenter'));
+  vi.advanceTimersByTime(TOOLTIP_SHOW_DELAY_MS);
+  flushViews();
+
+  expect(getTooltipElement()).toBeNull();
+  expect(target.getAttribute('aria-describedby')).toBeNull();
+
+  target.dispatchEvent(new MouseEvent('mouseleave'));
+  flushViews();
+}
 
 @Component({
   imports: [
@@ -213,7 +264,14 @@ class SubmitItemHostComponent {
 }
 
 describe('MnvSidebarComponent', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
   afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.querySelectorAll('[role="tooltip"]').forEach((el) => el.remove());
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -264,7 +322,7 @@ describe('MnvSidebarComponent', () => {
     expect(headerImg.getAttribute('src')).toBe(AVATAR_PHOTO_SRC);
   });
 
-  it('renders mnv-sidebar-profile with 3 info lines, photo/initials fallback and compact sr-only + title', () => {
+  it('renders mnv-sidebar-profile with 3 info lines, photo/initials fallback and compact sr-only + tooltip', () => {
     const fixture = TestBed.createComponent(SidebarHostComponent);
     fixture.componentInstance.profileSrc.set(AVATAR_PHOTO_SRC);
     fixture.detectChanges();
@@ -279,6 +337,7 @@ describe('MnvSidebarComponent', () => {
     expect(monoLines[0].textContent?.trim()).toBe(PROFILE_SUBTITLE);
     expect(monoLines[1].textContent?.trim()).toBe(PROFILE_META);
     expect(profileEl.getAttribute('title')).toBeNull();
+    expectNoTooltipOnHover(profileEl);
 
     fixture.componentInstance.profileSrc.set(INVALID_PHOTO_SRC);
     fixture.detectChanges();
@@ -291,7 +350,8 @@ describe('MnvSidebarComponent', () => {
     fixture.detectChanges();
     const infoContainer = profileEl.querySelector('div') as HTMLElement;
     expect(infoContainer.className).toContain('sr-only');
-    expect(profileEl.getAttribute('title')).toBe(PROFILE_FULL_TITLE);
+    expect(profileEl.getAttribute('title')).toBeNull();
+    expectTooltipOnEvent(profileEl, 'mouseenter', PROFILE_FULL_TITLE, TOOLTIP_PLACEMENT_RIGHT);
   });
 
   it('renders mnv-sidebar-control expanded with search input and select, hides when collapsed and expands on icon click', () => {
@@ -317,7 +377,8 @@ describe('MnvSidebarComponent', () => {
       `button[aria-label="${SEARCH_LABEL}"]`,
     ) as HTMLButtonElement;
     expect(expandSearchBtn).not.toBeNull();
-    expect(expandSearchBtn.getAttribute('title')).toBe(SEARCH_LABEL);
+    expect(expandSearchBtn.getAttribute('title')).toBeNull();
+    expectTooltipOnEvent(expandSearchBtn, 'mouseenter', SEARCH_LABEL, TOOLTIP_PLACEMENT_RIGHT);
 
     expandSearchBtn.click();
     fixture.detectChanges();
@@ -399,6 +460,13 @@ describe('MnvSidebarComponent', () => {
     expect(toggleButton.getAttribute('aria-expanded')).toBe('true');
     expect(labelSpan.className).not.toContain('sr-only');
     expect(anchorItem.getAttribute('title')).toBeNull();
+    expectNoTooltipOnHover(anchorItem);
+
+    fixture.componentInstance.dashboardTooltip.set(ITEM_CUSTOM_TOOLTIP);
+    fixture.detectChanges();
+    expectTooltipOnEvent(anchorItem, 'mouseenter', ITEM_CUSTOM_TOOLTIP, TOOLTIP_PLACEMENT_RIGHT);
+    fixture.componentInstance.dashboardTooltip.set(undefined);
+    fixture.detectChanges();
 
     toggleButton.click();
     fixture.detectChanges();
@@ -417,7 +485,9 @@ describe('MnvSidebarComponent', () => {
     expect(expandButton.className).toContain('group-hover/avatar:opacity-100');
     expect(topBarEl.querySelector('mnv-avatar')).not.toBeNull();
     expect(labelSpan.className).toContain('sr-only');
-    expect(anchorItem.getAttribute('title')).toBe(ITEM_DASHBOARD_LABEL);
+    expect(anchorItem.getAttribute('title')).toBeNull();
+    expectTooltipOnEvent(anchorItem, 'mouseenter', ITEM_DASHBOARD_LABEL, TOOLTIP_PLACEMENT_RIGHT);
+    expectTooltipOnEvent(anchorItem, 'focus', ITEM_DASHBOARD_LABEL, TOOLTIP_PLACEMENT_RIGHT);
 
     const groupDividers = fixture.nativeElement.querySelectorAll(
       'mnv-sidebar-group .border-t.border-default',
@@ -426,7 +496,8 @@ describe('MnvSidebarComponent', () => {
 
     fixture.componentInstance.dashboardTooltip.set(ITEM_CUSTOM_TOOLTIP);
     fixture.detectChanges();
-    expect(anchorItem.getAttribute('title')).toBe(ITEM_CUSTOM_TOOLTIP);
+    expect(anchorItem.getAttribute('title')).toBeNull();
+    expectTooltipOnEvent(anchorItem, 'mouseenter', ITEM_CUSTOM_TOOLTIP, TOOLTIP_PLACEMENT_RIGHT);
 
     fixture.componentInstance.collapsible.set(false);
     fixture.detectChanges();
@@ -492,10 +563,17 @@ describe('MnvSidebarComponent', () => {
     const navbarFooterBtn = navbarFooter.querySelector('button[mnvSidebarItem]') as HTMLButtonElement;
     expect(navbarFooter).not.toBeNull();
     expect(navbarFooter.className).toContain('flex-row');
-    expect(navbarProfile.getAttribute('title')).toBe(PROFILE_FULL_TITLE);
+    expect(navbarProfile.getAttribute('title')).toBeNull();
+    expectTooltipOnEvent(navbarProfile, 'mouseenter', PROFILE_FULL_TITLE, TOOLTIP_PLACEMENT_BOTTOM);
     expect(navbarProfile.querySelector('div')?.className).toContain('sr-only');
     expect(navbarFooterBtn.className).toContain('w-control-md');
-    expect(navbarFooterBtn.getAttribute('title')).toBe(FOOTER_SIGN_OUT_LABEL);
+    expect(navbarFooterBtn.getAttribute('title')).toBeNull();
+    expectTooltipOnEvent(
+      navbarFooterBtn,
+      'mouseenter',
+      FOOTER_SIGN_OUT_LABEL,
+      TOOLTIP_PLACEMENT_BOTTOM,
+    );
     expect(asideEl.querySelector('mnv-sidebar-footer')).toBeNull();
 
     expect(asideEl.classList.contains('hidden')).toBe(false);
@@ -528,6 +606,8 @@ describe('MnvSidebarComponent', () => {
     expect(drawerFooter.className).toContain('flex-col');
     expect(drawerProfile.querySelector('div')?.className).not.toContain('sr-only');
     expect(drawerProfile.getAttribute('title')).toBeNull();
+    expectNoTooltipOnHover(drawerProfile);
+    expectNoTooltipOnHover(drawerFooterBtn);
     expect(drawerFooterBtn.className).toContain('w-full');
 
     const closeBtn = asideEl.querySelector(
@@ -641,7 +721,8 @@ describe('MnvSidebarComponent', () => {
     expect(asideEl.className).toContain('h-full');
     expect(asideEl.className).toContain('w-16');
     expect(fixture.componentInstance.collapsed()).toBe(true);
-    expect(anchorItem.getAttribute('title')).toBe(ITEM_DASHBOARD_LABEL);
+    expect(anchorItem.getAttribute('title')).toBeNull();
+    expectTooltipOnEvent(anchorItem, 'mouseenter', ITEM_DASHBOARD_LABEL, TOOLTIP_PLACEMENT_RIGHT);
 
     // Transita de tablet para mobile (md inativo): vira navbar superior + drawer
     listeners.get(SIDEBAR_MEDIA_QUERY)?.({ matches: false } as MediaQueryListEvent);

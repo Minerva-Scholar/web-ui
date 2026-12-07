@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { cn } from '../../utils/cn';
 import { MnvIconButtonComponent } from '../button/button.component';
+import { MnvTooltipDirective } from '../tooltip/tooltip.directive';
 import { MNV_SIDEBAR_STATE } from './sidebar.tokens';
 
 @Component({
   selector: 'mnv-sidebar-control',
-  imports: [MnvIconButtonComponent],
+  imports: [MnvIconButtonComponent, MnvTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClass()',
@@ -22,7 +23,8 @@ import { MNV_SIDEBAR_STATE } from './sidebar.tokens';
           variant="ghost"
           size="md"
           [attr.aria-label]="label()"
-          [attr.title]="label()"
+          [mnvTooltip]="label()"
+          mnvTooltipPlacement="right"
           (click)="expandSidebar()"
         ></button>
       }

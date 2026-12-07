@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { cn } from '../../utils/cn';
 import { MnvIconButtonComponent } from '../button/button.component';
 import { MnvIconComponent } from '../icon/icon.component';
+import { MnvTooltipDirective } from '../tooltip/tooltip.directive';
 import {
   MNV_SNACKBAR_BRIDGE,
   MnvSnackbarPosition,
@@ -60,7 +61,7 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
 
 @Component({
   selector: 'mnv-snackbar-container',
-  imports: [MnvIconComponent, MnvIconButtonComponent],
+  imports: [MnvIconComponent, MnvIconButtonComponent, MnvTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (current(); as snackbar) {
@@ -87,7 +88,7 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
         @if (queuedCount() > 0) {
           <span
             class="font-mono text-xs font-medium px-1.5 py-0.5 rounded-default bg-surface-muted text-muted border border-default shrink-0"
-            [attr.title]="queueLabel(queuedCount())"
+            [mnvTooltip]="queueLabel(queuedCount())"
             [attr.aria-label]="queueLabel(queuedCount())"
             >+{{ queuedCount() }}</span
           >
