@@ -33,6 +33,25 @@ Use `errorMessages` (`MnvValidationMessages`) para sobrescrever mensagens padrã
 
 <Canvas of={FormFieldStories.CustomMessages} />
 
+### Configuração global de mensagens
+
+Para definir ou sobrescrever mensagens padrão e validadores customizados em toda a aplicação, registre `provideMnvValidationMessages` em `app.config.ts`. A precedência aplicada é `[errorMessages]` da instância, depois `MNV_VALIDATION_MESSAGES` global e, por fim, as mensagens padrão em português.
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideMnvValidationMessages } from '@minerva-scholar/ui';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideMnvValidationMessages({
+      required: 'Este campo precisa ser preenchido.',
+      minlength: (error: { requiredLength?: number }) =>
+        `Informe pelo menos ${error?.requiredLength ?? 0} caracteres.`,
+    }),
+  ],
+};
+```
+
 ## Propriedades
 
 <Canvas of={FormFieldStories.Playground} />

@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -8,6 +9,7 @@ import {
   ElementRef,
   inject,
   input,
+  PLATFORM_ID,
   signal,
   viewChild,
 } from '@angular/core';
@@ -55,6 +57,7 @@ export class MnvSidebarItemComponent {
   private readonly buttonState = injectButtonState();
   private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
   private readonly inFooter = inject(MNV_SIDEBAR_FOOTER_CONTEXT, { optional: true }) ?? false;
   private readonly isAnchor = this.hostElement.tagName === 'A';
@@ -100,20 +103,22 @@ export class MnvSidebarItemComponent {
   });
 
   constructor() {
-    const blockDisabledClick = (event: Event) => {
-      if (this.isDisabled()) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-      }
-    };
+    if (isPlatformBrowser(this.platformId)) {
+      const blockDisabledClick = (event: Event) => {
+        if (this.isDisabled()) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      };
 
-    this.hostElement.addEventListener('click', blockDisabledClick, { capture: true });
-    this.hostElement.addEventListener('auxclick', blockDisabledClick, { capture: true });
+      this.hostElement.addEventListener('click', blockDisabledClick, { capture: true });
+      this.hostElement.addEventListener('auxclick', blockDisabledClick, { capture: true });
 
-    this.destroyRef.onDestroy(() => {
-      this.hostElement.removeEventListener('click', blockDisabledClick, { capture: true });
-      this.hostElement.removeEventListener('auxclick', blockDisabledClick, { capture: true });
-    });
+      this.destroyRef.onDestroy(() => {
+        this.hostElement.removeEventListener('click', blockDisabledClick, { capture: true });
+        this.hostElement.removeEventListener('auxclick', blockDisabledClick, { capture: true });
+      });
+    }
 
     effect((onCleanup) => {
       const labelEl = this.labelRef()?.nativeElement;

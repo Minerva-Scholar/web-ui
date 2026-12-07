@@ -10,8 +10,10 @@ import {
   input,
   model,
   signal,
+  untracked,
 } from '@angular/core';
 import { uniqueId } from 'ng-primitives/utils';
+import { getMnvMinWidthQuery } from '../../utils/breakpoints';
 import { cn } from '../../utils/cn';
 import { MnvAvatarComponent, MnvAvatarShape } from '../avatar/avatar.component';
 import { MnvIconButtonComponent } from '../button/button.component';
@@ -22,7 +24,6 @@ import {
   MnvSidebarState,
 } from './sidebar.tokens';
 
-const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
 const ASIDE_DESKTOP_CLASSES =
   'flex flex-col h-full shrink-0 bg-surface border-r border-default text-foreground overflow-hidden transition-[width] duration-200 ease-in-out';
 const ASIDE_MOBILE_CLASSES =
@@ -30,12 +31,12 @@ const ASIDE_MOBILE_CLASSES =
 const MOBILE_NAVBAR_BASE_CLASSES =
   'bg-surface border-b border-default h-14 px-3 flex items-center justify-between gap-tight';
 
-function readDesktopViewport(): boolean {
+function readMinWidthMatch(query: string): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return true;
   }
 
-  return window.matchMedia(DESKTOP_MEDIA_QUERY).matches;
+  return window.matchMedia(query).matches;
 }
 
 @Component({
@@ -222,7 +223,11 @@ export class MnvSidebarFooterComponent {
 export class MnvSidebarComponent {
   private readonly document = inject(DOCUMENT);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly isDesktopViewport = signal(readDesktopViewport());
+  private readonly sidebarMediaQuery = getMnvMinWidthQuery('md', this.document);
+  private readonly desktopMediaQuery = getMnvMinWidthQuery('lg', this.document);
+  private readonly isSidebarViewport = signal(readMinWidthMatch(this.sidebarMediaQuery));
+  private readonly isDesktopViewport = signal(readMinWidthMatch(this.desktopMediaQuery));
+  private autoCollapsedForTablet = false;
 
   readonly collapsed = model(false);
   readonly mobileOpen = model(false);
@@ -258,8 +263,11 @@ export class MnvSidebarComponent {
     () => this.avatarName()?.trim() || this.title().trim() || undefined,
   );
 
+  protected readonly isTabletViewport = computed(
+    () => this.isSidebarViewport() && !this.isDesktopViewport(),
+  );
   protected readonly isMobileLayout = computed(
-    () => this.mode() === 'mobile' || (this.mode() === 'responsive' && !this.isDesktopViewport()),
+    () => this.mode() === 'mobile' || (this.mode() === 'responsive' && !this.isSidebarViewport()),
   );
   protected readonly isFooterInNavbar = computed(
     () => this.isMobileLayout() && !this.mobileOpen(),
@@ -330,21 +338,53 @@ export class MnvSidebarComponent {
       }
     });
 
+    effect(() => {
+      const mode = this.mode();
+      const isTablet = this.isTabletViewport();
+      const isDesktop = this.isDesktopViewport();
+      const collapsible = this.collapsible();
+
+      if (mode !== 'responsive') {
+        this.autoCollapsedForTablet = false;
+        return;
+      }
+
+      if (isTablet && collapsible) {
+        if (!untracked(() => this.collapsed())) {
+          this.autoCollapsedForTablet = true;
+          this.collapsed.set(true);
+        }
+        return;
+      }
+
+      if (isDesktop && this.autoCollapsedForTablet) {
+        this.autoCollapsedForTablet = false;
+        this.collapsed.set(false);
+      }
+    });
+
     this.destroyRef.onDestroy(() => {
       this.document?.documentElement?.style.removeProperty('--mnv-sidebar-offset');
     });
 
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-      const mediaQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
-      this.isDesktopViewport.set(mediaQuery.matches);
+      const sidebarMedia = window.matchMedia(this.sidebarMediaQuery);
+      const desktopMedia = window.matchMedia(this.desktopMediaQuery);
+      this.isSidebarViewport.set(sidebarMedia.matches);
+      this.isDesktopViewport.set(desktopMedia.matches);
 
-      const onMediaChange = (event: MediaQueryListEvent) => {
+      const onSidebarMediaChange = (event: MediaQueryListEvent) => {
+        this.isSidebarViewport.set(event.matches);
+      };
+      const onDesktopMediaChange = (event: MediaQueryListEvent) => {
         this.isDesktopViewport.set(event.matches);
       };
 
-      mediaQuery.addEventListener('change', onMediaChange);
+      sidebarMedia.addEventListener('change', onSidebarMediaChange);
+      desktopMedia.addEventListener('change', onDesktopMediaChange);
       this.destroyRef.onDestroy(() => {
-        mediaQuery.removeEventListener('change', onMediaChange);
+        sidebarMedia.removeEventListener('change', onSidebarMediaChange);
+        desktopMedia.removeEventListener('change', onDesktopMediaChange);
       });
     }
   }
@@ -366,10 +406,12 @@ export class MnvSidebarComponent {
   }
 
   protected expand(): void {
+    this.autoCollapsedForTablet = false;
     this.collapsed.set(false);
   }
 
   protected toggleCollapsed(): void {
+    this.autoCollapsedForTablet = false;
     this.collapsed.update((value) => !value);
   }
 

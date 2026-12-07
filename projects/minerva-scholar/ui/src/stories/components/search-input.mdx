@@ -1,0 +1,38 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SearchInputStories from './search-input.stories';
+
+<Meta of={SearchInputStories} />
+
+# Search Input
+
+Campo de busca (`<mnv-search-input>`) com ícone de lupa, estado de carregamento, botão de limpeza rápida com retorno de foco, suporte a `debounceMs` e integração completa com formulários Angular (`[formControl]`, `formControlName`, `[(ngModel)]`), binding bidirecional (`[(value)]`) e **Form Field** (`<mnv-form-field>`).
+
+## Uso básico
+
+Importe `MnvSearchInputComponent` de `@minerva-scholar/ui` e utilize `<mnv-search-input>` diretamente com `[(value)]` e `(searchChange)`, ou envolvido por `<mnv-form-field>` quando precisar de rótulo, descrição e validação.
+
+<Canvas of={SearchInputStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e estados
+
+`size` aceita `sm`, `md` e `lg` (padrão). Quando `loading` está ativo, o ícone de lupa dá lugar ao indicador giratório e o campo expõe `aria-busy="true"`. Quando há texto preenchido e `clearable` está habilitado, o botão de limpeza é exibido à direita; em estado inválido (`touched` ou `dirty`), aplica destaque destrutivo e `aria-invalid="true"`; em `disabled`, aplica tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e bloqueia ações.
+
+<Canvas of={SearchInputStories.SizesAndStates} />
+
+## Propriedades
+
+<Canvas of={SearchInputStories.Playground} />
+<Controls of={SearchInputStories.Playground} />
+
+## Acessibilidade
+
+- Informe sempre um nome acessível utilizando `aria-label` (quando usado de forma isolada) ou envolvendo o componente em `<mnv-form-field label="...">`.
+- Pressionar `Escape` com texto preenchido e `clearable` habilitado limpa a busca e mantém o foco no campo; ao clicar no botão limpar (`Limpar busca`), o foco também retorna automaticamente ao campo.
+- No estado `loading`, define `aria-busy="true"` no campo; quando inválido e `touched` ou `dirty`, define `aria-invalid="true"`.
+- O foco por teclado utiliza o anel sólido unificado (`focus-visible:focus-ring` ou `focus-visible:focus-ring-destructive` em estado inválido).
+
+## Quando não usar
+
+- Para entradas textuais genéricas (e-mail, senha, número ou texto multilinha): utilize **Input** (`input[mnvInput]` ou `textarea[mnvInput]`).
+- Para selecionar entre um conjunto fixo de opções conhecidas: utilize controles de seleção (`Checkbox` ou `Select`).
+- Para disparar uma ação imediata sem entrada de termo: utilize **Button** (`mnvButton`).

@@ -1,3 +1,4 @@
+import { isPlatformBrowser } from '@angular/common';
 import {
   ApplicationRef,
   booleanAttribute,
@@ -14,10 +15,11 @@ import {
   inject,
   input,
   OnInit,
+  PLATFORM_ID,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, NgControl, ValidationErrors, Validators } from '@angular/forms';
+import { NgControl } from '@angular/forms';
 import { ngpAutofill } from 'ng-primitives/autofill';
 import { NgpButton } from 'ng-primitives/button';
 import { ngpInteractions } from 'ng-primitives/interactions';
@@ -29,6 +31,7 @@ import {
   MNV_FORM_FIELD_STATE,
   MnvFormFieldControl,
 } from '../form-field';
+import { createFormControlSync } from '../form-field/form-control-sync';
 
 export type MnvInputSize = 'sm' | 'md' | 'lg';
 
@@ -70,10 +73,10 @@ const DISABLED_STATE_CLASSES =
     '[attr.aria-describedby]': 'resolvedDescribedBy()',
     '[attr.data-invalid]': 'hasAnyError() ? "" : null',
     '[attr.data-valid]': 'isControlValid() ? "" : null',
-    '[attr.data-touched]': 'hasControl() && controlTouched() ? "" : null',
-    '[attr.data-pristine]': 'hasControl() && controlPristine() ? "" : null',
-    '[attr.data-dirty]': 'hasControl() && controlDirty() ? "" : null',
-    '[attr.data-pending]': 'hasControl() && controlPending() ? "" : null',
+    '[attr.data-touched]': 'hasControl() && controlSync.touched() ? "" : null',
+    '[attr.data-pristine]': 'hasControl() && controlSync.pristine() ? "" : null',
+    '[attr.data-dirty]': 'hasControl() && controlSync.dirty() ? "" : null',
+    '[attr.data-pending]': 'hasControl() && controlSync.pending() ? "" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '(input)': 'onDomInput()',
     '(blur)': 'onDomBlur()',
@@ -86,6 +89,7 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly appRef = inject(ApplicationRef);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly document = inject(DOCUMENT);
+  private readonly platformId = inject(PLATFORM_ID);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
 
@@ -113,15 +117,12 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly passwordVisible = signal(false);
 
   private readonly controlValue = signal<string>('');
-  private readonly controlInvalid = signal<boolean>(false);
-  private readonly controlValid = signal<boolean>(false);
-  private readonly controlTouched = signal<boolean>(false);
-  private readonly controlPristine = signal<boolean>(true);
-  private readonly controlDirty = signal<boolean>(false);
-  private readonly controlPending = signal<boolean>(false);
-  private readonly controlDisabled = signal<boolean>(false);
-  private readonly controlRequired = signal<boolean>(false);
-  private readonly controlErrors = signal<ValidationErrors | null>(null);
+  protected readonly controlSync = createFormControlSync({
+    onSync: (control) => {
+      const rawValue = control.value;
+      this.controlValue.set(rawValue === null || rawValue === undefined ? '' : String(rawValue));
+    },
+  });
   private readonly ownMaxLength = signal<number | undefined>(undefined);
   private readonly ownRequired = signal<boolean>(false);
 
@@ -134,23 +135,23 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
 
   protected readonly hasControl = computed(() => Boolean(this.ngControl?.control));
 
-  readonly errors = this.controlErrors.asReadonly();
+  readonly errors = this.controlSync.errors;
 
   readonly nativeMaxLength = this.ownMaxLength.asReadonly();
 
   readonly currentLength = computed(() => this.controlValue().length);
 
-  readonly isDisabled = computed(() => this.disabled() || this.controlDisabled());
+  readonly isDisabled = computed(() => this.disabled() || this.controlSync.disabled());
 
-  readonly isRequired = computed(() => this.required() || this.ownRequired() || this.controlRequired());
+  readonly isRequired = computed(() => this.required() || this.ownRequired() || this.controlSync.required());
 
   readonly isInvalid = computed(
-    () => this.controlInvalid() && (this.controlTouched() || this.controlDirty()),
+    () => this.controlSync.invalid() && (this.controlSync.touched() || this.controlSync.dirty()),
   );
 
-  protected readonly hasAnyError = computed(() => this.controlInvalid());
+  protected readonly hasAnyError = this.controlSync.invalid;
 
-  protected readonly isControlValid = computed(() => this.hasControl() && this.controlValid());
+  protected readonly isControlValid = computed(() => this.hasControl() && this.controlSync.valid());
 
   protected readonly resolvedDescribedBy = computed(() => {
     const ids = [this.ariaDescribedby(), this.formFieldState?.describedBy()].filter(
@@ -194,7 +195,7 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
       }
     });
 
-    if (!this.formFieldState && !this.isTextarea) {
+    if (!this.formFieldState && !this.isTextarea && isPlatformBrowser(this.platformId)) {
       effect(() => {
         if (this.isPasswordToggleEnabled()) {
           this.ensureStandaloneToggle();
@@ -252,16 +253,7 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   ngOnInit(): void {
     this.syncFromDom();
     this.syncAttributesFromDom();
-
-    const control = this.ngControl?.control;
-    if (!control) {
-      return;
-    }
-
-    this.syncFromControl(control);
-    control.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      this.syncFromControl(control);
-    });
+    this.controlSync.connect(this.ngControl?.control);
   }
 
   togglePasswordVisibility(): void {
@@ -273,17 +265,11 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
 
   protected onDomInput(): void {
     this.syncFromDom();
-    const control = this.ngControl?.control;
-    if (control) {
-      this.syncFromControl(control);
-    }
+    this.controlSync.sync();
   }
 
   protected onDomBlur(): void {
-    const control = this.ngControl?.control;
-    if (control) {
-      this.syncFromControl(control);
-    }
+    this.controlSync.sync();
   }
 
   private syncFromDom(): void {
@@ -303,20 +289,6 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
         this.ownMaxLength.set(undefined);
       }
     }
-  }
-
-  private syncFromControl(control: AbstractControl): void {
-    const rawValue = control.value;
-    this.controlValue.set(rawValue === null || rawValue === undefined ? '' : String(rawValue));
-    this.controlInvalid.set(Boolean(control.invalid));
-    this.controlValid.set(Boolean(control.valid));
-    this.controlTouched.set(Boolean(control.touched));
-    this.controlPristine.set(Boolean(control.pristine));
-    this.controlDirty.set(Boolean(control.dirty));
-    this.controlPending.set(Boolean(control.pending));
-    this.controlDisabled.set(Boolean(control.disabled));
-    this.controlRequired.set(control.hasValidator(Validators.required));
-    this.controlErrors.set(control.errors ?? null);
   }
 
   private ensureStandaloneToggle(): void {

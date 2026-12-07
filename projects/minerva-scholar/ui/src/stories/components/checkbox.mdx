@@ -5,17 +5,17 @@ import * as CheckboxStories from './checkbox.stories';
 
 # Checkbox
 
-Controle de seleção binária (`<mnv-checkbox>`) com suporte a estado indeterminado, rótulo opcional ao lado e integração com formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`) e binding bidirecional (`[(checked)]`).
+Controle de seleção binária (`<mnv-checkbox>`) com suporte a estado indeterminado, descrição auxiliar abaixo do rótulo (`description`), validação em `mnv-form-field`, uso agrupado dentro de `<mnv-checkbox-group>` e integração com formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`) e binding bidirecional (`[(checked)]`).
 
 ## Uso básico
 
-Importe `MnvCheckboxComponent` de `@minerva-scholar/ui` e utilize `<mnv-checkbox>` com texto projetado ou com formulários Angular.
+Importe `MnvCheckboxComponent` de `@minerva-scholar/ui` e utilize `<mnv-checkbox>` com texto projetado, `description` opcional ou vinculado a formulários Angular.
 
 <Canvas of={CheckboxStories.BasicUsage} sourceState="shown" />
 
 ## Estados e tamanhos
 
-`size` aceita `sm` e `md` (padrão). Quando `indeterminate` está ativo, o controle exibe o ícone `minus` e expõe `aria-checked="mixed"`; ao interagir com ele, transita automaticamente para marcado. No estado `disabled`, assume tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e bloqueia cliques.
+`size` aceita `sm` e `md` (padrão). Quando `indeterminate` está ativo, o controle exibe o ícone `minus` e expõe `aria-checked="mixed"`; ao interagir com ele, transita automaticamente para marcado. Quando inválido em formulários (ex.: `Validators.requiredTrue`), aplica borda e anel de foco destrutivos (`border-destructive` e `focus-visible:focus-ring-destructive`). No estado `disabled`, assume tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e bloqueia cliques.
 
 <Canvas of={CheckboxStories.States} />
 
@@ -27,11 +27,13 @@ Importe `MnvCheckboxComponent` de `@minerva-scholar/ui` e utilize `<mnv-checkbox
 ## Acessibilidade
 
 - Quando não houver texto projetado dentro de `<mnv-checkbox>`, informe obrigatoriamente `aria-label` ou `aria-labelledby`.
-- Expõe `role="checkbox"`, `aria-checked` (`"true"`, `"false"` ou `"mixed"`) e `aria-disabled` automaticamente.
-- Suporta ativação via teclado com a tecla `Space` (sem ativar no `Enter`) e foco visível com `focus-visible:focus-ring`.
+- Quando `description` está presente, o alinhamento passa automaticamente para `items-start`, mantendo a caixa alinhada ao topo de rótulos multilinhas e associando a descrição via `aria-describedby`.
+- Expõe `role="checkbox"`, `aria-checked` (`"true"`, `"false"` ou `"mixed"`), `aria-disabled`, `aria-required`, `aria-invalid` e `aria-describedby` automaticamente.
+- Suporta ativação via teclado com a tecla `Space` (sem ativar no `Enter`) e foco visível com `focus-visible:focus-ring` (ou `focus-visible:focus-ring-destructive` quando inválido).
 
 ## Quando não usar
 
-- Para alternar uma preferência com efeito imediato de ligado/desligado: prefira um controle `Switch`.
-- Para escolher apenas uma opção entre alternativas mutuamente exclusivas: use `Radio` ou `Select`.
+- Para alternar uma preferência com efeito imediato de ligado/desligado: prefira **Switch** (`<mnv-switch>`).
+- Para selecionar múltiplos itens de uma coleção em um único array de formulário: utilize **Checkbox Group** (`<mnv-checkbox-group>`).
+- Para escolher apenas uma opção entre alternativas mutuamente exclusivas: use `Select`.
 - Para disparar ações imediatas: utilize **Button** (`mnvButton`).

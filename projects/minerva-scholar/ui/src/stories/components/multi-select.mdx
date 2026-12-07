@@ -1,0 +1,40 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as MultiSelectStories from './multi-select.stories';
+
+<Meta of={MultiSelectStories} />
+
+# Multi Select
+
+Seletor de múltipla escolha em lista suspensa (`<mnv-multi-select>`) com resumo textual limpo no gatilho (sem chips removíveis internos), lista de opções com caixas de seleção, busca opcional e integração completa com formulários Angular (`[formControl]`, `formControlName`, `[(ngModel)]`), binding bidirecional (`[(value)]`) e **Form Field** (`<mnv-form-field>`).
+
+## Uso básico
+
+Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]` com os itens disponíveis. Até `maxSummaryLabels` (padrão `2`), o gatilho exibe os rótulos selecionados separados por vírgula; acima desse limite, passa a exibir `"N selecionados"`.
+
+<Canvas of={MultiSelectStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e estados
+
+`size` aceita `sm`, `md` e `lg` (padrão). O componente oferece filtro interno via `searchable`, limpeza rápida com `clearable`, indicador de carregamento via `loading` (`aria-busy="true"`), estado inválido integrado ao formulário (`aria-invalid="true"`) e bloqueio com tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) em `disabled`.
+
+<Canvas of={MultiSelectStories.SizesAndStates} />
+
+## Propriedades
+
+<Canvas of={MultiSelectStories.Playground} />
+<Controls of={MultiSelectStories.Playground} />
+
+## Acessibilidade
+
+- Associe sempre um nome acessível utilizando `<mnv-form-field label="...">` ou `aria-label`.
+- O gatilho expõe `role="combobox"`, `aria-expanded`, `aria-controls` e `aria-haspopup="listbox"`, enquanto a lista utiliza `role="listbox"` com `aria-multiselectable="true"` e opções com `role="option"` e `aria-selected`.
+- Navegação por teclado completa: `ArrowDown` e `ArrowUp` percorrem as opções habilitadas, `Enter` ou `Space` alternam a seleção mantendo a lista aberta, e `Escape` fecha a lista devolvendo o foco ao gatilho.
+- O foco visível segue o anel sólido unificado (`focus-visible:focus-ring` ou `focus-visible:focus-ring-destructive` em estado inválido).
+
+## Quando usar e quando não usar
+
+- **Quando usar:** quando o usuário precisa escolher vários itens em listas extensas ou compactas de filtros e formulários sem ocupar espaço vertical extra.
+- **Quando não usar:**
+  - Para listas curtas e sempre visíveis na tela: prefira **Checkbox Group** (`<mnv-checkbox-group>`).
+  - Para escolha única entre poucas opções sempre visíveis: prefira **Radio Group** (`<mnv-radio-group>`).
+  - Para confirmação booleana isolada: utilize **Checkbox** (`<mnv-checkbox>`) ou **Switch** (`<mnv-switch>`).

@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import {
   MnvCheckboxComponent,
@@ -8,13 +8,28 @@ import {
 
 const CHECKBOX_SIZES: readonly MnvCheckboxSize[] = ['sm', 'md'];
 
+const createInvalidControls = (): Record<MnvCheckboxSize, FormControl<boolean>> => {
+  const controls: Record<MnvCheckboxSize, FormControl<boolean>> = {
+    sm: new FormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
+    md: new FormControl(false, { nonNullable: true, validators: [Validators.requiredTrue] }),
+  };
+
+  for (const control of Object.values(controls)) {
+    control.markAsTouched();
+  }
+
+  return controls;
+};
+
 interface CheckboxStoryArgs {
   label: string;
+  description: string;
   checked: boolean;
   indeterminate: boolean;
   size: MnvCheckboxSize;
   disabled: boolean;
-  ariaLabel: string;
+  required: boolean;
+  'aria-label': string;
   class: string;
 }
 
@@ -29,6 +44,10 @@ const meta: Meta<CheckboxStoryArgs> = {
   argTypes: {
     label: {
       description: 'Texto projetado ao lado da caixa de seleção.',
+      control: 'text',
+    },
+    description: {
+      description: 'Descrição auxiliar opcional exibida abaixo do rótulo.',
       control: 'text',
     },
     checked: {
@@ -48,7 +67,11 @@ const meta: Meta<CheckboxStoryArgs> = {
       description: 'Desabilita o controle com estilo neutro e bloqueia interações.',
       control: 'boolean',
     },
-    ariaLabel: {
+    required: {
+      description: 'Marca o controle como obrigatório para tecnologias assistivas e formulários.',
+      control: 'boolean',
+    },
+    'aria-label': {
       description: 'Rótulo acessível (`aria-label`) obrigatório quando não há texto projetado.',
       control: 'text',
     },
@@ -70,8 +93,11 @@ export const BasicUsage: Story = {
       emailOptInControl: new FormControl(true, { nonNullable: true }),
     },
     template: `
-      <div class="flex flex-col gap-tight">
-        <mnv-checkbox [(checked)]="acceptedTerms">
+      <div class="flex flex-col gap-tight max-w-md">
+        <mnv-checkbox
+          [(checked)]="acceptedTerms"
+          description="Inclui normas de matrícula, biblioteca e avaliação acadêmica."
+        >
           Concordo com o regulamento acadêmico
         </mnv-checkbox>
 
@@ -92,8 +118,11 @@ import { MnvCheckboxComponent } from '@minerva-scholar/ui';
   selector: 'app-checkbox-basic-usage',
   imports: [ReactiveFormsModule, MnvCheckboxComponent],
   template: \`
-    <div class="flex flex-col gap-tight">
-      <mnv-checkbox [(checked)]="acceptedTerms">
+    <div class="flex flex-col gap-tight max-w-md">
+      <mnv-checkbox
+        [(checked)]="acceptedTerms"
+        description="Inclui normas de matrícula, biblioteca e avaliação acadêmica."
+      >
         Concordo com o regulamento acadêmico
       </mnv-checkbox>
 
@@ -116,6 +145,7 @@ export const States: Story = {
   render: () => ({
     props: {
       sizes: CHECKBOX_SIZES,
+      invalidControls: createInvalidControls(),
     },
     template: `
       <div class="overflow-x-auto">
@@ -127,6 +157,7 @@ export const States: Story = {
               <th class="py-2 px-3 font-medium">checked</th>
               <th class="py-2 px-3 font-medium">indeterminate</th>
               <th class="py-2 px-3 font-medium">focus</th>
+              <th class="py-2 px-3 font-medium">invalid</th>
               <th class="py-2 px-3 font-medium">disabled (unchecked)</th>
               <th class="py-2 px-3 font-medium">disabled (checked)</th>
               <th class="py-2 pl-3 font-medium">disabled (indeterminate)</th>
@@ -164,6 +195,13 @@ export const States: Story = {
                 <td class="py-3 px-3">
                   <mnv-checkbox
                     [size]="size"
+                    [formControl]="invalidControls[size]"
+                    [aria-label]="'Checkbox ' + size + ' inválido'"
+                  />
+                </td>
+                <td class="py-3 px-3">
+                  <mnv-checkbox
+                    [size]="size"
                     [disabled]="true"
                     [aria-label]="'Checkbox ' + size + ' desabilitado e desmarcado'"
                   />
@@ -195,11 +233,12 @@ export const States: Story = {
     docs: {
       source: {
         code: `import { Component } from '@angular/core';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MnvCheckboxComponent, MnvCheckboxSize } from '@minerva-scholar/ui';
 
 @Component({
   selector: 'app-checkbox-states',
-  imports: [MnvCheckboxComponent],
+  imports: [ReactiveFormsModule, MnvCheckboxComponent],
   template: \`
     <div class="overflow-x-auto">
       <table class="w-auto border-collapse text-left">
@@ -210,6 +249,7 @@ import { MnvCheckboxComponent, MnvCheckboxSize } from '@minerva-scholar/ui';
             <th class="py-2 px-3 font-medium">checked</th>
             <th class="py-2 px-3 font-medium">indeterminate</th>
             <th class="py-2 px-3 font-medium">focus</th>
+            <th class="py-2 px-3 font-medium">invalid</th>
             <th class="py-2 px-3 font-medium">disabled (unchecked)</th>
             <th class="py-2 px-3 font-medium">disabled (checked)</th>
             <th class="py-2 pl-3 font-medium">disabled (indeterminate)</th>
@@ -247,6 +287,13 @@ import { MnvCheckboxComponent, MnvCheckboxSize } from '@minerva-scholar/ui';
               <td class="py-3 px-3">
                 <mnv-checkbox
                   [size]="size"
+                  [formControl]="invalidControls[size]"
+                  [aria-label]="'Checkbox ' + size + ' inválido'"
+                />
+              </td>
+              <td class="py-3 px-3">
+                <mnv-checkbox
+                  [size]="size"
                   [disabled]="true"
                   [aria-label]="'Checkbox ' + size + ' desabilitado e desmarcado'"
                 />
@@ -276,6 +323,20 @@ import { MnvCheckboxComponent, MnvCheckboxSize } from '@minerva-scholar/ui';
 })
 export class CheckboxStatesComponent {
   readonly sizes: readonly MnvCheckboxSize[] = ['sm', 'md'];
+
+  readonly invalidControls: Record<MnvCheckboxSize, FormControl<boolean>> = {
+    sm: this.createTouchedRequiredControl(),
+    md: this.createTouchedRequiredControl(),
+  };
+
+  private createTouchedRequiredControl(): FormControl<boolean> {
+    const control = new FormControl(false, {
+      nonNullable: true,
+      validators: [Validators.requiredTrue],
+    });
+    control.markAsTouched();
+    return control;
+  }
 }`,
       },
     },
@@ -285,16 +346,28 @@ export class CheckboxStatesComponent {
 export const Playground: Story = {
   args: {
     label: 'Receber notificações por e-mail',
+    description: 'Envia comunicados sobre prazos, notas e alterações de turma.',
     checked: false,
     indeterminate: false,
     size: 'md',
     disabled: false,
-    ariaLabel: '',
+    required: false,
+    'aria-label': '',
     class: '',
   },
   parameters: {
     controls: {
-      include: ['label', 'checked', 'indeterminate', 'size', 'disabled', 'ariaLabel', 'class'],
+      include: [
+        'label',
+        'description',
+        'checked',
+        'indeterminate',
+        'size',
+        'disabled',
+        'required',
+        'aria-label',
+        'class',
+      ],
     },
     docs: {
       source: {
@@ -305,7 +378,11 @@ import { MnvCheckboxComponent } from '@minerva-scholar/ui';
   selector: 'app-checkbox-playground',
   imports: [MnvCheckboxComponent],
   template: \`
-    <mnv-checkbox [(checked)]="checked" size="md">
+    <mnv-checkbox
+      [(checked)]="checked"
+      size="md"
+      description="Envia comunicados sobre prazos, notas e alterações de turma."
+    >
       Receber notificações por e-mail
     </mnv-checkbox>
   \`,
@@ -317,14 +394,19 @@ export class CheckboxPlaygroundComponent {
     },
   },
   render: (args) => ({
-    props: args,
+    props: {
+      ...args,
+      accessibleLabel: args['aria-label'],
+    },
     template: `
       <mnv-checkbox
         [checked]="checked"
         [indeterminate]="indeterminate"
         [size]="size"
+        [description]="description || undefined"
         [disabled]="disabled"
-        [aria-label]="ariaLabel || undefined"
+        [required]="required"
+        [aria-label]="accessibleLabel || undefined"
         [class]="class"
         (checkedChange)="checked = $event"
         (indeterminateChange)="indeterminate = $event"

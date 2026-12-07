@@ -36,6 +36,12 @@
   --mnv-control-md: 2.25rem;   /* 36px */
   --mnv-control-lg: 2.5rem;    /* 40px */
 
+  /* Breakpoints responsivos (alinhados aos prefixos sm/md/lg/xl do Tailwind) */
+  --mnv-breakpoint-sm: 40rem;  /* 640px */
+  --mnv-breakpoint-md: 48rem;  /* 768px — tablet */
+  --mnv-breakpoint-lg: 64rem;  /* 1024px — desktop */
+  --mnv-breakpoint-xl: 80rem;  /* 1280px */
+
   /* Base Monocromática Cinza — Light */
   --mnv-bg: #fafafa;
   --mnv-surface: #ffffff;

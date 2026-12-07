@@ -1,0 +1,36 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as RadioGroupDirectiveStories from './radio-group-directive.stories';
+
+<Meta of={RadioGroupDirectiveStories} />
+
+# Radio Group Directive
+
+Diretivas headless (`mnvRadioGroup` e `mnvRadioOption`) para aplicar comportamento completo de grupo de seleção única — acessibilidade WAI-ARIA, *roving tabindex*, navegação por setas e integração com formulários Angular — sobre qualquer elemento HTML customizado, como cards selecionáveis.
+
+## Uso básico com cards selecionáveis
+
+Aplique `mnvRadioGroup` no contêiner e `mnvRadioOption` em cada elemento selecionável. Utilize seletores Tailwind de atributos como `data-[checked]:border-primary data-[checked]:bg-primary-soft` e `data-[disabled]:bg-disabled` para estilizar os estados diretamente no elemento.
+
+<Canvas of={RadioGroupDirectiveStories.BasicUsage} sourceState="shown" />
+
+## Cards horizontais com Reactive Forms
+
+As diretivas implementam a mesma integração de formulários (`[formControl]`, `formControlName`, `[(ngModel)]` e `mnv-form-field`) e expõem `data-checked`, `data-disabled` e `data-invalid`.
+
+<Canvas of={RadioGroupDirectiveStories.HorizontalGridCards} />
+
+## Propriedades
+
+<Canvas of={RadioGroupDirectiveStories.Playground} />
+<Controls of={RadioGroupDirectiveStories.Playground} />
+
+## Acessibilidade
+
+- `mnvRadioGroup` aplica `role="radiogroup"`, `aria-orientation`, `aria-invalid`, `aria-required`, `aria-disabled` e `aria-describedby`. Informe sempre `aria-label` ou `aria-labelledby`.
+- `mnvRadioOption` aplica `role="radio"`, `aria-checked`, `aria-disabled`, *roving tabindex* (`0` na opção ativa ou primeira habilitada; `-1` nas demais) e foco via `focus-visible:focus-ring`.
+- A navegação por teclado segue o padrão WAI-ARIA: `ArrowDown`/`ArrowRight` avançam e `ArrowUp`/`ArrowLeft` retrocedem entre opções habilitadas com *wrap-around*; `Space` e `Enter` confirmam a seleção.
+
+## Quando não usar
+
+- Quando precisar do indicador circular tradicional de rádio: utilize diretamente **Radio Group** (`<mnv-radio-group>` + `<mnv-radio>`).
+- Quando múltiplos cards puderem ser selecionados ao mesmo tempo: utilize checkboxes ou botões alternáveis com `aria-pressed`.

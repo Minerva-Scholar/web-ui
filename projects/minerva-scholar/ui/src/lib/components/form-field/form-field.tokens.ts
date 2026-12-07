@@ -1,5 +1,19 @@
-import { InjectionToken, Signal } from '@angular/core';
+import { EnvironmentProviders, InjectionToken, Signal, makeEnvironmentProviders } from '@angular/core';
 import { ValidationErrors } from '@angular/forms';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type MnvValidationMessageFn = (error: any) => string;
+export type MnvValidationMessages = Record<string, string | MnvValidationMessageFn>;
+
+export const MNV_VALIDATION_MESSAGES = new InjectionToken<MnvValidationMessages>(
+  'MNV_VALIDATION_MESSAGES',
+);
+
+export function provideMnvValidationMessages(
+  messages: MnvValidationMessages,
+): EnvironmentProviders {
+  return makeEnvironmentProviders([{ provide: MNV_VALIDATION_MESSAGES, useValue: messages }]);
+}
 
 export interface MnvFormFieldControl {
   readonly id: Signal<string>;

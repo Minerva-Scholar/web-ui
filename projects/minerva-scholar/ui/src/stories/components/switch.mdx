@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SwitchStories from './switch.stories';
+
+<Meta of={SwitchStories} />
+
+# Switch
+
+Controle de alternância imediata (`<mnv-switch>`) para opções binárias de ligado e desligado, com suporte a tamanhos alinhados aos demais controles de formulário, rótulo posicionável (`right` ou `left`), descrição auxiliar opcional e integração completa com formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`), `mnv-form-field` e binding bidirecional (`[(checked)]`).
+
+## Uso básico
+
+Importe `MnvSwitchComponent` de `@minerva-scholar/ui` e utilize `<mnv-switch>` com texto projetado, `description` opcional ou vinculado a formulários Angular.
+
+<Canvas of={SwitchStories.BasicUsage} sourceState="shown" />
+
+## Tamanhos e estados
+
+`size` aceita `sm`, `md` e `lg` (padrão), mantendo a altura mínima alinhada aos demais controles de entrada e botões para composição no mesmo grid. Em `disabled`, o trilho e o rótulo assumem tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e bloqueiam interações. Quando inválido dentro de formulários, aplica borda e anel de foco destrutivos.
+
+<Canvas of={SwitchStories.SizesAndStates} />
+
+## Propriedades
+
+<Canvas of={SwitchStories.Playground} />
+<Controls of={SwitchStories.Playground} />
+
+## Acessibilidade
+
+- Quando não houver texto projetado dentro de `<mnv-switch>`, informe obrigatoriamente `aria-label` ou `aria-labelledby`.
+- Expõe `role="switch"`, `aria-checked`, `aria-disabled`, `aria-invalid`, `aria-required` e `aria-describedby` automaticamente, associando `description` e mensagens do `mnv-form-field`.
+- Suporta alternância por teclado com `Space` e `Enter` e exibe foco visível com `focus-visible:focus-ring` (ou `focus-visible:focus-ring-destructive` quando inválido).
+
+## Quando não usar
+
+- Para confirmação em formulários que exigem envio explícito (como aceite de termos antes de submeter): prefira **Checkbox** (`<mnv-checkbox>`).
+- Para escolher uma opção entre múltiplas alternativas: utilize `Select`.
+- Para disparar uma ação pontual: utilize **Button** (`mnvButton`).

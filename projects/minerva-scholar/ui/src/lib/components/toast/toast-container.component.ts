@@ -19,7 +19,7 @@ interface ToastPositionGroup {
 const TOAST_POSITIONS: readonly MnvToastPosition[] = ['top-left', 'top-center', 'top-right'];
 
 const CONTAINER_BASE_CLASSES =
-  'fixed top-4 z-50 flex flex-col gap-tight w-full max-w-sm pointer-events-none';
+  'fixed top-4 z-50 flex flex-col gap-tight w-[calc(100vw-2rem)] max-w-sm pointer-events-none';
 
 const CONTAINER_POSITION_CLASSES: Record<MnvToastPosition, string> = {
   'top-left': 'left-4',

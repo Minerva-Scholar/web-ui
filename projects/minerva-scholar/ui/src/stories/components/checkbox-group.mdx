@@ -1,0 +1,37 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as CheckboxGroupStories from './checkbox-group.stories';
+
+<Meta of={CheckboxGroupStories} />
+
+# Checkbox Group
+
+Agrupador estrutural (`<mnv-checkbox-group>`) para múltipla seleção baseada em arrays, sincronizando automaticamente uma lista de `<mnv-checkbox [value]="...">` com formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`), `mnv-form-field`, função `compareWith` e binding bidirecional (`[(value)]`).
+
+## Uso básico
+
+Importe `MnvCheckboxGroupComponent` e `MnvCheckboxComponent` de `@minerva-scholar/ui` e vincule cada item através de `[value]`.
+
+<Canvas of={CheckboxGroupStories.BasicUsage} sourceState="shown" />
+
+## Orientações e estados
+
+`orientation` aceita `vertical` (padrão) e `horizontal`. Quando integrado ao `<mnv-form-field>` com validadores (como `Validators.required`), o estado inválido marca o grupo com `aria-invalid="true"`, exibe a mensagem de erro e aplica borda destrutiva nos checkboxes filhos. No estado `disabled`, propaga o bloqueio e os tokens neutros a todas as opções do grupo.
+
+<Canvas of={CheckboxGroupStories.OrientationsAndStates} />
+
+## Propriedades
+
+<Canvas of={CheckboxGroupStories.Playground} />
+<Controls of={CheckboxGroupStories.Playground} />
+
+## Acessibilidade
+
+- O contêiner expõe `role="group"`, `aria-invalid`, `aria-disabled` e `aria-describedby` automaticamente.
+- Informe sempre `aria-label` ou `aria-labelledby` para nomear semanticamente o grupo para leitores de tela.
+- A navegação entre opções ocorre via `Tab` / `Shift+Tab`, com seleção individual pela tecla `Space`.
+
+## Quando não usar
+
+- Para confirmação binária única (como aceite de termos): utilize **Checkbox** (`<mnv-checkbox>`) isolado.
+- Para criar seletores de múltipla escolha com layout customizado (cards clicáveis, tags ou botões): utilize **Checkbox Group Directive** (`mnvCheckboxGroup` + `mnvCheckboxOption`).
+- Para alternância imediata de preferência ligada/desligada: prefira **Switch** (`<mnv-switch>`).
