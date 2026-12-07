@@ -741,7 +741,7 @@ import {
     MnvSidebarProfileComponent,
   ],
   template: \`
-    <div class="min-h-screen flex flex-col lg:flex-row bg-background">
+    <div class="min-h-screen flex flex-col md:flex-row bg-background">
       <mnv-sidebar
         mode="responsive"
         [collapsed]="false"
@@ -870,7 +870,7 @@ export class SidebarPlaygroundComponent {
               ? 'h-screen min-h-112 flex flex-col bg-background'
               : mode === 'desktop'
                 ? 'h-screen min-h-112 flex bg-background'
-                : 'h-screen min-h-112 flex flex-col lg:flex-row bg-background'
+                : 'h-screen min-h-112 flex flex-col md:flex-row bg-background'
           "
         >
           <mnv-sidebar

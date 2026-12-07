@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getMnvMinWidthQuery } from '../../utils/breakpoints';
 import { MnvAvatarShape } from '../avatar/avatar.component';
 import { MnvInputDirective } from '../input';
 import {
@@ -44,7 +45,8 @@ const OPEN_MENU_LABEL = 'Abrir menu';
 const CLOSE_MENU_LABEL = 'Fechar menu';
 const CUSTOM_SIDEBAR_CLASS = 'shadow-sm';
 const CUSTOM_ITEM_CLASS = 'tracking-wide';
-const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
+const SIDEBAR_MEDIA_QUERY = getMnvMinWidthQuery('md');
+const DESKTOP_MEDIA_QUERY = getMnvMinWidthQuery('lg');
 
 @Component({
   imports: [
@@ -601,28 +603,24 @@ describe('MnvSidebarComponent', () => {
     expect(anchorItem.className).toContain(CUSTOM_ITEM_CLASS);
   });
 
-  it('switches between desktop and mobile layouts in responsive mode via matchMedia and cleans up listener', () => {
-    let mediaChangeListener: ((event: MediaQueryListEvent) => void) | undefined;
-    const addEventListener = vi.fn(
-      (_type: string, listener: (event: MediaQueryListEvent) => void) => {
-        mediaChangeListener = listener;
-      },
-    );
+  it('switches between desktop, tablet (auto-collapsed) and mobile layouts in responsive mode via matchMedia and cleans up listeners', () => {
+    const listeners = new Map<string, (event: MediaQueryListEvent) => void>();
     const removeEventListener = vi.fn();
 
     vi.stubGlobal(
       'matchMedia',
       vi.fn((query: string) => ({
-        matches: query === DESKTOP_MEDIA_QUERY,
+        matches: query === SIDEBAR_MEDIA_QUERY || query === DESKTOP_MEDIA_QUERY,
         media: query,
-        addEventListener,
+        addEventListener: (_type: string, listener: (event: MediaQueryListEvent) => void) => {
+          listeners.set(query, listener);
+        },
         removeEventListener,
       })),
     );
 
     const fixture = TestBed.createComponent(SidebarHostComponent);
     fixture.componentInstance.mode.set('responsive');
-    fixture.componentInstance.collapsed.set(true);
     fixture.detectChanges();
 
     let navbarEl = fixture.nativeElement.querySelector('header') as HTMLElement | null;
@@ -631,12 +629,22 @@ describe('MnvSidebarComponent', () => {
 
     expect(navbarEl).toBeNull();
     expect(asideEl.className).toContain('h-full');
+    expect(asideEl.className).toContain('w-64');
+    expect(fixture.componentInstance.collapsed()).toBe(false);
+
+    // Transita de desktop para tablet (md ativo, lg inativo): mantém sidebar lateral e recolhe automaticamente
+    listeners.get(DESKTOP_MEDIA_QUERY)?.({ matches: false } as MediaQueryListEvent);
+    fixture.detectChanges();
+
+    navbarEl = fixture.nativeElement.querySelector('header') as HTMLElement | null;
+    expect(navbarEl).toBeNull();
+    expect(asideEl.className).toContain('h-full');
     expect(asideEl.className).toContain('w-16');
-    expect(asideEl.className).not.toContain('fixed');
-    expect(asideEl.className).not.toContain('-translate-x-full');
+    expect(fixture.componentInstance.collapsed()).toBe(true);
     expect(anchorItem.getAttribute('title')).toBe(ITEM_DASHBOARD_LABEL);
 
-    mediaChangeListener?.({ matches: false } as MediaQueryListEvent);
+    // Transita de tablet para mobile (md inativo): vira navbar superior + drawer
+    listeners.get(SIDEBAR_MEDIA_QUERY)?.({ matches: false } as MediaQueryListEvent);
     fixture.detectChanges();
 
     navbarEl = fixture.nativeElement.querySelector('header') as HTMLElement | null;
@@ -644,8 +652,47 @@ describe('MnvSidebarComponent', () => {
     expect(asideEl.className).toContain('fixed');
     expect(asideEl.className).toContain('-translate-x-full');
 
+    // Retorna para desktop (md e lg ativos): restaura sidebar expandida
+    listeners.get(SIDEBAR_MEDIA_QUERY)?.({ matches: true } as MediaQueryListEvent);
+    listeners.get(DESKTOP_MEDIA_QUERY)?.({ matches: true } as MediaQueryListEvent);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('header')).toBeNull();
+    expect(asideEl.className).toContain('w-64');
+    expect(fixture.componentInstance.collapsed()).toBe(false);
+
     fixture.destroy();
-    expect(removeEventListener).toHaveBeenCalledWith('change', mediaChangeListener);
+    expect(removeEventListener).toHaveBeenCalledTimes(2);
+  });
+
+  it('starts collapsed on tablet viewport and allows manual expansion without re-collapsing', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        matches: query === SIDEBAR_MEDIA_QUERY,
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+
+    const fixture = TestBed.createComponent(SidebarHostComponent);
+    fixture.componentInstance.mode.set('responsive');
+    fixture.detectChanges();
+
+    const asideEl = fixture.nativeElement.querySelector('aside') as HTMLElement;
+    expect(fixture.nativeElement.querySelector('header')).toBeNull();
+    expect(fixture.componentInstance.collapsed()).toBe(true);
+    expect(asideEl.className).toContain('w-16');
+
+    const expandButton = fixture.nativeElement.querySelector(
+      `button[aria-label="${EXPAND_BUTTON_LABEL}"]`,
+    ) as HTMLButtonElement;
+    expandButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.collapsed()).toBe(false);
+    expect(asideEl.className).toContain('w-64');
   });
 
   it('expands collapsed desktop sidebar when clicking empty space, but not when clicking interactive items', () => {
