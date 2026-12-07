@@ -1,0 +1,46 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as TabsStories from './tabs.stories';
+
+<Meta of={TabsStories} />
+
+# Tabs
+
+Conjunto de navegação por abas composto por `<mnv-tabs>`, `<mnv-tab-list>`, `button[mnvTab]` e `[mnvTabPanel]` para alternar visões locais na mesma página, além do modo isolado `<nav mnvTabList>` com `a[mnvTabLink]` para navegação dirigida por rotas.
+
+## Uso básico
+
+Importe `MnvTabsComponent`, `MnvTabListComponent`, `MnvTabDirective` e `MnvTabPanelDirective` de `@minerva-scholar/ui`. Vincule `[(value)]` em `<mnv-tabs>` para controlar a aba selecionada; quando `value` iniciar como `null`, a primeira aba habilitada registrada é selecionada automaticamente. Associe cada painel passando o identificador diretamente na diretiva (`<div mnvTabPanel="overview">`).
+
+<Canvas of={TabsStories.BasicUsage} sourceState="shown" />
+
+## Variantes e tamanhos
+
+As variantes `underline` (padrão) e `pills` funcionam nos tamanhos `md` (padrão) e `sm`. Abas marcadas com `disabled` adotam tokens neutros (`text-disabled` e `cursor-not-allowed`), ignoram cliques e são puladas pela navegação por teclado.
+
+<Canvas of={TabsStories.VariantsAndSizes} />
+
+## Navegação por rotas (`mnvTabLink`)
+
+Quando cada aba representa uma rota distinta da aplicação, utilize `<nav mnvTabList>` isolado (sem `<mnv-tabs>`) com links `a[mnvTabLink]`. Nesse modo, `mnvTabList` aceita `variant` e `size` diretamente e não recebe `role="tablist"`, preservando a semântica nativa de links com `[active]` (`aria-current="page"`) e `[disabled]` sem acoplamento a um roteador específico. No Storybook abaixo, a troca de rota é simulada localmente em memória (em aplicações reais, combine com `routerLink` e `routerLinkActive`).
+
+<Canvas of={TabsStories.RouteNavigation} />
+
+## Propriedades
+
+<Canvas of={TabsStories.Playground} />
+<Controls of={TabsStories.Playground} />
+
+## Acessibilidade
+
+- Em `<mnv-tabs>`, `<mnv-tab-list>` aplica `role="tablist"` e `aria-orientation="horizontal"`, aceitando `aria-label` descritivo.
+- Cada `button[mnvTab]` define `type="button"`, `role="tab"`, `aria-selected`, `aria-controls` vinculado ao `id` do painel correspondente, `aria-disabled` quando desabilitado e foco móvel por `tabindex` (`0` na aba ativa e `-1` nas demais).
+- A navegação por teclado na lista de abas suporta `ArrowLeft`, `ArrowRight`, `Home` e `End`, pulando abas desabilitadas com retorno circular entre as extremidades.
+- Cada `[mnvTabPanel]` recebe `role="tabpanel"`, `aria-labelledby` apontando para o botão da aba, `[hidden]` quando inativo e `tabindex="0"` quando ativo para permitir acesso direto ao conteúdo via `Tab`.
+- Em `<nav mnvTabList>`, os links `a[mnvTabLink]` utilizam `aria-current="page"` quando ativos e bloqueiam navegação e cliques quando desabilitados.
+- Todos os itens interativos exibem anel de foco acessível com `focus-visible:focus-ring`.
+
+## Quando não usar
+
+- Para navegação global persistente entre áreas da aplicação: utilize `Sidebar`.
+- Para indicar a trilha hierárquica de páginas aninhadas: utilize `Breadcrumb`.
+- Para alternar páginas de uma listagem ou tabela: utilize `Pagination`.

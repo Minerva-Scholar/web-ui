@@ -119,6 +119,24 @@ export {
 } from './lib/components/breadcrumb';
 export type { MnvBreadcrumbSeparator, MnvBreadcrumbState } from './lib/components/breadcrumb';
 
+export {
+  MNV_TAB_LIST_STATE,
+  MNV_TABS_STATE,
+  MnvTabDirective,
+  MnvTabLinkDirective,
+  MnvTabListComponent,
+  MnvTabPanelDirective,
+  MnvTabsComponent,
+} from './lib/components/tabs';
+export type {
+  MnvTabItemHandle,
+  MnvTabListState,
+  MnvTabsNavigationKey,
+  MnvTabsSize,
+  MnvTabsState,
+  MnvTabsVariant,
+} from './lib/components/tabs';
+
 export { MnvDividerComponent } from './lib/components/divider/divider.component';
 export type { MnvDividerOrientation } from './lib/components/divider/divider.component';
 
