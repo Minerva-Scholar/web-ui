@@ -27,6 +27,18 @@ export type {
   MnvIconButtonVariant,
 } from './lib/components/button';
 
+export {
+  MNV_SEGMENTED_CONTROL,
+  MnvSegmentedControlComponent,
+  MnvSegmentedItemComponent,
+} from './lib/components/segmented-control';
+export type {
+  MnvSegmentedCompareFn,
+  MnvSegmentedControlContext,
+  MnvSegmentedControlSize,
+  MnvSegmentedItemHandle,
+} from './lib/components/segmented-control';
+
 export { MnvTagComponent } from './lib/components/tag/tag.component';
 export type {
   MnvTagAppearance,
