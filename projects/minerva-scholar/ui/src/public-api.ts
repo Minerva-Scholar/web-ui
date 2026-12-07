@@ -161,6 +161,9 @@ export type { MnvTooltipPlacement } from './lib/components/tooltip';
 export { MnvLoaderComponent } from './lib/components/loader/loader.component';
 export type { MnvLoaderSize, MnvLoaderVariant } from './lib/components/loader/loader.component';
 
+export { MnvSkeletonComponent } from './lib/components/skeleton/skeleton.component';
+export type { MnvSkeletonVariant } from './lib/components/skeleton/skeleton.component';
+
 export {
   MNV_TOAST_CONFIG,
   MnvToastContainerComponent,

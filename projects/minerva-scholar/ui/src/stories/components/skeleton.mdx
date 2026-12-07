@@ -1,0 +1,48 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SkeletonStories from './skeleton.stories';
+
+<Meta of={SkeletonStories} />
+
+# Skeleton
+
+Placeholder estrutural `<mnv-skeleton>` para antecipar o layout de textos, cartões, imagens e avatares enquanto os dados reais estão sendo carregados.
+
+## Uso básico
+
+Importe `MnvSkeletonComponent` de `@minerva-scholar/ui` e combine as variantes `circle`, `rect` e `text` para reproduzir a geometria aproximada do conteúdo esperado.
+
+<Canvas of={SkeletonStories.BasicUsage} sourceState="shown" />
+
+## Demonstração prática de carregamento
+
+Clique em **Recarregar** para alternar o cartão real para o estado de carregamento com `<mnv-skeleton>` e revelar novamente os componentes ao concluir.
+
+<Canvas of={SkeletonStories.LoadingExample} />
+
+## Variantes e composição
+
+Use `variant="text"` (padrão) com `lines` para blocos de texto — quando `lines` é maior que `1`, a última linha recebe largura reduzida (`w-3/4`) para simular quebras naturais de parágrafo. Para blocos retangulares (`rect`) ou avatares (`circle`), ajuste as dimensões diretamente via `class` (ex.: `w-48 h-24`, `size-12`).
+
+<Canvas of={SkeletonStories.VariantsAndComposition} />
+
+## Estado estático
+
+Defina `animated` como `false` quando precisar exibir placeholders sem animação de pulso.
+
+<Canvas of={SkeletonStories.StaticWithoutAnimation} />
+
+## Propriedades
+
+<Canvas of={SkeletonStories.Playground} />
+<Controls of={SkeletonStories.Playground} />
+
+## Acessibilidade
+
+- O componente `<mnv-skeleton>` é puramente decorativo e aplica `aria-hidden="true"` no host para não expor placeholders vazios a tecnologias assistivas.
+- Aplique `aria-busy="true"` no contêiner pai enquanto o conteúdo estiver em carregamento (e remova-o quando os dados reais forem renderizados) para sinalizar o estado às tecnologias assistivas.
+- A animação de pulso respeita automaticamente a preferência do sistema para movimento reduzido (`prefers-reduced-motion`).
+
+## Quando não usar
+
+- Para operações sem layout prévio definido ou carregamentos breves de ações isoladas: utilize o `Loader`.
+- Quando ocorrer erro na obtenção dos dados: substitua os skeletons por uma mensagem clara de feedback e opção de recarregamento.
