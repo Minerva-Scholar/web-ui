@@ -46,6 +46,8 @@ const TOOLBAR_ACTION_TEXT = 'Nova disciplina';
 const DEFAULT_PAGE_SIZE = 10;
 const PAGINATED_PAGE_SIZE = 2;
 const SERVER_TOTAL_ITEMS = 25;
+const META_HEADER_CLASS = 'text-right w-32';
+const META_CELL_CLASS = 'font-mono text-right';
 
 @Component({
   imports: [MnvDataTableComponent],
@@ -365,5 +367,36 @@ describe('MnvDataTableComponent', () => {
     expect(getBodyRows(tableHost).length).toBe(1);
     expect(tableHost.textContent).toContain(CUSTOM_EMPTY_TITLE);
     expect(tableHost.textContent).toContain(CUSTOM_EMPTY_DESCRIPTION);
+  });
+
+  it('applies columnDef meta headerClass and cellClass to th and td via cn()', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.columns.set([
+      COLUMN_HELPER.accessor('code', {
+        header: 'Código',
+        meta: {
+          headerClass: META_HEADER_CLASS,
+          cellClass: META_CELL_CLASS,
+        },
+      }),
+      COLUMN_HELPER.accessor('name', { header: 'Disciplina' }),
+    ]);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const headers = Array.from(tableHost.querySelectorAll('thead th')) as HTMLElement[];
+    const firstRowCells = Array.from(
+      getBodyRows(tableHost)[0].querySelectorAll('td'),
+    ) as HTMLElement[];
+
+    expect(headers[0].className).toContain('text-right');
+    expect(headers[0].className).toContain('w-32');
+    expect(headers[0].className).toContain('px-3');
+    expect(headers[1].className).not.toContain('text-right');
+
+    expect(firstRowCells[0].className).toContain('font-mono');
+    expect(firstRowCells[0].className).toContain('text-right');
+    expect(firstRowCells[0].className).toContain('px-3');
+    expect(firstRowCells[1].className).not.toContain('font-mono');
   });
 });

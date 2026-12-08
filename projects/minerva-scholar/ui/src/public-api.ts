@@ -148,6 +148,7 @@ export {
 } from './lib/components/data-table';
 export type {
   MnvDataTableColumnDef,
+  MnvDataTableColumnMeta,
   MnvDataTableFeatures,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,

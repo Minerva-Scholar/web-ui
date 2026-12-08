@@ -24,6 +24,11 @@ import {
   tableFeatures,
 } from '@tanstack/angular-table';
 
+export interface MnvDataTableColumnMeta {
+  readonly headerClass?: string;
+  readonly cellClass?: string;
+}
+
 export const MNV_DATA_TABLE_FEATURES = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,
@@ -44,6 +49,7 @@ export const MNV_DATA_TABLE_FEATURES = tableFeatures({
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(),
   rowSelectionFeature,
+  columnMeta: {} as MnvDataTableColumnMeta,
 });
 
 export type MnvDataTableFeatures = typeof MNV_DATA_TABLE_FEATURES;
