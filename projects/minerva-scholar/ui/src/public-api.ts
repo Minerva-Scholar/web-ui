@@ -11,9 +11,6 @@ export type { MnvBreakpoint } from './lib/utils/breakpoints';
 export { MNV_THEME_CONFIG, MnvThemeService, provideMnvTheme } from './lib/utils/theme';
 export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/theme';
 
-export { MnvGridDirective } from './lib/layout/grid.directive';
-export type { MnvGridGap } from './lib/layout/grid.directive';
-
 export { MnvPageComponent, MnvPageContainerDirective } from './lib/components/page';
 export type { MnvPageSize } from './lib/components/page';
 

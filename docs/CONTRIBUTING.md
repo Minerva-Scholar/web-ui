@@ -7,16 +7,15 @@ Este documento define as convenções obrigatórias para criar componentes, dire
 ## 1. Estrutura de Arquivos e Exports
 
 - **Localização do código:** `projects/minerva-scholar/ui/src/lib/`
-  - `components/<nome>/` — componentes e diretivas de UI (ex.: `button/`, `input/`, `checkbox/`).
-  - `layout/` — diretivas estruturais de layout (ex.: `mnvGrid`).
-  - `utils/` — funções auxiliares puras (ex.: `cn`).
+  - `components/<nome>/` — componentes e diretivas de UI (ex.: `button/`, `input/`, `page/`).
+  - `utils/` — funções e serviços auxiliares (ex.: `cn`, `breakpoints`, `theme`).
 - **Arquivos por componente:**
   - `<nome>.component.ts` ou `<nome>.directive.ts` (template inline até ~25 linhas; separar em `.html` quando ultrapassar).
   - `<nome>.spec.ts` co-localizado.
   - `index.ts` local apenas quando o diretório exportar múltiplos subcomponentes/tipos.
   - **Não** criar `.component.css` por componente.
 - **Entry point único:** toda API pública deve ser reexportada em `projects/minerva-scholar/ui/src/public-api.ts`.
-- **Stories e documentação:** centralizadas em `projects/minerva-scholar/ui/src/stories/` (`foundations/`, `layout/`, `components/`).
+- **Stories e documentação:** centralizadas em `projects/minerva-scholar/ui/src/stories/` (`foundations/`, `components/`, `utilities/`).
 
 ---
 
@@ -52,6 +51,7 @@ Este documento define as convenções obrigatórias para criar componentes, dire
 ## 4. Documentação no Storybook (Híbrida: CSF v3 + MDX em `pt-BR`)
 
 - **Ordenação da sidebar:** `Introduction` → `Foundations` (`Colors`, `Typography`, `Grid & Spacing` [`Spacing`, `Grid`], `Borders & Elevation` [`Borders`, `Elevation`]) → `Components` (`Forms & Inputs`, `Actions`, `Content`, `Feedback`, `Overlay`, `Page building`) → `Utilities` → `Pages` → `Legacy`.
+- **Separação entre `Foundations` e API pública:** `Foundations` documenta exclusivamente teoria, escalas visuais e tokens conceituais — nunca componentes ou diretivas reais exportadas em `public-api.ts`. Tudo o que é exportado pela API pública deve ser documentado em `Components` ou `Utilities`.
 - **Código limpo, documentação no Storybook:** não usar Compodoc nem JSDoc obrigatório no código `.ts`; a documentação oficial em `pt-BR` vive nos arquivos da pasta `stories/`.
 - **Estrutura por componente (`src/stories/components/`):**
   - **`<nome>.stories.ts` (CSF v3):**
