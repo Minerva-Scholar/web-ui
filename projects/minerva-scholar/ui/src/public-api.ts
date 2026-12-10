@@ -14,7 +14,7 @@ export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/the
 export { MnvGridDirective } from './lib/layout/grid.directive';
 export type { MnvGridGap } from './lib/layout/grid.directive';
 
-export { MnvPageContainerDirective } from './lib/components/page';
+export { MnvPageComponent, MnvPageContainerDirective } from './lib/components/page';
 export type { MnvPageSize } from './lib/components/page';
 
 export { MnvIconComponent } from './lib/components/icon/icon.component';
