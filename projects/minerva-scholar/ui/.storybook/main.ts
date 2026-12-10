@@ -61,6 +61,8 @@ export default defineMain({
     '../src/stories/components/drawer.stories.ts',
     '../src/stories/components/sidebar.mdx',
     '../src/stories/components/sidebar.stories.ts',
+    '../src/stories/components/page.mdx',
+    '../src/stories/components/page.stories.ts',
     '../src/stories/components/breadcrumb.mdx',
     '../src/stories/components/breadcrumb.stories.ts',
     '../src/stories/components/tabs.mdx',
