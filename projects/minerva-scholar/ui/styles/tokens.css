@@ -42,6 +42,11 @@
   --mnv-breakpoint-lg: 64rem;  /* 1024px — desktop */
   --mnv-breakpoint-xl: 80rem;  /* 1280px */
 
+  /* Larguras máximas de página */
+  --mnv-container-narrow: 48rem;   /* 768px — formulários, configurações e leitura */
+  --mnv-container-default: 72rem;  /* 1152px — páginas padrão, home e listagens comuns */
+  --mnv-container-wide: 90rem;     /* 1440px — tabelas densas e dashboards amplos */
+
   /* Base Monocromática Cinza — Light */
   --mnv-bg: #fafafa;
   --mnv-surface: #ffffff;
