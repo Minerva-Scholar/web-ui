@@ -1,5 +1,5 @@
-import { Directive } from '@angular/core';
-import { NgpMenuTrigger } from 'ng-primitives/menu';
+import { computed, Directive } from '@angular/core';
+import { injectMenuTriggerState, NgpMenuTrigger } from 'ng-primitives/menu';
 
 export type MnvMenuPlacement =
   | 'top'
@@ -25,4 +25,8 @@ export type MnvMenuPlacement =
     },
   ],
 })
-export class MnvMenuTriggerDirective {}
+export class MnvMenuTriggerDirective {
+  private readonly triggerState = injectMenuTriggerState();
+
+  readonly open = computed(() => this.triggerState().open());
+}

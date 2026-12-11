@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, Directive, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MnvButtonComponent, MnvIconButtonComponent } from '../button';
 import {
@@ -12,6 +13,7 @@ import {
   MnvMenuTriggerDirective,
   MnvSubmenuTriggerDirective,
 } from './index';
+import { MNV_MENU_ITEM_SELECTED } from './menu.tokens';
 
 const TRIGGER_LABEL = 'Ações da turma';
 const ICON_TRIGGER_LABEL = 'Mais ações';
@@ -150,6 +152,58 @@ class IconTriggerHostComponent {
   readonly onDuplicate = vi.fn();
 }
 
+const selectionHandler = vi.fn();
+
+@Directive({
+  selector: '[selectionProbe]',
+  providers: [{ provide: MNV_MENU_ITEM_SELECTED, useValue: () => selectionHandler() }],
+})
+class SelectionProbeDirective {}
+
+@Component({
+  imports: [
+    MnvButtonComponent,
+    MnvMenuComponent,
+    MnvMenuItemComponent,
+    MnvMenuTriggerDirective,
+    MnvSubmenuTriggerDirective,
+    SelectionProbeDirective,
+  ],
+  template: `
+    <button
+      mnvButton
+      selectionProbe
+      data-testid="selection-trigger"
+      [mnvMenuTrigger]="selectionMenu"
+    >
+      ${TRIGGER_LABEL}
+    </button>
+
+    <ng-template #selectionMenu>
+      <mnv-menu>
+        <button mnvMenuItem data-testid="selection-item">${EDIT_LABEL}</button>
+        <button mnvMenuItem data-testid="selection-disabled-item" disabled>
+          ${ARCHIVE_LABEL}
+        </button>
+        <button
+          mnvMenuItem
+          data-testid="selection-submenu-item"
+          [mnvSubmenuTrigger]="selectionSubmenu"
+        >
+          ${EXPORT_LABEL}
+        </button>
+      </mnv-menu>
+    </ng-template>
+
+    <ng-template #selectionSubmenu>
+      <mnv-menu>
+        <button mnvMenuItem data-testid="selection-nested-item">${EXPORT_PDF_LABEL}</button>
+      </mnv-menu>
+    </ng-template>
+  `,
+})
+class SelectionHostComponent {}
+
 async function settle(fixture: ComponentFixture<unknown>): Promise<void> {
   fixture.detectChanges();
   await fixture.whenStable();
@@ -179,6 +233,7 @@ describe('MnvMenu', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
     document.body.querySelectorAll('mnv-menu').forEach((element) => element.remove());
+    selectionHandler.mockClear();
   });
 
   describe('trigger', () => {
@@ -454,6 +509,54 @@ describe('MnvMenu', () => {
 
       expect(getByTestId('edit-item').querySelector('i.ph-caret-right')).toBeNull();
       expect(getByTestId('edit-item').hasAttribute('aria-haspopup')).toBe(false);
+    });
+  });
+
+  describe('trigger integration', () => {
+    function getTriggerDirective(
+      fixture: ComponentFixture<SelectionHostComponent>,
+    ): MnvMenuTriggerDirective {
+      return fixture.debugElement
+        .query(By.directive(MnvMenuTriggerDirective))
+        .injector.get(MnvMenuTriggerDirective);
+    }
+
+    it('exposes the open state of the menu', async () => {
+      const fixture = TestBed.createComponent(SelectionHostComponent);
+      await settle(fixture);
+
+      const directive = getTriggerDirective(fixture);
+      expect(directive.open()).toBe(false);
+
+      getByTestId<HTMLButtonElement>('selection-trigger').click();
+      await settle(fixture);
+      expect(directive.open()).toBe(true);
+
+      getByTestId<HTMLButtonElement>('selection-trigger').click();
+      await settle(fixture);
+      expect(directive.open()).toBe(false);
+    });
+
+    it('notifies the trigger context when an item is selected, including inside submenus', async () => {
+      const fixture = TestBed.createComponent(SelectionHostComponent);
+      await settle(fixture);
+
+      getByTestId<HTMLButtonElement>('selection-trigger').click();
+      await settle(fixture);
+      getByTestId<HTMLButtonElement>('selection-disabled-item').click();
+      getByTestId<HTMLButtonElement>('selection-submenu-item').click();
+      await settle(fixture);
+      expect(selectionHandler).not.toHaveBeenCalled();
+
+      getByTestId<HTMLButtonElement>('selection-nested-item').click();
+      await settle(fixture);
+      expect(selectionHandler).toHaveBeenCalledTimes(1);
+
+      getByTestId<HTMLButtonElement>('selection-trigger').click();
+      await settle(fixture);
+      getByTestId<HTMLButtonElement>('selection-item').click();
+      await settle(fixture);
+      expect(selectionHandler).toHaveBeenCalledTimes(2);
     });
   });
 });

@@ -28,6 +28,7 @@ Cada item aceita `icon` (o mesmo nome aceito pelo componente `Icon`), exibido à
 Aplique `[mnvSubmenuTrigger]` em um item apontando para outro `<ng-template>` com um `<mnv-menu>` aninhado: o item exibe uma seta à direita, abre o submenu ao passar o mouse, ao clicar ou com a seta para a direita, e respeita o `disabled` do item. Evite mais de um nível de aninhamento.
 
 - Em linhas de tabela e cards, use um `button[mnvIconButton]` com `aria-label` descritivo (por exemplo, "Mais ações") e `placement="bottom-end"` para alinhar o menu à borda direita do gatilho.
+- Na **Sidebar**, aplique `[mnvMenuTrigger]` diretamente em `button[mnvSidebarItem]` ou `button[mnvSidebarProfile]` com `placement="right-start"` ou `placement="right-end"`: a barra integra o menu ao drawer mobile, ao tooltip compacto e à tecla `Esc`.
 - Use `a[mnvMenuItem]` quando o item levar a outra página ou endereço: o elemento continua sendo um link comum, aceitando `href`, `target` ou a diretiva `routerLink` da própria aplicação.
 - `mnv-menu`, `mnvMenuItem`, `mnv-menu-label` e `mnv-menu-separator` aceitam `class` para classes Tailwind adicionais (por exemplo, `class="min-w-64"` no `mnv-menu`).
 

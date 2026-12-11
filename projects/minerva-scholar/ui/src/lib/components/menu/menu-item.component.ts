@@ -10,6 +10,7 @@ import {
 import { NgpMenuItem, NgpMenuItemShortcut, NgpSubmenuTrigger } from 'ng-primitives/menu';
 import { cn } from '../../utils/cn';
 import { MnvIconComponent } from '../icon/icon.component';
+import { MNV_MENU_ITEM_SELECTED } from './menu.tokens';
 
 export type MnvMenuItemVariant = 'default' | 'destructive';
 
@@ -43,6 +44,7 @@ const SHORTCUT_BASE_CLASSES = 'ml-auto pl-default shrink-0 font-sans text-xs';
     '[class]': 'hostClass()',
     '[attr.type]': 'hostType',
     '[attr.data-variant]': 'variant()',
+    '(click)': 'onClick()',
   },
   template: `
     @if (icon(); as iconName) {
@@ -60,6 +62,7 @@ const SHORTCUT_BASE_CLASSES = 'ml-auto pl-default shrink-0 font-sans text-xs';
 export class MnvMenuItemComponent {
   private readonly menuItem = inject(NgpMenuItem);
   private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly notifySelected = inject(MNV_MENU_ITEM_SELECTED, { optional: true });
 
   readonly icon = input<string | undefined>(undefined);
   readonly shortcut = input<string | undefined>(undefined);
@@ -93,6 +96,12 @@ export class MnvMenuItemComponent {
 
   constructor() {
     this.registerDisabledClickGuard();
+  }
+
+  protected onClick(): void {
+    if (!this.isDisabled() && !this.hasSubmenu) {
+      this.notifySelected?.();
+    }
   }
 
   private registerDisabledClickGuard(): void {

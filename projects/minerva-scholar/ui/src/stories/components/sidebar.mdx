@@ -5,23 +5,25 @@ import * as SidebarStories from './sidebar.stories';
 
 # Sidebar
 
-Barra lateral de navegação composta por `mnv-sidebar`, controles contextuais (`mnv-sidebar-control`), grupos de itens (`mnv-sidebar-group`), itens interativos (`mnvSidebarItem` em `<a>` ou `<button>`), rodapé (`mnv-sidebar-footer`) e perfil de usuário (`mnv-sidebar-profile`).
+Barra lateral de navegação composta por `mnv-sidebar`, controles contextuais (`mnv-sidebar-control`), grupos de itens (`mnv-sidebar-group`), itens interativos (`mnvSidebarItem` em `<a>` ou `<button>`), rodapé (`mnv-sidebar-footer`) e perfil de usuário (`mnv-sidebar-profile` estático ou `button[mnvSidebarProfile]` interativo).
 
 ## Uso básico
 
 Importe os componentes do conjunto em `@minerva-scholar/ui`, configure o cabeçalho unificado com `title` e as propriedades de avatar (`avatarIcon`, `avatarName`, `avatarSrc` e `avatarShape`), e combine controles como busca ou seletores com grupos de navegação e perfil no rodapé.
 
+Para ações secundárias que não cabem como itens de navegação, como as opções da conta ou um item **Mais opções**, aplique o gatilho do **Menu** (`[mnvMenuTrigger]`) em `button[mnvSidebarProfile]` ou em `button[mnvSidebarItem]`. Prefira `placement="right-end"` no perfil do rodapé e `placement="right-start"` nos itens, para que o menu abra ao lado da barra sem cobrir a navegação. Itens e perfil com menu exibem uma seta para o lado enquanto a barra está expandida, indicando que abrem opções.
+
 <Canvas of={SidebarStories.BasicUsage} sourceState="shown" />
 
 ## Desktop, controles e modo colapsado
 
-Com `mode="desktop"`, a barra permanece fixa ao lado do conteúdo com transição suave de largura e pode ser recolhida via `[collapsed]="true"` ou pelo botão de recolher à direita do cabeçalho quando `collapsible` está habilitado. No modo compacto, o avatar permanece visível no topo e o botão de expandir fica oculto sob ele (revelado ao passar o cursor ou focar via teclado); `mnv-sidebar-control` recolhe seu conteúdo exibindo um botão de ícone que expande a barra ao clicar, grupos recolhíveis exibem divisores sutis e o perfil (`mnv-sidebar-profile`) com os itens do rodapé reduzem para sua forma compacta com tooltip informativo.
+Com `mode="desktop"`, a barra permanece fixa ao lado do conteúdo com transição suave de largura e pode ser recolhida via `[collapsed]="true"` ou pelo botão de recolher à direita do cabeçalho quando `collapsible` está habilitado. No modo compacto, o avatar permanece visível no topo e o botão de expandir fica oculto sob ele (revelado ao passar o cursor ou focar via teclado); `mnv-sidebar-control` recolhe seu conteúdo exibindo um botão de ícone que expande a barra ao clicar, grupos recolhíveis exibem divisores sutis e o perfil (`mnv-sidebar-profile`) com os itens do rodapé reduzem para sua forma compacta com tooltip informativo. Itens e perfil com menu continuam funcionando no modo compacto, e o tooltip some enquanto o menu está aberto.
 
 <Canvas of={SidebarStories.DesktopAndCollapsed} />
 
 ## Navegação mobile e tablet
 
-Com `mode="responsive"` (padrão), os pontos de quebra seguem os tokens responsivos do Design System (`md` e `lg`): abaixo de `md` (mobile), o componente renderiza uma barra superior com botão de menu à esquerda, o bloco fixo de marca (`avatar` + `title`) ao lado e o conteúdo de `mnv-sidebar-footer` em formato compacto à direita enquanto o drawer está fechado; entre `md` e `lg` (tablet), a barra lateral permanece visível e inicia recolhida automaticamente quando `collapsible` está ativo, podendo ser expandida manualmente; a partir de `lg` (desktop), exibe a barra lateral expandida por padrão. Ao abrir o menu no modo mobile (`mode="mobile"` ou abaixo de `md`), o drawer desliza suavemente com backdrop, botão de fechamento, rodapé expandido no interior, fechamento automático ao clicar em um item (`closeOnClick`) e suporte à tecla `Esc`.
+Com `mode="responsive"` (padrão), os pontos de quebra seguem os tokens responsivos do Design System (`md` e `lg`): abaixo de `md` (mobile), o componente renderiza uma barra superior com botão de menu à esquerda, o bloco fixo de marca (`avatar` + `title`) ao lado e o conteúdo de `mnv-sidebar-footer` em formato compacto à direita enquanto o drawer está fechado; entre `md` e `lg` (tablet), a barra lateral permanece visível e inicia recolhida automaticamente quando `collapsible` está ativo, podendo ser expandida manualmente; a partir de `lg` (desktop), exibe a barra lateral expandida por padrão. Ao abrir o menu no modo mobile (`mode="mobile"` ou abaixo de `md`), o drawer desliza suavemente com backdrop, botão de fechamento, rodapé expandido no interior, fechamento automático ao clicar em um item (`closeOnClick`) e suporte à tecla `Esc`. Na barra superior mobile, prefira `placement="bottom-end"` no perfil e `placement="bottom-start"` nos itens com menu. Um item com menu não fecha o drawer ao ser clicado: o drawer fecha quando uma opção do menu é escolhida, respeitando o `closeOnClick` do item, e o `Esc` pressionado com o menu aberto fecha apenas o menu.
 
 <Canvas of={SidebarStories.MobileNavbar} />
 
@@ -41,9 +43,11 @@ Abra a story **Playground** na barra lateral para testar a simulação em tela c
 - No modo compacto, os rótulos dos itens e os detalhes de `mnv-sidebar-profile` permanecem acessíveis para tecnologias assistivas e são exibidos via tooltip (`MnvTooltipDirective`, posicionado à direita na barra lateral e abaixo na barra superior mobile) ao passar o cursor ou focar via teclado.
 - Botões compactos de `mnv-sidebar-control` aplicam `aria-label` e exibem tooltip à direita a partir de `label`.
 - Itens desabilitados (`disabled`) assumem tokens neutros e têm cliques bloqueados.
+- Itens e perfis com menu recebem `aria-haspopup="true"` e `aria-expanded`; ao fechar o menu, o foco retorna ao gatilho. Use `button[mnvSidebarProfile]` apenas quando o perfil abrir um menu, mantendo `mnv-sidebar-profile` para exibição estática.
 
 ## Quando não usar
 
 - Para alternar apenas entre poucas visões dentro de uma mesma página ou seção: utilize abas (`Tabs`) ou navegação segmentada.
 - Para ações pontuais em barras de ferramentas ou cabeçalhos de tabela: utilize `Button` ou `Icon Button`.
+- Para esconder destinos principais de navegação dentro de um menu: mantenha-os como itens visíveis e reserve o **Menu** para ações secundárias.
 - Para exibir conteúdo contextual temporário de edição ou detalhes sem relação com a navegação global: utilize um `Dialog` ou painel lateral dedicado.

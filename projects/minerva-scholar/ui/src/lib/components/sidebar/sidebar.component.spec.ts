@@ -1,9 +1,10 @@
 import { ApplicationRef, Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getMnvMinWidthQuery } from '../../utils/breakpoints';
 import { MnvAvatarShape } from '../avatar/avatar.component';
 import { MnvInputDirective } from '../input';
+import { MnvMenuComponent, MnvMenuItemComponent, MnvMenuTriggerDirective } from '../menu';
 import {
   MnvSidebarComponent,
   MnvSidebarControlComponent,
@@ -50,6 +51,10 @@ const DESKTOP_MEDIA_QUERY = getMnvMinWidthQuery('lg');
 const TOOLTIP_SHOW_DELAY_MS = 200;
 const TOOLTIP_PLACEMENT_RIGHT = 'right';
 const TOOLTIP_PLACEMENT_BOTTOM = 'bottom';
+const MORE_ITEM_LABEL = 'Mais opções';
+const HELP_MENU_LABEL = 'Central de ajuda';
+const MENU_SETTLE_TIMEOUT_MS = 20;
+const TOOLTIP_WAIT_MS = TOOLTIP_SHOW_DELAY_MS + 50;
 
 function flushViews(): void {
   TestBed.inject(ApplicationRef).tick();
@@ -803,5 +808,201 @@ describe('MnvSidebarComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.collapsed()).toBe(false);
     expect(asideEl.className).not.toContain('cursor-e-resize');
+  });
+});
+
+@Component({
+  imports: [
+    MnvSidebarComponent,
+    MnvSidebarItemComponent,
+    MnvSidebarFooterComponent,
+    MnvSidebarProfileComponent,
+    MnvMenuComponent,
+    MnvMenuItemComponent,
+    MnvMenuTriggerDirective,
+  ],
+  template: `
+    <mnv-sidebar
+      [mode]="mode()"
+      [(collapsed)]="collapsed"
+      [(mobileOpen)]="mobileOpen"
+      [title]="title"
+    >
+      <button
+        mnvSidebarItem
+        icon="dots-three"
+        data-testid="more-item"
+        placement="right-start"
+        [closeOnClick]="closeOnClick()"
+        [mnvMenuTrigger]="moreMenu"
+      >
+        {{ moreLabel }}
+      </button>
+
+      <mnv-sidebar-footer>
+        <button
+          mnvSidebarProfile
+          data-testid="profile-trigger"
+          placement="right-end"
+          [name]="profileName"
+          [subtitle]="profileSubtitle"
+          [mnvMenuTrigger]="accountMenu"
+        ></button>
+      </mnv-sidebar-footer>
+    </mnv-sidebar>
+
+    <ng-template #moreMenu>
+      <mnv-menu data-testid="more-menu">
+        <button mnvMenuItem data-testid="help-menu-item">{{ helpLabel }}</button>
+      </mnv-menu>
+    </ng-template>
+
+    <ng-template #accountMenu>
+      <mnv-menu data-testid="account-menu">
+        <button mnvMenuItem data-testid="sign-out-menu-item">{{ signOutLabel }}</button>
+      </mnv-menu>
+    </ng-template>
+  `,
+})
+class SidebarMenuHostComponent {
+  readonly title = SIDEBAR_TITLE;
+  readonly moreLabel = MORE_ITEM_LABEL;
+  readonly helpLabel = HELP_MENU_LABEL;
+  readonly signOutLabel = FOOTER_SIGN_OUT_LABEL;
+  readonly profileName = PROFILE_NAME;
+  readonly profileSubtitle = PROFILE_SUBTITLE;
+
+  readonly mode = signal<MnvSidebarMode>('mobile');
+  readonly collapsed = signal(false);
+  readonly mobileOpen = signal(true);
+  readonly closeOnClick = signal(true);
+}
+
+async function settleMenu(fixture: ComponentFixture<unknown>): Promise<void> {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  await new Promise((resolve) => setTimeout(resolve, MENU_SETTLE_TIMEOUT_MS));
+  fixture.detectChanges();
+}
+
+function queryByTestId<T extends HTMLElement>(testId: string): T | null {
+  return document.body.querySelector<T>(`[data-testid="${testId}"]`);
+}
+
+async function clickAndSettle(fixture: ComponentFixture<unknown>, testId: string): Promise<void> {
+  queryByTestId<HTMLButtonElement>(testId)?.click();
+  await settleMenu(fixture);
+}
+
+describe('MnvSidebar with floating menus', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    document.body.querySelectorAll('mnv-menu, [role="tooltip"]').forEach((el) => el.remove());
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the mobile drawer open while an item opens its menu and closes it after a selection', async () => {
+    const fixture = TestBed.createComponent(SidebarMenuHostComponent);
+    await settleMenu(fixture);
+
+    await clickAndSettle(fixture, 'more-item');
+    expect(queryByTestId('more-menu')).not.toBeNull();
+    expect(fixture.componentInstance.mobileOpen()).toBe(true);
+
+    await clickAndSettle(fixture, 'help-menu-item');
+    expect(queryByTestId('more-menu')).toBeNull();
+    expect(fixture.componentInstance.mobileOpen()).toBe(false);
+  });
+
+  it('respects closeOnClick of the trigger item when a menu item is selected', async () => {
+    const fixture = TestBed.createComponent(SidebarMenuHostComponent);
+    fixture.componentInstance.closeOnClick.set(false);
+    await settleMenu(fixture);
+
+    await clickAndSettle(fixture, 'more-item');
+    await clickAndSettle(fixture, 'help-menu-item');
+
+    expect(queryByTestId('more-menu')).toBeNull();
+    expect(fixture.componentInstance.mobileOpen()).toBe(true);
+  });
+
+  it('closes only the menu on Escape pressed inside it and the drawer on Escape from the page', async () => {
+    const fixture = TestBed.createComponent(SidebarMenuHostComponent);
+    await settleMenu(fixture);
+
+    await clickAndSettle(fixture, 'more-item');
+    queryByTestId('help-menu-item')?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await settleMenu(fixture);
+
+    expect(queryByTestId('more-menu')).toBeNull();
+    expect(fixture.componentInstance.mobileOpen()).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await settleMenu(fixture);
+    expect(fixture.componentInstance.mobileOpen()).toBe(false);
+  });
+
+  it('closes the mobile drawer when an account menu item is selected from the profile', async () => {
+    const fixture = TestBed.createComponent(SidebarMenuHostComponent);
+    await settleMenu(fixture);
+
+    await clickAndSettle(fixture, 'profile-trigger');
+    expect(queryByTestId('account-menu')).not.toBeNull();
+    expect(fixture.componentInstance.mobileOpen()).toBe(true);
+
+    await clickAndSettle(fixture, 'sign-out-menu-item');
+    expect(fixture.componentInstance.mobileOpen()).toBe(false);
+  });
+
+  it('renders button[mnvSidebarProfile] and menu items with a caret only when expanded', async () => {
+    const fixture = TestBed.createComponent(SidebarMenuHostComponent);
+    fixture.componentInstance.mode.set('desktop');
+    await settleMenu(fixture);
+
+    const profile = queryByTestId<HTMLButtonElement>('profile-trigger') as HTMLButtonElement;
+    expect(profile.getAttribute('type')).toBe('button');
+    expect(profile.getAttribute('aria-haspopup')).toBe('true');
+    expect(profile.className).toContain('hover:bg-surface-hover');
+    expect(profile.className).toContain('focus-visible:focus-ring');
+    expect(profile.querySelector('i.ph-caret-right')).not.toBeNull();
+
+    const moreItem = queryByTestId<HTMLButtonElement>('more-item') as HTMLButtonElement;
+    expect(moreItem.querySelector('i.ph-caret-right')).not.toBeNull();
+
+    fixture.componentInstance.collapsed.set(true);
+    await settleMenu(fixture);
+    expect(profile.querySelector('i.ph-caret-right')).toBeNull();
+    expect(moreItem.querySelector('i.ph-caret-right')).toBeNull();
+
+    const staticFixture = TestBed.createComponent(SidebarHostComponent);
+    staticFixture.detectChanges();
+    const staticProfile = staticFixture.nativeElement.querySelector(
+      'mnv-sidebar-profile',
+    ) as HTMLElement;
+    expect(staticProfile.className).not.toContain('cursor-pointer');
+    expect(staticProfile.hasAttribute('type')).toBe(false);
+    expect(staticProfile.querySelector('i.ph-caret-right')).toBeNull();
+    expect(
+      staticFixture.nativeElement.querySelector('button[mnvSidebarItem] i.ph-caret-right'),
+    ).toBeNull();
+  });
+
+  it('hides the compact tooltip of an item while its menu is open', async () => {
+    const fixture = TestBed.createComponent(SidebarMenuHostComponent);
+    fixture.componentInstance.mode.set('desktop');
+    fixture.componentInstance.collapsed.set(true);
+    await settleMenu(fixture);
+
+    const moreItem = queryByTestId<HTMLButtonElement>('more-item') as HTMLButtonElement;
+    moreItem.dispatchEvent(new MouseEvent('mouseenter'));
+    await new Promise((resolve) => setTimeout(resolve, TOOLTIP_WAIT_MS));
+    await settleMenu(fixture);
+    expect(getTooltipElement()?.textContent?.trim()).toBe(MORE_ITEM_LABEL);
+
+    await clickAndSettle(fixture, 'more-item');
+    expect(queryByTestId('more-menu')).not.toBeNull();
+    expect(getTooltipElement()).toBeNull();
   });
 });
