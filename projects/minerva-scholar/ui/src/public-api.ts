@@ -158,6 +158,18 @@ export type {
 } from './lib/components/data-table';
 
 export {
+  MnvAccordionComponent,
+  MnvAccordionItemComponent,
+  MnvAccordionTitleDirective,
+} from './lib/components/accordion';
+export type {
+  MnvAccordionHeadingLevel,
+  MnvAccordionType,
+  MnvAccordionValue,
+  MnvAccordionVariant,
+} from './lib/components/accordion';
+
+export {
   MNV_SIDEBAR_FOOTER_CONTEXT,
   MNV_SIDEBAR_STATE,
   MnvSidebarComponent,

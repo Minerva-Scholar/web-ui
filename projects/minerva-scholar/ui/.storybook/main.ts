@@ -75,6 +75,8 @@ export default defineMain({
     '../src/stories/components/divider.stories.ts',
     '../src/stories/components/callout.mdx',
     '../src/stories/components/callout.stories.ts',
+    '../src/stories/components/accordion.mdx',
+    '../src/stories/components/accordion.stories.ts',
     '../src/stories/utilities/theme.mdx',
     '../src/stories/utilities/theme.stories.ts',
     '../src/stories/utilities/checkbox-group-directive.mdx',
