@@ -1,0 +1,45 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as CalloutStories from './callout.stories';
+
+<Meta of={CalloutStories} />
+
+# Callout
+
+Destaque editorial (`<mnv-callout>`) inserido no conteúdo da página para chamar a atenção do leitor para uma nota, dica ou observação complementar ao texto, para sinalizar uma regra ou orientação que não deve ser ignorada (como um prazo ou pré-requisito descrito na própria página) ou para separar visualmente um trecho explicativo sem interromper a leitura. É conteúdo estático: faz parte do texto da página e não comunica o estado do sistema.
+
+## Uso básico
+
+Importe `MnvCalloutComponent` de `@minerva-scholar/ui`, escolha uma `variant` e projete o corpo do destaque. Informe `title` para exibir um título em destaque acima do corpo.
+
+<Canvas of={CalloutStories.BasicUsage} sourceState="shown" />
+
+## Variantes e conteúdo
+
+`variant` aceita `neutral` (padrão), `primary`, `accent`, `info`, `success`, `warning` e `destructive` e define a cor da borda lateral e do ícone.
+
+- Sem `title`, o destaque exibe apenas o corpo projetado.
+- `info`, `success`, `warning` e `destructive` exibem um ícone semântico padrão; `neutral`, `primary` e `accent` não exibem ícone.
+- `icon` aceita o nome de qualquer ícone: substitui o ícone padrão da variante ou adiciona um onde não há.
+
+<Canvas of={CalloutStories.VariantsAndContent} />
+
+## Propriedades
+
+<Canvas of={CalloutStories.Playground} />
+<Controls of={CalloutStories.Playground} />
+
+## Acessibilidade
+
+- `<mnv-callout>` expõe `role="note"`, identificando o trecho como conteúdo complementar ao texto principal.
+- O destaque não é anunciado automaticamente por leitores de tela: ele é lido na ordem natural da página, como o restante do conteúdo.
+- Não recebe foco de teclado e não possui ação de fechar.
+- O ícone é decorativo; o título e o corpo devem transmitir o significado completo, sem depender apenas da cor ou do ícone.
+- O título é exibido em destaque visual, mas não cria um nível de cabeçalho na estrutura da página. Se o trecho precisar aparecer na navegação por cabeçalhos, use um cabeçalho próprio no conteúdo da página.
+- O atributo nativo `title` é limpo do elemento host para evitar tooltips indesejados do navegador.
+
+## Quando não usar
+
+- Para comunicar o estado do sistema ou o resultado de uma ação (erro ao salvar, operação concluída, falha de conexão, sessão expirando): utilize **Alert** (`<mnv-alert>`).
+- Para notificações transitórias que aparecem e somem sozinhas após uma ação: utilize **Toast**.
+- Para rotular status ou categorias curtas de um item: utilize **Tag** (`<mnv-tag>`).
+- Para destacar blocos inteiros de conteúdo estruturado (listas, formulários, tabelas): utilize a estrutura de **Page** e os utilitários de layout, e não um destaque editorial.

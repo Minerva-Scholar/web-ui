@@ -14,6 +14,9 @@ export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/the
 export { MnvPageComponent, MnvPageContainerDirective } from './lib/components/page';
 export type { MnvPageSize } from './lib/components/page';
 
+export { MnvCalloutComponent } from './lib/components/callout/callout.component';
+export type { MnvCalloutVariant } from './lib/components/callout/callout.component';
+
 export { MnvIconComponent } from './lib/components/icon/icon.component';
 export type { MnvIconSize, MnvIconWeight } from './lib/components/icon/icon.component';
 
