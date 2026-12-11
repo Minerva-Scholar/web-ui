@@ -170,8 +170,8 @@ describe('MnvButtonComponent', () => {
       ghost: [
         'bg-transparent',
         'text-foreground',
-        'hover:bg-surface-hover',
-        'active:bg-surface-hover',
+        'hover:bg-foreground/10',
+        'active:bg-foreground/10',
         'focus-visible:focus-ring',
       ],
       destructive: [

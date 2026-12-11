@@ -31,7 +31,7 @@ const BUTTON_VARIANT_CLASSES: Record<MnvButtonVariant, string> = {
     'bg-surface text-foreground border border-default hover:bg-surface-hover hover:border-hover active:bg-surface-hover',
   soft: 'bg-primary-soft text-primary-soft-fg border border-transparent hover:bg-primary-soft-hover active:bg-primary-soft-hover',
   ghost:
-    'bg-transparent text-foreground border border-transparent hover:bg-surface-hover active:bg-surface-hover',
+    'bg-transparent text-foreground border border-transparent hover:bg-foreground/10 active:bg-foreground/10',
   destructive:
     'bg-destructive text-destructive-fg border border-transparent hover:bg-destructive-hover active:bg-destructive-hover',
   link: 'bg-transparent text-primary border border-transparent underline-offset-4 hover:underline',
