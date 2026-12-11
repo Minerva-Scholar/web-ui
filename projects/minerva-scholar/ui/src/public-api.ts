@@ -116,6 +116,19 @@ export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/swi
 export { MnvRangeSliderComponent, MnvSliderComponent } from './lib/components/slider';
 export type { MnvRangeSliderValue, MnvSliderDisplayFn } from './lib/components/slider';
 
+export {
+  MNV_STEPPER,
+  MnvStepComponent,
+  MnvStepperComponent,
+  MnvStepperNextDirective,
+  MnvStepperPreviousDirective,
+} from './lib/components/stepper';
+export type {
+  MnvStepperContext,
+  MnvStepperOrientation,
+  MnvStepState,
+} from './lib/components/stepper';
+
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
 export {

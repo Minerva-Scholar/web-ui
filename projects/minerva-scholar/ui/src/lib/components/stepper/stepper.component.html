@@ -1,0 +1,59 @@
+<ol role="list" [class]="listClass()">
+  @for (view of stepViews(); track view.step) {
+    <li [class]="itemClass()" [attr.data-state]="view.state">
+      <button
+        type="button"
+        [id]="view.headerId"
+        [class]="view.headerClass"
+        [disabled]="!view.clickable"
+        [attr.aria-current]="view.active ? 'step' : null"
+        [attr.data-state]="view.state"
+        (click)="goTo(view.index)"
+      >
+        <span [class]="view.indicatorClass" aria-hidden="true">
+          @switch (view.state) {
+            @case ('completed') {
+              <mnv-icon name="check" weight="bold" size="sm" />
+            }
+            @case ('error') {
+              <mnv-icon name="warning" weight="bold" size="sm" />
+            }
+            @default {
+              {{ view.index + 1 }}
+            }
+          }
+        </span>
+        <span class="min-w-0 flex"><span class="sr-only">{{ view.positionText }}</span><span [class]="view.labelClass">{{ view.step.label() }}</span><span class="sr-only">{{ view.stateText }}</span></span>
+      </button>
+
+      @if (isVertical()) {
+        <div [class]="view.connectorClass">
+          <ng-container [ngTemplateOutlet]="panelTemplate" [ngTemplateOutletContext]="{ $implicit: view }" />
+        </div>
+      } @else if (!$last) {
+        <span aria-hidden="true" [class]="view.connectorClass"></span>
+      }
+    </li>
+  }
+</ol>
+
+@if (!isVertical()) {
+  @for (view of stepViews(); track view.step) {
+    <ng-container [ngTemplateOutlet]="panelTemplate" [ngTemplateOutletContext]="{ $implicit: view }" />
+  }
+}
+
+<ng-template #panelTemplate let-view>
+  <div
+    role="region"
+    tabindex="-1"
+    [id]="view.panelId"
+    [attr.aria-labelledby]="view.headerId"
+    [hidden]="!view.active"
+    [class]="view.panelClass"
+  >
+    <ng-container [ngTemplateOutlet]="view.step.content() ?? null" />
+  </div>
+</ng-template>
+
+<ng-content />

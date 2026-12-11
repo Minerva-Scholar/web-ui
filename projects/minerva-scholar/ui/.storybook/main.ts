@@ -31,6 +31,8 @@ export default defineMain({
     '../src/stories/components/switch.stories.ts',
     '../src/stories/components/slider.mdx',
     '../src/stories/components/slider.stories.ts',
+    '../src/stories/components/stepper.mdx',
+    '../src/stories/components/stepper.stories.ts',
     '../src/stories/components/button.mdx',
     '../src/stories/components/button.stories.ts',
     '../src/stories/components/icon-button.mdx',
