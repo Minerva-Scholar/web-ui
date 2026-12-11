@@ -214,6 +214,16 @@ export type {
   MnvDrawerSize,
 } from './lib/components/drawer';
 
+export {
+  MnvMenuComponent,
+  MnvMenuItemComponent,
+  MnvMenuLabelComponent,
+  MnvMenuSeparatorComponent,
+  MnvMenuTriggerDirective,
+  MnvSubmenuTriggerDirective,
+} from './lib/components/menu';
+export type { MnvMenuItemVariant, MnvMenuPlacement } from './lib/components/menu';
+
 export { MnvTooltipDirective } from './lib/components/tooltip';
 export type { MnvTooltipPlacement } from './lib/components/tooltip';
 
