@@ -29,6 +29,8 @@ export default defineMain({
     '../src/stories/components/radio-group.stories.ts',
     '../src/stories/components/switch.mdx',
     '../src/stories/components/switch.stories.ts',
+    '../src/stories/components/slider.mdx',
+    '../src/stories/components/slider.stories.ts',
     '../src/stories/components/button.mdx',
     '../src/stories/components/button.stories.ts',
     '../src/stories/components/icon-button.mdx',

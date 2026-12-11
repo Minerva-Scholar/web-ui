@@ -1,0 +1,46 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SliderStories from './slider.stories';
+
+<Meta of={SliderStories} />
+
+# Slider
+
+Controles deslizantes para escolher um valor numérico aproximado (`<mnv-slider>`) ou um intervalo entre dois valores (`<mnv-range-slider>`) dentro de limites definidos por `min`, `max` e `step`. Indicados quando a percepção relativa importa mais que a precisão — volume, frequência mínima, nível de dificuldade — e para filtrar listas por faixas contínuas, como mensalidade, carga horária ou ano de publicação. Ambos integram-se a formulários reativos (`[formControl]`, `formControlName`), template-driven (`[(ngModel)]`), `mnv-form-field` e binding bidirecional (`[(value)]`).
+
+## Uso básico
+
+Importe `MnvSliderComponent` e `MnvRangeSliderComponent` de `@minerva-scholar/ui` e utilize `<mnv-slider>` com `FormControl<number>` ou `<mnv-range-slider>` com `FormControl<MnvRangeSliderValue>`, sempre com `aria-label`.
+
+<Canvas of={SliderStories.BasicUsage} sourceState="shown" />
+
+## Variantes e estados
+
+- **Slider:** o valor é um `number`; sem valor inicial, o marcador começa em `min`. Valores fora dos limites são ajustados para `min` ou `max` na exibição.
+- **Range:** o valor é a tupla somente leitura `MnvRangeSliderValue` (`readonly [number, number]`) no formato `[mínimo, máximo]`; cada alteração emite uma nova tupla e os marcadores nunca se cruzam. Sem valor inicial, o intervalo ocupa de `min` a `max`.
+- **Valor formatado:** `showValue` exibe o valor ao lado do trilho; `displayWith` recebe uma `MnvSliderDisplayFn` (`(value: number) => string`) que formata esse texto e o valor anunciado por leitores de tela — no range, aplicada a cada extremidade. O texto reserva a largura do valor formatado de `min` e de `max`, então o trilho mantém o mesmo tamanho enquanto o valor muda. `step` aceita decimais (ex.: `0.5` com `displayWith` em horas).
+- **Estados:** em `disabled` (ou com o controle de formulário desabilitado), trilho, marcadores e texto assumem tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) e ignoram mouse, toque e teclado. Dentro de `mnv-form-field`, quando inválido e `touched` ou `dirty`, recebem borda destrutiva e o campo exibe a primeira mensagem de validação (personalizável via `errorMessages`).
+
+<Canvas of={SliderStories.VariantsAndStates} />
+
+## Propriedades
+
+O Playground demonstra `<mnv-slider>`; `<mnv-range-slider>` aceita as mesmas propriedades, com `value` do tipo `MnvRangeSliderValue`.
+
+<Canvas of={SliderStories.Playground} />
+<Controls of={SliderStories.Playground} />
+
+## Acessibilidade
+
+- Informe sempre `aria-label` ou `aria-labelledby`. Dentro de `mnv-form-field`, repita o texto do rótulo em `aria-label` para garantir o nome acessível do marcador.
+- Cada marcador expõe `role="slider"` com `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-disabled` e `aria-invalid`; com `displayWith`, também expõe `aria-valuetext` com o valor formatado.
+- No `<mnv-range-slider>`, o host expõe `role="group"` com o nome informado, e cada marcador é anunciado como o nome do grupo seguido de "valor mínimo" ou "valor máximo".
+- A descrição e a mensagem de erro do `mnv-form-field` são associadas aos marcadores via `aria-describedby`.
+- Teclado: `Seta para a direita` e `Seta para cima` aumentam um passo, `Seta para a esquerda` e `Seta para baixo` diminuem, `Shift` multiplica o passo por dez, `Home` e `End` levam ao mínimo e ao máximo.
+- O foco visível usa `focus-visible:focus-ring` (ou `focus-visible:focus-ring-destructive` quando inválido).
+- O texto de `showValue` é apenas visual; o valor é anunciado pelo próprio marcador.
+
+## Quando não usar
+
+- Para informar valores exatos ou muito amplos (como nota com casas decimais ou número de matrícula): utilize **Input** (`input[mnvInput]` com `type="number"`).
+- Para escolher entre poucas opções discretas e nomeadas: utilize **Segmented Control** ou **Radio Group**.
+- Para ligar ou desligar uma opção: utilize **Switch**.

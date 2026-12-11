@@ -1,0 +1,36 @@
+<div
+  ngpSlider
+  [ngpSliderValue]="currentValue()"
+  [ngpSliderMin]="min()"
+  [ngpSliderMax]="max()"
+  [ngpSliderStep]="step()"
+  [ngpSliderDisabled]="isDisabled()"
+  [class]="rootClass"
+  (ngpSliderValueChange)="onValueChange($event)"
+>
+  <div ngpSliderTrack [class]="trackClass()">
+    <div [class]="railClass()">
+      <div ngpSliderRange [class]="rangeClass()"></div>
+    </div>
+  </div>
+  <span
+    ngpSliderThumb
+    [class]="thumbClass()"
+    [attr.id]="id()"
+    [attr.aria-label]="ariaLabel() ?? null"
+    [attr.aria-labelledby]="ariaLabelledby() ?? null"
+    [attr.aria-describedby]="resolvedDescribedBy()"
+    [attr.aria-valuetext]="ariaValueText()"
+    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+    [attr.aria-disabled]="isDisabled() ? 'true' : null"
+    (blur)="onBlur()"
+  ></span>
+</div>
+@if (showValue()) {
+  <span [class]="valueClass()" aria-hidden="true">
+    @for (sizerText of valueSizerTexts(); track $index) {
+      <span [class]="valueSizerClass">{{ sizerText }}</span>
+    }
+    <span [class]="valueTextClass">{{ formattedValue() }}</span>
+  </span>
+}

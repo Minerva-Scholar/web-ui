@@ -1,0 +1,48 @@
+<div
+  ngpRangeSlider
+  [ngpRangeSliderLow]="low()"
+  [ngpRangeSliderHigh]="high()"
+  [ngpRangeSliderMin]="min()"
+  [ngpRangeSliderMax]="max()"
+  [ngpRangeSliderStep]="step()"
+  [ngpRangeSliderDisabled]="isDisabled()"
+  [class]="rootClass"
+  (ngpRangeSliderLowChange)="onLowChange($event)"
+  (ngpRangeSliderHighChange)="onHighChange($event)"
+>
+  <div ngpRangeSliderTrack [class]="trackClass()">
+    <div [class]="railClass()">
+      <div ngpRangeSliderRange [class]="rangeClass()"></div>
+    </div>
+  </div>
+  <span
+    ngpRangeSliderThumb
+    [class]="thumbClass()"
+    [attr.aria-labelledby]="lowThumbLabelledBy()"
+    [attr.aria-describedby]="resolvedDescribedBy()"
+    [attr.aria-valuetext]="lowAriaValueText()"
+    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+    [attr.aria-disabled]="isDisabled() ? 'true' : null"
+    (blur)="onBlur()"
+  ></span>
+  <span
+    ngpRangeSliderThumb
+    [class]="thumbClass()"
+    [attr.aria-labelledby]="highThumbLabelledBy()"
+    [attr.aria-describedby]="resolvedDescribedBy()"
+    [attr.aria-valuetext]="highAriaValueText()"
+    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+    [attr.aria-disabled]="isDisabled() ? 'true' : null"
+    (blur)="onBlur()"
+  ></span>
+</div>
+<span hidden [id]="lowThumbLabelId()">{{ lowThumbLabel }}</span>
+<span hidden [id]="highThumbLabelId()">{{ highThumbLabel }}</span>
+@if (showValue()) {
+  <span [class]="valueClass()" aria-hidden="true">
+    @for (sizerText of valueSizerTexts(); track $index) {
+      <span [class]="valueSizerClass">{{ sizerText }}</span>
+    }
+    <span [class]="valueTextClass">{{ formattedValue() }}</span>
+  </span>
+}

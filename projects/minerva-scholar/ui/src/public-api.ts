@@ -113,6 +113,9 @@ export type {
 export { MnvSwitchComponent } from './lib/components/switch/switch.component';
 export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/switch/switch.component';
 
+export { MnvRangeSliderComponent, MnvSliderComponent } from './lib/components/slider';
+export type { MnvRangeSliderValue, MnvSliderDisplayFn } from './lib/components/slider';
+
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
 export {
