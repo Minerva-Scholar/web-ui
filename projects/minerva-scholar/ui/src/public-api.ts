@@ -232,3 +232,6 @@ export type {
   MnvSnackbarRecord,
   MnvSnackbarVariant,
 } from './lib/components/snackbar';
+
+export { MnvAlertActionsDirective, MnvAlertComponent } from './lib/components/alert';
+export type { MnvAlertVariant } from './lib/components/alert';

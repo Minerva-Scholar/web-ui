@@ -55,6 +55,8 @@ export default defineMain({
     '../src/stories/components/toast.stories.ts',
     '../src/stories/components/snackbar.mdx',
     '../src/stories/components/snackbar.stories.ts',
+    '../src/stories/components/alert.mdx',
+    '../src/stories/components/alert.stories.ts',
     '../src/stories/components/dialog.mdx',
     '../src/stories/components/dialog.stories.ts',
     '../src/stories/components/drawer.mdx',
