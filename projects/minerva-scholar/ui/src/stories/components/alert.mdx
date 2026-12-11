@@ -1,0 +1,54 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as AlertStories from './alert.stories';
+
+<Meta of={AlertStories} />
+
+# Alert
+
+Mensagem inline (`<mnv-alert>`) que comunica um **estado do sistema** ou o retorno de uma ação no corpo da página e permanece visível enquanto for relevante. Use-o para informar o resultado de uma operação (matrícula confirmada, falha ao importar registros), sinalizar estados que afetam o conteúdo exibido (sincronização em andamento, prazo de lançamento de notas encerrando) ou apresentar erros gerais de um formulário ou página que não pertencem a um campo específico.
+
+## Uso básico
+
+Importe `MnvAlertComponent` de `@minerva-scholar/ui`, escolha a `variant` e projete a descrição como conteúdo. O `title` é opcional.
+
+<Canvas of={AlertStories.BasicUsage} sourceState="shown" />
+
+## Variantes e conteúdo
+
+`variant` aceita `info` (padrão), `success`, `warning` e `destructive`. Cada variante aplica fundo suave, borda sutil na cor do estado e um ícone semântico automático:
+
+- `info` — ícone `info`, para informações contextuais e processos em andamento.
+- `success` — ícone `check-circle`, para confirmar que uma ação foi concluída.
+- `warning` — ícone `warning`, para prazos, riscos ou situações que exigem atenção.
+- `destructive` — ícone `x-circle`, para erros e falhas que impedem o fluxo.
+
+Sem `title`, o alerta exibe apenas a descrição, ideal para mensagens curtas; com `title`, a primeira linha aparece em destaque e a descrição detalha o contexto. Use `icon` para substituir o ícone semântico quando outro símbolo comunicar melhor o contexto; as cores e o papel acessível continuam definidos pela `variant`.
+
+<Canvas of={AlertStories.VariantsAndContent} />
+
+## Ações e fechamento
+
+- **Ações:** marque os elementos com o atributo `mnvAlertActions` (importando `MnvAlertActionsDirective`) para posicioná-los abaixo da descrição. Prefira no máximo duas ações, com `size="sm"`.
+- **Fechamento:** com `dismissible`, o alerta exibe um botão de fechar e emite o evento `dismissed`. **O alerta não se oculta sozinho**: quem o utiliza é responsável por removê-lo, normalmente com `@if` controlado por um `signal`.
+
+<Canvas of={AlertStories.ActionsAndDismiss} />
+
+## Propriedades
+
+<Canvas of={AlertStories.Playground} />
+<Controls of={AlertStories.Playground} />
+
+## Acessibilidade
+
+- Variantes `warning` e `destructive` utilizam `role="alert"`, anunciando a mensagem imediatamente às tecnologias assistivas. Reserve-as para situações que realmente exigem atenção.
+- Variantes `info` e `success` utilizam `role="status"`, anunciando a mensagem sem interromper a leitura atual.
+- Para que o anúncio ocorra, insira o alerta na página no momento em que o estado mudar (ex.: com `@if`); alertas presentes desde o carregamento inicial podem não ser anunciados.
+- O ícone é decorativo; o título e a descrição devem transmitir o significado completo, sem depender apenas da cor.
+- O botão de fechar possui `aria-label="Fechar alerta"`. Ao remover o alerta, mova o foco para um elemento lógico da página caso o foco estivesse no botão.
+
+## Quando não usar
+
+- Para destaques editoriais estáticos dentro do conteúdo (dicas, observações, notas de rodapé de um texto): utilize **Callout** (`Components/Page building/Callout`).
+- Para notificações transitórias disparadas após uma ação, que desaparecem sozinhas: utilize **Toast** (`MnvToastService`).
+- Para erros de validação de um campo específico: exiba a mensagem no **Form Field**.
+- Quando a mensagem exigir confirmação explícita antes de continuar o fluxo: utilize **Dialog**.

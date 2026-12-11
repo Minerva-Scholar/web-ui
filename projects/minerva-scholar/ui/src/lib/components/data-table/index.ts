@@ -6,6 +6,7 @@ export {
 } from './data-table.types';
 export type {
   MnvDataTableColumnDef,
+  MnvDataTableColumnMeta,
   MnvDataTableFeatures,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,

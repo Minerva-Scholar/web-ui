@@ -1,0 +1,53 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as PageStories from './page.stories';
+
+<Meta of={PageStories} />
+
+# Page
+
+Estrutura padrão de página e largura máxima de contêiner para manter consistência visual entre todas as telas da aplicação. Oferece dois níveis de uso sobre os mesmos tokens semânticos de largura:
+
+- `<mnv-page>`: componente estrutural completo com título, descrição, slots opcionais de breadcrumb (`mnvPageBreadcrumb`) e ações (`mnvPageActions`), além de ritmo vertical padronizado para o corpo.
+- `[mnvPageContainer]`: diretiva leve para aplicar apenas largura máxima semântica, centralização horizontal e espaçamento externo responsivo em qualquer elemento (`<section>`, `<main>`, `<div>`), quando a tela precisa de maior liberdade estrutural.
+
+## Perfis de largura (`size`)
+
+- `narrow`: indicado para formulários focados, telas de configuração e páginas de leitura.
+- `default`: padrão para páginas de conteúdo, visões gerais e listagens comuns.
+- `wide`: indicado para tabelas densas com muitas colunas e painéis amplos.
+- `full`: ocupa toda a largura disponível, indicado para grades extensas, mapas ou quadros panorâmicos.
+
+## Uso básico
+
+Importe `MnvPageComponent` de `@minerva-scholar/ui` para montar uma página completa com cabeçalho padronizado, trilha hierárquica e ações principais.
+
+<Canvas of={PageStories.BasicUsage} sourceState="shown" />
+
+## Perfis de largura
+
+Compare os perfis `narrow`, `default`, `wide` e `full` para escolher a largura adequada ao tipo de conteúdo.
+
+<Canvas of={PageStories.Sizes} />
+
+## Uso com diretiva (`[mnvPageContainer]`)
+
+Quando a tela não segue o cabeçalho padrão de `<mnv-page>` (por exemplo, uma tela de entrada, painel customizado ou fluxo em etapas), aplique `MnvPageContainerDirective` diretamente no elemento semântico da página. Use `padded="false"` caso o contêiner pai já forneça o espaçamento externo.
+
+<Canvas of={PageStories.ContainerDirective} />
+
+## Propriedades
+
+<Canvas of={PageStories.Playground} />
+<Controls of={PageStories.Playground} />
+
+## Acessibilidade
+
+- O título informado em `<mnv-page>` é renderizado como `<h1>` dentro de um landmark `<header>`, estabelecendo o cabeçalho principal da página para leitores de tela.
+- O atributo nativo `title` é limpo do elemento host para evitar tooltips indesejados do navegador ao passar o cursor pela tela.
+- Ao usar `[mnvPageContainer]`, prefira aplicá-lo em elementos semânticos como `<section>` ou `<main>`.
+
+## Quando não usar
+
+- Para dividir blocos em colunas responsivas dentro da página: utilize utilitários de grid (`grid`, `grid-cols-*`, `gap-default`).
+- Para navegação lateral persistente da aplicação: utilize `Sidebar`.
+- Para sobreposições laterais ou modais de edição rápida: utilize `Drawer` ou `Dialog`.

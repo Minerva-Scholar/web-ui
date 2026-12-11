@@ -9,7 +9,7 @@ Componente `<mnv-data-table>` para exibição e manipulação de coleções tabu
 
 ## Uso básico
 
-Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/ui`, defina as colunas tipadas e forneça os dados ao componente. A barra de ferramentas aceita ações personalizadas projetadas com o atributo `mnvDataTableActions`.
+Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/ui`, defina as colunas tipadas e forneça os dados ao componente. Cada coluna aceita `meta: { headerClass, cellClass }` (`MnvDataTableColumnMeta`) para aplicar classes utilitárias diretamente em `<th>` e `<td>` (como `font-mono` em metadados ou `text-right` em valores numéricos). A barra de ferramentas aceita ações personalizadas projetadas com o atributo `mnvDataTableActions`.
 
 <Canvas of={DataTableStories.BasicUsage} sourceState="shown" />
 
@@ -34,4 +34,4 @@ Quando `loading` está ativo, a tabela exibe linhas de esqueleto animadas e sina
 ## Quando não usar
 
 - Para conjuntos pequenos de pares chave-valor sem necessidade de ordenação, busca ou seleção: prefira listas descritivas ou cards estruturados.
-- Para layouts de grade puramente visuais: utilize a diretiva `mnvGrid`.
+- Para layouts de grade puramente visuais: utilize utilitários CSS Grid (`grid`, `grid-cols-*`, `gap-default`).

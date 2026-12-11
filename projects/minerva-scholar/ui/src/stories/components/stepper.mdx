@@ -1,0 +1,53 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as StepperStories from './stepper.stories';
+
+<Meta of={StepperStories} />
+
+# Stepper
+
+Assistente de etapas composto por `<mnv-stepper>` e `<mnv-step>` que divide um fluxo longo em passos sequenciais, com indicador de progresso, validação por etapa e botões de navegação. Use-o em formulários extensos que se beneficiam de etapas lógicas (matrícula, cadastro de turma, submissão de documentos), quando a ordem de preenchimento importa e cada etapa precisa ser validada antes da próxima, ou em assistentes de configuração em que o usuário precisa acompanhar o progresso geral.
+
+## Uso básico
+
+Importe `MnvStepperComponent`, `MnvStepComponent`, `MnvStepperNextDirective` e `MnvStepperPreviousDirective` de `@minerva-scholar/ui`, informe o `label` obrigatório de cada `<mnv-step>` e vincule `[(activeIndex)]` (base zero) para controlar ou observar o passo ativo.
+
+<Canvas of={StepperStories.BasicUsage} sourceState="shown" />
+
+## Navegação linear e livre
+
+Por padrão o stepper é linear: informe em `[stepControl]` o `FormGroup` (ou qualquer `AbstractControl`) do passo e, se ele estiver inválido, `mnvStepperNext` mantém o passo atual e marca os campos como tocados, exibindo as mensagens do `mnv-form-field`. Passos sem `stepControl` são sempre válidos. No modo linear, só os cabeçalhos de passos já visitados são clicáveis, sem pular passos inválidos; voltar é sempre permitido. Com `[linear]="false"`, todos os cabeçalhos ficam clicáveis e `mnvStepperNext` avança sem validar. Os estados de cada passo são derivados automaticamente:
+
+- **`current`**: passo ativo, destacado com a cor primária.
+- **`completed`**: passo visitado e válido, com cor primária suave e ícone de confirmação.
+- **`error`**: `stepControl` inválido e tocado, com cor destrutiva e ícone de alerta (prevalece inclusive sobre o passo ativo).
+- **`pending`**: passo ainda não concluído, em tom neutro; cabeçalhos não acionáveis usam o estilo neutro de desabilitado.
+
+`mnvStepperPrevious` fica desabilitado no primeiro passo e `mnvStepperNext`, no último; ambos aceitam `[disabled]` para bloqueios adicionais. Para navegação programática, use uma referência de template (`#stepper` e `stepper.next()`) ou injete `MNV_STEPPER` (tipo `MnvStepperContext`) em componentes posicionados dentro de `<mnv-stepper>`: ele expõe `activeIndex`, `stepCount`, `isFirstStep`, `isLastStep` e os métodos `next()`, `previous()` e `goTo(index)`, que retornam `true` quando a navegação acontece e seguem as mesmas regras de validação.
+
+<Canvas of={StepperStories.LinearAndFreeNavigation} />
+
+## Orientações
+
+`orientation` aceita `horizontal` (padrão) ou `vertical`. Os botões de navegação devem ficar dentro de `<mnv-stepper>`: no fim dele, como rodapé compartilhado exibido abaixo do painel ativo, ou dentro de cada `<mnv-step>`, opção preferível na orientação vertical, em que o conteúdo do passo ativo aparece logo abaixo do seu cabeçalho. Em espaços estreitos, como um **Drawer**, prefira `orientation="vertical"` com os botões de navegação dentro de cada passo e mantenha `Cancelar` e a ação final no `mnv-drawer-footer`.
+
+<Canvas of={StepperStories.Orientations} />
+
+## Propriedades
+
+<Canvas of={StepperStories.Playground} />
+<Controls of={StepperStories.Playground} />
+
+## Acessibilidade
+
+- O cabeçalho é uma lista ordenada (`ol`) de botões nativos, navegáveis com `Tab`.
+- O passo ativo recebe `aria-current="step"`.
+- O nome acessível de cada cabeçalho inclui posição e estado, por exemplo: "Passo 2 de 4: Endereço, concluído". Os estados anunciados são "atual", "concluído", "com erro" e "pendente".
+- Cada painel usa `role="region"` e `aria-labelledby` apontando para o seu cabeçalho. Todos os painéis permanecem no DOM e apenas o ativo fica visível, preservando valores digitados e o estado dos campos.
+- Ao navegar para outro passo, o foco é movido para o painel recém-ativado, permitindo que leitores de tela anunciem a nova etapa. Alterações externas em `activeIndex` não movem o foco.
+- Cabeçalhos não acionáveis ficam desabilitados nativamente, e todos os itens interativos exibem anel de foco (`focus-ring`, ou `focus-ring-destructive` em passos com erro).
+
+## Quando não usar
+
+- Para poucos campos: utilize um único formulário com **Form Field**.
+- Para alternar entre visões de conteúdo sem fluxo sequencial: utilize **Tabs**.
+- Para navegação entre páginas da aplicação: utilize **Sidebar** ou **Breadcrumb**.

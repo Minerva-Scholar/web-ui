@@ -20,6 +20,7 @@ const ICON_BUTTON_LABELLED_BY_ID = 'icon-action-label';
 const ICON_BUTTON_ARIA_ERROR =
   'mnvIconButton requires an aria-label or aria-labelledby attribute for accessibility.';
 const CUSTOM_CLASS = 'tracking-wide shadow-sm';
+const LINK_LABEL_UNDERLINE_CLASS = 'group-hover/mnv-button:underline';
 
 @Component({
   imports: [MnvButtonComponent],
@@ -170,8 +171,8 @@ describe('MnvButtonComponent', () => {
       ghost: [
         'bg-transparent',
         'text-foreground',
-        'hover:bg-surface-hover',
-        'active:bg-surface-hover',
+        'hover:bg-foreground/10',
+        'active:bg-foreground/10',
         'focus-visible:focus-ring',
       ],
       destructive: [
@@ -180,7 +181,7 @@ describe('MnvButtonComponent', () => {
         'hover:bg-destructive-hover',
         'focus-visible:focus-ring-destructive',
       ],
-      link: ['bg-transparent', 'text-primary', 'hover:underline', 'focus-visible:focus-ring'],
+      link: ['group/mnv-button', 'bg-transparent', 'text-primary', 'focus-visible:focus-ring'],
     };
 
     const buttonEl: HTMLButtonElement = fixture.nativeElement.querySelector('button[mnvButton]');
@@ -196,6 +197,33 @@ describe('MnvButtonComponent', () => {
         expect(buttonEl.className).toContain(token);
       }
     }
+  });
+
+  it('underlines only the label of the link variant on hover, never the icons', () => {
+    const fixture = TestBed.createComponent(ButtonHostComponent);
+    fixture.componentInstance.variant.set('link');
+    fixture.componentInstance.leadingIcon.set(LEADING_ICON);
+    fixture.componentInstance.trailingIcon.set(TRAILING_ICON);
+    fixture.detectChanges();
+
+    const buttonEl: HTMLButtonElement = fixture.nativeElement.querySelector('button[mnvButton]');
+    const labelEl = buttonEl.querySelector('span') as HTMLSpanElement;
+
+    expect(buttonEl.className).not.toContain('hover:underline');
+    expect(labelEl.textContent?.trim()).toBe(BUTTON_LABEL);
+    expect(labelEl.className).toContain(LINK_LABEL_UNDERLINE_CLASS);
+    for (const iconEl of Array.from(buttonEl.querySelectorAll('mnv-icon'))) {
+      expect(iconEl.className).not.toContain('underline');
+    }
+
+    fixture.componentInstance.disabled.set(true);
+    fixture.detectChanges();
+    expect(labelEl.className).not.toContain(LINK_LABEL_UNDERLINE_CLASS);
+
+    fixture.componentInstance.disabled.set(false);
+    fixture.componentInstance.variant.set('primary');
+    fixture.detectChanges();
+    expect(labelEl.className).not.toContain(LINK_LABEL_UNDERLINE_CLASS);
   });
 
   it('applies control heights for sm, md and lg sizes', () => {

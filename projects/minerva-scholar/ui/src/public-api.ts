@@ -11,8 +11,11 @@ export type { MnvBreakpoint } from './lib/utils/breakpoints';
 export { MNV_THEME_CONFIG, MnvThemeService, provideMnvTheme } from './lib/utils/theme';
 export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/theme';
 
-export { MnvGridDirective } from './lib/layout/grid.directive';
-export type { MnvGridGap } from './lib/layout/grid.directive';
+export { MnvPageComponent, MnvPageContainerDirective } from './lib/components/page';
+export type { MnvPageSize } from './lib/components/page';
+
+export { MnvCalloutComponent } from './lib/components/callout/callout.component';
+export type { MnvCalloutVariant } from './lib/components/callout/callout.component';
 
 export { MnvIconComponent } from './lib/components/icon/icon.component';
 export type { MnvIconSize, MnvIconWeight } from './lib/components/icon/icon.component';
@@ -110,6 +113,22 @@ export type {
 export { MnvSwitchComponent } from './lib/components/switch/switch.component';
 export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/switch/switch.component';
 
+export { MnvRangeSliderComponent, MnvSliderComponent } from './lib/components/slider';
+export type { MnvRangeSliderValue, MnvSliderDisplayFn } from './lib/components/slider';
+
+export {
+  MNV_STEPPER,
+  MnvStepComponent,
+  MnvStepperComponent,
+  MnvStepperNextDirective,
+  MnvStepperPreviousDirective,
+} from './lib/components/stepper';
+export type {
+  MnvStepperContext,
+  MnvStepperOrientation,
+  MnvStepState,
+} from './lib/components/stepper';
+
 export { MnvPaginationComponent } from './lib/components/pagination/pagination.component';
 
 export {
@@ -148,10 +167,23 @@ export {
 } from './lib/components/data-table';
 export type {
   MnvDataTableColumnDef,
+  MnvDataTableColumnMeta,
   MnvDataTableFeatures,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
 } from './lib/components/data-table';
+
+export {
+  MnvAccordionComponent,
+  MnvAccordionItemComponent,
+  MnvAccordionTitleDirective,
+} from './lib/components/accordion';
+export type {
+  MnvAccordionHeadingLevel,
+  MnvAccordionType,
+  MnvAccordionValue,
+  MnvAccordionVariant,
+} from './lib/components/accordion';
 
 export {
   MNV_SIDEBAR_FOOTER_CONTEXT,
@@ -195,6 +227,16 @@ export type {
   MnvDrawerSize,
 } from './lib/components/drawer';
 
+export {
+  MnvMenuComponent,
+  MnvMenuItemComponent,
+  MnvMenuLabelComponent,
+  MnvMenuSeparatorComponent,
+  MnvMenuTriggerDirective,
+  MnvSubmenuTriggerDirective,
+} from './lib/components/menu';
+export type { MnvMenuItemVariant, MnvMenuPlacement } from './lib/components/menu';
+
 export { MnvTooltipDirective } from './lib/components/tooltip';
 export type { MnvTooltipPlacement } from './lib/components/tooltip';
 
@@ -231,3 +273,6 @@ export type {
   MnvSnackbarRecord,
   MnvSnackbarVariant,
 } from './lib/components/snackbar';
+
+export { MnvAlertActionsDirective, MnvAlertComponent } from './lib/components/alert';
+export type { MnvAlertVariant } from './lib/components/alert';

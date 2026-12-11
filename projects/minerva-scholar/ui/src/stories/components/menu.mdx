@@ -1,0 +1,56 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as MenuStories from './menu.stories';
+
+<Meta of={MenuStories} />
+
+# Menu
+
+Menu suspenso de ações contextuais aberto a partir de um gatilho (`[mnvMenuTrigger]`), composto por `mnv-menu`, itens (`button[mnvMenuItem]` ou `a[mnvMenuItem]`), rótulos de grupo (`mnv-menu-label`), separadores (`mnv-menu-separator`) e submenus (`[mnvSubmenuTrigger]`). Use-o para agrupar ações sobre um registro, linha de tabela, card ou página sem ocupar espaço permanente na interface, especialmente ações secundárias que não justificam um botão próprio. O menu é exibido sobre o conteúdo da página e se reposiciona automaticamente para permanecer visível.
+
+## Uso básico
+
+Importe `MnvMenuTriggerDirective`, `MnvMenuComponent` e `MnvMenuItemComponent` de `@minerva-scholar/ui`, declare o conteúdo dentro de um `<ng-template>` com `<mnv-menu>` e vincule a referência do template ao gatilho com `[mnvMenuTrigger]`. O gatilho pode ser qualquer elemento interativo, em especial `button[mnvButton]` e `button[mnvIconButton]`, e aceita `placement` (`bottom-start` por padrão; também `top`, `right`, `bottom` e `left`, cada um com as variações `-start` e `-end`). Ao selecionar um item, o menu é fechado automaticamente.
+
+<Canvas of={MenuStories.BasicUsage} sourceState="shown" />
+
+## Itens e estados
+
+Cada item aceita `icon` (o mesmo nome aceito pelo componente `Icon`), exibido à esquerda, e `shortcut`, exibido à direita. O atalho é apenas informativo: a aplicação continua responsável por registrar a tecla correspondente.
+
+- `mnv-menu-label` identifica visualmente um grupo de itens e não é selecionável; `mnv-menu-separator` divide grupos de ações relacionadas.
+- `disabled` mantém o item visível em cinza neutro, mas impede a seleção e o ignora na navegação por teclado. Prefira indicar no próprio texto o motivo da indisponibilidade.
+- `variant="destructive"` destaca ações irreversíveis, como excluir. Posicione-as por último e solicite confirmação com **Dialog** quando a ação não puder ser desfeita.
+
+<Canvas of={MenuStories.ItemsAndStates} />
+
+## Submenus e gatilhos
+
+Aplique `[mnvSubmenuTrigger]` em um item apontando para outro `<ng-template>` com um `<mnv-menu>` aninhado: o item exibe uma seta à direita, abre o submenu ao passar o mouse, ao clicar ou com a seta para a direita, e respeita o `disabled` do item. Evite mais de um nível de aninhamento.
+
+- Em linhas de tabela e cards, use um `button[mnvIconButton]` com `aria-label` descritivo (por exemplo, "Mais ações") e `placement="bottom-end"` para alinhar o menu à borda direita do gatilho.
+- Na **Sidebar**, aplique `[mnvMenuTrigger]` diretamente em `button[mnvSidebarItem]` ou `button[mnvSidebarProfile]` com `placement="right-start"` ou `placement="right-end"`: a barra integra o menu ao drawer mobile, ao tooltip compacto e à tecla `Esc`.
+- Use `a[mnvMenuItem]` quando o item levar a outra página ou endereço: o elemento continua sendo um link comum, aceitando `href`, `target` ou a diretiva `routerLink` da própria aplicação.
+- `mnv-menu`, `mnvMenuItem`, `mnv-menu-label` e `mnv-menu-separator` aceitam `class` para classes Tailwind adicionais (por exemplo, `class="min-w-64"` no `mnv-menu`).
+
+<Canvas of={MenuStories.SubmenuAndTriggers} />
+
+## Propriedades
+
+<Canvas of={MenuStories.Playground} />
+<Controls of={MenuStories.Playground} />
+
+## Acessibilidade
+
+- O gatilho recebe `aria-haspopup="true"` e `aria-expanded`, refletindo se o menu está aberto; o menu usa `role="menu"` e é nomeado pelo próprio gatilho.
+- Os itens usam `role="menuitem"`, o separador usa `role="separator"` e o rótulo de grupo não é anunciado como item interativo.
+- Ao abrir, o foco vai para o primeiro item disponível; ao fechar, retorna ao gatilho.
+- Navegação por teclado: setas para cima e para baixo percorrem os itens (com retorno ao início), `Home` e `End` vão ao primeiro e ao último item, digitar as letras iniciais foca o item correspondente, `Enter` seleciona o item (`Espaço` também, em itens de botão), `Esc` fecha o menu e as setas para a direita e para a esquerda abrem e fecham submenus.
+- O atalho informado em `shortcut` é anunciado como descrição do item, sem fazer parte do seu nome acessível.
+- Gatilhos apenas com ícone devem sempre ter `aria-label` descritivo.
+
+## Quando não usar
+
+- Para navegação principal ou entre seções da aplicação: utilize **Sidebar** ou **Tabs**.
+- Para escolher um valor em um formulário: utilize **Select** ou **Multi Select**.
+- Para uma única ação ou para a ação principal da tela: utilize diretamente um **Button**.
+- Para conteúdo informativo ou interativo além de uma lista de ações: utilize **Dialog** ou **Drawer**.

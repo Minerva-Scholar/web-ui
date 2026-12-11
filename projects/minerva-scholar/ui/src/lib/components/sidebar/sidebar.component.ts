@@ -6,6 +6,7 @@ import {
   computed,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
   input,
   model,
@@ -77,7 +78,7 @@ export class MnvSidebarFooterComponent {
     '[class]': 'hostClass()',
     '[attr.aria-label]': 'null',
     '[attr.title]': 'null',
-    '(document:keydown.escape)': 'onEscapeKey()',
+    '(document:keydown.escape)': 'onEscapeKey($event)',
   },
   template: `
     <ng-template #brandBlock>
@@ -222,6 +223,7 @@ export class MnvSidebarFooterComponent {
 })
 export class MnvSidebarComponent {
   private readonly document = inject(DOCUMENT);
+  private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   private readonly sidebarMediaQuery = getMnvMinWidthQuery('md', this.document);
   private readonly desktopMediaQuery = getMnvMinWidthQuery('lg', this.document);
@@ -423,9 +425,19 @@ export class MnvSidebarComponent {
     this.mobileOpen.set(false);
   }
 
-  protected onEscapeKey(): void {
-    if (this.isMobileLayout() && this.mobileOpen()) {
+  protected onEscapeKey(event: Event): void {
+    if (this.isMobileLayout() && this.mobileOpen() && this.isEscapeForDrawer(event.target)) {
       this.closeMobile();
     }
+  }
+
+  private isEscapeForDrawer(target: EventTarget | null): boolean {
+    if (!(target instanceof Node)) {
+      return true;
+    }
+
+    return (
+      target === this.document || target === this.document.body || this.hostElement.contains(target)
+    );
   }
 }

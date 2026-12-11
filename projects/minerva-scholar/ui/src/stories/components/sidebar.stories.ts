@@ -3,6 +3,12 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vit
 import { MnvAvatarShape } from '../../lib/components/avatar/avatar.component';
 import { MnvInputDirective } from '../../lib/components/input';
 import {
+  MnvMenuComponent,
+  MnvMenuItemComponent,
+  MnvMenuTriggerDirective,
+  MnvSubmenuTriggerDirective,
+} from '../../lib/components/menu';
+import {
   MnvSidebarComponent,
   MnvSidebarControlComponent,
   MnvSidebarFooterComponent,
@@ -54,6 +60,10 @@ const meta: Meta<SidebarStoryArgs> = {
         MnvSidebarFooterComponent,
         MnvSidebarProfileComponent,
         MnvInputDirective,
+        MnvMenuComponent,
+        MnvMenuItemComponent,
+        MnvMenuTriggerDirective,
+        MnvSubmenuTriggerDirective,
       ],
     }),
   ],
@@ -118,12 +128,16 @@ export const BasicUsage: Story = {
         code: `import { Component } from '@angular/core';
 import {
   MnvInputDirective,
+  MnvMenuComponent,
+  MnvMenuItemComponent,
+  MnvMenuTriggerDirective,
   MnvSidebarComponent,
   MnvSidebarControlComponent,
   MnvSidebarFooterComponent,
   MnvSidebarGroupComponent,
   MnvSidebarItemComponent,
   MnvSidebarProfileComponent,
+  MnvSubmenuTriggerDirective,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -136,6 +150,10 @@ import {
     MnvSidebarItemComponent,
     MnvSidebarFooterComponent,
     MnvSidebarProfileComponent,
+    MnvMenuComponent,
+    MnvMenuItemComponent,
+    MnvMenuTriggerDirective,
+    MnvSubmenuTriggerDirective,
   ],
   template: \`
     <div class="h-112 flex border border-default rounded-default overflow-hidden bg-background">
@@ -173,14 +191,25 @@ import {
           <button mnvSidebarItem icon="gear" disabled>
             Configurações
           </button>
+          <button
+            mnvSidebarItem
+            icon="dots-three"
+            placement="right-start"
+            [mnvMenuTrigger]="moreMenu"
+          >
+            Mais opções
+          </button>
         </mnv-sidebar-group>
 
         <mnv-sidebar-footer>
-          <mnv-sidebar-profile
+          <button
+            mnvSidebarProfile
             name="Ana Clara Souza"
             subtitle="ana.souza@minerva.edu.br"
             meta="Coordenadora Acadêmica"
-          />
+            placement="right-end"
+            [mnvMenuTrigger]="accountMenu"
+          ></button>
           <button mnvSidebarItem icon="sign-out">
             Sair
           </button>
@@ -193,6 +222,31 @@ import {
           Resumo do semestre, disciplinas em andamento e atividades recentes.
         </p>
       </main>
+
+      <ng-template #moreMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+            Exportar dados
+          </button>
+          <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+          <button mnvMenuItem icon="question">Central de ajuda</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #exportMenu>
+        <mnv-menu>
+          <button mnvMenuItem>Planilha (CSV)</button>
+          <button mnvMenuItem>Relatório (PDF)</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #accountMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="user-circle">Meu perfil</button>
+          <button mnvMenuItem icon="bell">Notificações</button>
+          <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+        </mnv-menu>
+      </ng-template>
     </div>
   \`,
 })
@@ -237,14 +291,25 @@ export class SidebarBasicUsageComponent {}`,
             <button mnvSidebarItem icon="gear" disabled>
               Configurações
             </button>
+            <button
+              mnvSidebarItem
+              icon="dots-three"
+              placement="right-start"
+              [mnvMenuTrigger]="moreMenu"
+            >
+              Mais opções
+            </button>
           </mnv-sidebar-group>
 
           <mnv-sidebar-footer>
-            <mnv-sidebar-profile
+            <button
+              mnvSidebarProfile
               name="Ana Clara Souza"
               subtitle="ana.souza@minerva.edu.br"
               meta="Coordenadora Acadêmica"
-            />
+              placement="right-end"
+              [mnvMenuTrigger]="accountMenu"
+            ></button>
             <button mnvSidebarItem icon="sign-out">
               Sair
             </button>
@@ -257,6 +322,31 @@ export class SidebarBasicUsageComponent {}`,
             Resumo do semestre, disciplinas em andamento e atividades recentes.
           </p>
         </main>
+
+        <ng-template #moreMenu>
+          <mnv-menu>
+            <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+              Exportar dados
+            </button>
+            <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+            <button mnvMenuItem icon="question">Central de ajuda</button>
+          </mnv-menu>
+        </ng-template>
+
+        <ng-template #exportMenu>
+          <mnv-menu>
+            <button mnvMenuItem>Planilha (CSV)</button>
+            <button mnvMenuItem>Relatório (PDF)</button>
+          </mnv-menu>
+        </ng-template>
+
+        <ng-template #accountMenu>
+          <mnv-menu>
+            <button mnvMenuItem icon="user-circle">Meu perfil</button>
+            <button mnvMenuItem icon="bell">Notificações</button>
+            <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+          </mnv-menu>
+        </ng-template>
       </div>
     `,
   }),
@@ -270,12 +360,16 @@ export const DesktopAndCollapsed: Story = {
         code: `import { Component } from '@angular/core';
 import {
   MnvInputDirective,
+  MnvMenuComponent,
+  MnvMenuItemComponent,
+  MnvMenuTriggerDirective,
   MnvSidebarComponent,
   MnvSidebarControlComponent,
   MnvSidebarFooterComponent,
   MnvSidebarGroupComponent,
   MnvSidebarItemComponent,
   MnvSidebarProfileComponent,
+  MnvSubmenuTriggerDirective,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -288,6 +382,10 @@ import {
     MnvSidebarItemComponent,
     MnvSidebarFooterComponent,
     MnvSidebarProfileComponent,
+    MnvMenuComponent,
+    MnvMenuItemComponent,
+    MnvMenuTriggerDirective,
+    MnvSubmenuTriggerDirective,
   ],
   template: \`
     <div class="flex flex-wrap items-start gap-default">
@@ -328,14 +426,25 @@ import {
             <button mnvSidebarItem icon="gear" disabled>
               Configurações
             </button>
+            <button
+              mnvSidebarItem
+              icon="dots-three"
+              placement="right-start"
+              [mnvMenuTrigger]="moreMenu"
+            >
+              Mais opções
+            </button>
           </mnv-sidebar-group>
 
           <mnv-sidebar-footer>
-            <mnv-sidebar-profile
+            <button
+              mnvSidebarProfile
               name="Ana Clara Souza"
               subtitle="ana.souza@minerva.edu.br"
               meta="Coordenadora Acadêmica"
-            />
+              placement="right-end"
+              [mnvMenuTrigger]="accountMenu"
+            ></button>
             <button mnvSidebarItem icon="sign-out">
               Sair
             </button>
@@ -381,20 +490,56 @@ import {
             <button mnvSidebarItem icon="gear" disabled>
               Configurações
             </button>
+            <button
+              mnvSidebarItem
+              icon="dots-three"
+              placement="right-start"
+              [mnvMenuTrigger]="moreMenu"
+            >
+              Mais opções
+            </button>
           </mnv-sidebar-group>
 
           <mnv-sidebar-footer>
-            <mnv-sidebar-profile
+            <button
+              mnvSidebarProfile
               name="Ana Clara Souza"
               subtitle="ana.souza@minerva.edu.br"
               meta="Coordenadora Acadêmica"
-            />
+              placement="right-end"
+              [mnvMenuTrigger]="accountMenu"
+            ></button>
             <button mnvSidebarItem icon="sign-out">
               Sair
             </button>
           </mnv-sidebar-footer>
         </mnv-sidebar>
       </div>
+
+      <ng-template #moreMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+            Exportar dados
+          </button>
+          <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+          <button mnvMenuItem icon="question">Central de ajuda</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #exportMenu>
+        <mnv-menu>
+          <button mnvMenuItem>Planilha (CSV)</button>
+          <button mnvMenuItem>Relatório (PDF)</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #accountMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="user-circle">Meu perfil</button>
+          <button mnvMenuItem icon="bell">Notificações</button>
+          <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+        </mnv-menu>
+      </ng-template>
     </div>
   \`,
 })
@@ -444,14 +589,25 @@ export class SidebarDesktopAndCollapsedComponent {}`,
                 <button mnvSidebarItem icon="gear" disabled>
                   Configurações
                 </button>
+                <button
+                  mnvSidebarItem
+                  icon="dots-three"
+                  placement="right-start"
+                  [mnvMenuTrigger]="moreMenu"
+                >
+                  Mais opções
+                </button>
               </mnv-sidebar-group>
 
               <mnv-sidebar-footer>
-                <mnv-sidebar-profile
+                <button
+                  mnvSidebarProfile
                   name="Ana Clara Souza"
                   subtitle="ana.souza@minerva.edu.br"
                   meta="Coordenadora Acadêmica"
-                />
+                  placement="right-end"
+                  [mnvMenuTrigger]="accountMenu"
+                ></button>
                 <button mnvSidebarItem icon="sign-out">
                   Sair
                 </button>
@@ -507,14 +663,25 @@ export class SidebarDesktopAndCollapsedComponent {}`,
                 <button mnvSidebarItem icon="gear" disabled>
                   Configurações
                 </button>
+                <button
+                  mnvSidebarItem
+                  icon="dots-three"
+                  placement="right-start"
+                  [mnvMenuTrigger]="moreMenu"
+                >
+                  Mais opções
+                </button>
               </mnv-sidebar-group>
 
               <mnv-sidebar-footer>
-                <mnv-sidebar-profile
+                <button
+                  mnvSidebarProfile
                   name="Ana Clara Souza"
                   subtitle="ana.souza@minerva.edu.br"
                   meta="Coordenadora Acadêmica"
-                />
+                  placement="right-end"
+                  [mnvMenuTrigger]="accountMenu"
+                ></button>
                 <button mnvSidebarItem icon="sign-out">
                   Sair
                 </button>
@@ -522,6 +689,31 @@ export class SidebarDesktopAndCollapsedComponent {}`,
             </mnv-sidebar>
           </div>
         </div>
+
+        <ng-template #moreMenu>
+          <mnv-menu>
+            <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+              Exportar dados
+            </button>
+            <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+            <button mnvMenuItem icon="question">Central de ajuda</button>
+          </mnv-menu>
+        </ng-template>
+
+        <ng-template #exportMenu>
+          <mnv-menu>
+            <button mnvMenuItem>Planilha (CSV)</button>
+            <button mnvMenuItem>Relatório (PDF)</button>
+          </mnv-menu>
+        </ng-template>
+
+        <ng-template #accountMenu>
+          <mnv-menu>
+            <button mnvMenuItem icon="user-circle">Meu perfil</button>
+            <button mnvMenuItem icon="bell">Notificações</button>
+            <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+          </mnv-menu>
+        </ng-template>
       </div>
     `,
   }),
@@ -535,12 +727,16 @@ export const MobileNavbar: Story = {
         code: `import { Component } from '@angular/core';
 import {
   MnvInputDirective,
+  MnvMenuComponent,
+  MnvMenuItemComponent,
+  MnvMenuTriggerDirective,
   MnvSidebarComponent,
   MnvSidebarControlComponent,
   MnvSidebarFooterComponent,
   MnvSidebarGroupComponent,
   MnvSidebarItemComponent,
   MnvSidebarProfileComponent,
+  MnvSubmenuTriggerDirective,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -553,6 +749,10 @@ import {
     MnvSidebarItemComponent,
     MnvSidebarFooterComponent,
     MnvSidebarProfileComponent,
+    MnvMenuComponent,
+    MnvMenuItemComponent,
+    MnvMenuTriggerDirective,
+    MnvSubmenuTriggerDirective,
   ],
   template: \`
     <div class="max-w-sm border border-default rounded-default overflow-hidden bg-background min-h-96 flex flex-col">
@@ -595,14 +795,25 @@ import {
           <button mnvSidebarItem icon="gear" disabled>
             Configurações
           </button>
+          <button
+            mnvSidebarItem
+            icon="dots-three"
+            placement="bottom-start"
+            [mnvMenuTrigger]="moreMenu"
+          >
+            Mais opções
+          </button>
         </mnv-sidebar-group>
 
         <mnv-sidebar-footer>
-          <mnv-sidebar-profile
+          <button
+            mnvSidebarProfile
             name="Ana Clara Souza"
             subtitle="ana.souza@minerva.edu.br"
             meta="Coordenadora Acadêmica"
-          />
+            placement="bottom-end"
+            [mnvMenuTrigger]="accountMenu"
+          ></button>
           <button mnvSidebarItem icon="sign-out">
             Sair
           </button>
@@ -612,9 +823,34 @@ import {
       <main class="flex-1 p-4 flex flex-col gap-tight">
         <p class="text-base font-semibold text-foreground">Portal do aluno</p>
         <p class="text-sm text-muted">
-          A barra superior exibe menu, avatar com título e o rodapé compacto à direita. Ao abrir o menu, o drawer desliza suavemente exibindo o rodapé completo no interior.
+          A barra superior exibe menu, avatar com título e o rodapé compacto à direita. Ao abrir o menu, o drawer desliza suavemente exibindo o rodapé completo no interior. O perfil e o item Mais opções abrem menus flutuantes, e escolher uma opção fecha o drawer.
         </p>
       </main>
+
+      <ng-template #moreMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+            Exportar dados
+          </button>
+          <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+          <button mnvMenuItem icon="question">Central de ajuda</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #exportMenu>
+        <mnv-menu>
+          <button mnvMenuItem>Planilha (CSV)</button>
+          <button mnvMenuItem>Relatório (PDF)</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #accountMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="user-circle">Meu perfil</button>
+          <button mnvMenuItem icon="bell">Notificações</button>
+          <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+        </mnv-menu>
+      </ng-template>
     </div>
   \`,
 })
@@ -664,14 +900,25 @@ export class SidebarMobileNavbarComponent {}`,
             <button mnvSidebarItem icon="gear" disabled>
               Configurações
             </button>
+            <button
+              mnvSidebarItem
+              icon="dots-three"
+              placement="bottom-start"
+              [mnvMenuTrigger]="moreMenu"
+            >
+              Mais opções
+            </button>
           </mnv-sidebar-group>
 
           <mnv-sidebar-footer>
-            <mnv-sidebar-profile
+            <button
+              mnvSidebarProfile
               name="Ana Clara Souza"
               subtitle="ana.souza@minerva.edu.br"
               meta="Coordenadora Acadêmica"
-            />
+              placement="bottom-end"
+              [mnvMenuTrigger]="accountMenu"
+            ></button>
             <button mnvSidebarItem icon="sign-out">
               Sair
             </button>
@@ -681,9 +928,34 @@ export class SidebarMobileNavbarComponent {}`,
         <main class="flex-1 p-4 flex flex-col gap-tight">
           <p class="text-base font-semibold text-foreground">Portal do aluno</p>
           <p class="text-sm text-muted">
-            A barra superior exibe menu, avatar com título e o rodapé compacto à direita. Ao abrir o menu, o drawer desliza suavemente exibindo o rodapé completo no interior.
+            A barra superior exibe menu, avatar com título e o rodapé compacto à direita. Ao abrir o menu, o drawer desliza suavemente exibindo o rodapé completo no interior. O perfil e o item Mais opções abrem menus flutuantes, e escolher uma opção fecha o drawer.
           </p>
         </main>
+
+        <ng-template #moreMenu>
+          <mnv-menu>
+            <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+              Exportar dados
+            </button>
+            <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+            <button mnvMenuItem icon="question">Central de ajuda</button>
+          </mnv-menu>
+        </ng-template>
+
+        <ng-template #exportMenu>
+          <mnv-menu>
+            <button mnvMenuItem>Planilha (CSV)</button>
+            <button mnvMenuItem>Relatório (PDF)</button>
+          </mnv-menu>
+        </ng-template>
+
+        <ng-template #accountMenu>
+          <mnv-menu>
+            <button mnvMenuItem icon="user-circle">Meu perfil</button>
+            <button mnvMenuItem icon="bell">Notificações</button>
+            <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+          </mnv-menu>
+        </ng-template>
       </div>
     `,
   }),
@@ -721,12 +993,16 @@ export const Playground: Story = {
         code: `import { Component, signal } from '@angular/core';
 import {
   MnvInputDirective,
+  MnvMenuComponent,
+  MnvMenuItemComponent,
+  MnvMenuTriggerDirective,
   MnvSidebarComponent,
   MnvSidebarControlComponent,
   MnvSidebarFooterComponent,
   MnvSidebarGroupComponent,
   MnvSidebarItemComponent,
   MnvSidebarProfileComponent,
+  MnvSubmenuTriggerDirective,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -739,6 +1015,10 @@ import {
     MnvSidebarItemComponent,
     MnvSidebarFooterComponent,
     MnvSidebarProfileComponent,
+    MnvMenuComponent,
+    MnvMenuItemComponent,
+    MnvMenuTriggerDirective,
+    MnvSubmenuTriggerDirective,
   ],
   template: \`
     <div class="min-h-screen flex flex-col md:flex-row bg-background">
@@ -808,14 +1088,25 @@ import {
           <button mnvSidebarItem icon="gear" disabled>
             Configurações
           </button>
+          <button
+            mnvSidebarItem
+            icon="dots-three"
+            placement="right-start"
+            [mnvMenuTrigger]="moreMenu"
+          >
+            Mais opções
+          </button>
         </mnv-sidebar-group>
 
         <mnv-sidebar-footer>
-          <mnv-sidebar-profile
+          <button
+            mnvSidebarProfile
             name="Ana Clara Souza"
             subtitle="ana.souza@minerva.edu.br"
             meta="Coordenadora Acadêmica"
-          />
+            placement="right-end"
+            [mnvMenuTrigger]="accountMenu"
+          ></button>
           <button mnvSidebarItem icon="sign-out">
             Sair
           </button>
@@ -830,6 +1121,31 @@ import {
           Conteúdo principal da página simulada.
         </p>
       </main>
+
+      <ng-template #moreMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+            Exportar dados
+          </button>
+          <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+          <button mnvMenuItem icon="question">Central de ajuda</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #exportMenu>
+        <mnv-menu>
+          <button mnvMenuItem>Planilha (CSV)</button>
+          <button mnvMenuItem>Relatório (PDF)</button>
+        </mnv-menu>
+      </ng-template>
+
+      <ng-template #accountMenu>
+        <mnv-menu>
+          <button mnvMenuItem icon="user-circle">Meu perfil</button>
+          <button mnvMenuItem icon="bell">Notificações</button>
+          <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+        </mnv-menu>
+      </ng-template>
     </div>
   \`,
 })
@@ -941,14 +1257,25 @@ export class SidebarPlaygroundComponent {
               <button mnvSidebarItem icon="gear" disabled>
                 Configurações
               </button>
+              <button
+                mnvSidebarItem
+                icon="dots-three"
+                placement="right-start"
+                [mnvMenuTrigger]="moreMenu"
+              >
+                Mais opções
+              </button>
             </mnv-sidebar-group>
 
             <mnv-sidebar-footer>
-              <mnv-sidebar-profile
+              <button
+                mnvSidebarProfile
                 name="Ana Clara Souza"
                 subtitle="ana.souza@minerva.edu.br"
                 meta="Coordenadora Acadêmica"
-              />
+                placement="right-end"
+                [mnvMenuTrigger]="accountMenu"
+              ></button>
               <button mnvSidebarItem icon="sign-out">
                 Sair
               </button>
@@ -980,9 +1307,37 @@ export class SidebarPlaygroundComponent {
                 <li>
                   <strong class="text-foreground">Interações diretas:</strong> recolha a barra no desktop e passe o cursor sobre o avatar do cabeçalho para revelar o botão de expandir; clique nos ícones de busca/campus no modo compacto para expandir; no mobile, abra o drawer e feche pelo botão, clique fora, clique em um item ou tecla <code class="font-mono text-xs text-foreground">Esc</code>.
                 </li>
+                <li>
+                  <strong class="text-foreground">Menus flutuantes:</strong> clique no perfil do rodapé ou em <strong class="text-foreground">Mais opções</strong>; no mobile, o drawer só fecha ao escolher uma opção, e <code class="font-mono text-xs text-foreground">Esc</code> fecha primeiro o menu.
+                </li>
               </ul>
             </section>
           </main>
+
+          <ng-template #moreMenu>
+            <mnv-menu>
+              <button mnvMenuItem icon="download-simple" [mnvSubmenuTrigger]="exportMenu">
+                Exportar dados
+              </button>
+              <button mnvMenuItem icon="archive">Turmas arquivadas</button>
+              <button mnvMenuItem icon="question">Central de ajuda</button>
+            </mnv-menu>
+          </ng-template>
+
+          <ng-template #exportMenu>
+            <mnv-menu>
+              <button mnvMenuItem>Planilha (CSV)</button>
+              <button mnvMenuItem>Relatório (PDF)</button>
+            </mnv-menu>
+          </ng-template>
+
+          <ng-template #accountMenu>
+            <mnv-menu>
+              <button mnvMenuItem icon="user-circle">Meu perfil</button>
+              <button mnvMenuItem icon="bell">Notificações</button>
+              <button mnvMenuItem icon="sliders-horizontal">Preferências</button>
+            </mnv-menu>
+          </ng-template>
         </div>
       `,
     };

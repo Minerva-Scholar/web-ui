@@ -15,7 +15,7 @@ Importe `MnvButtonComponent` de `@minerva-scholar/ui` e aplique a diretiva `mnvB
 
 ## Variantes e estados
 
-`variant` aceita `primary` (padrão), `secondary`, `soft`, `ghost`, `destructive` e `link`. Com `[loading]="true"`, um indicador giratório substitui o `leadingIcon`, aplica `aria-busy="true"` e bloqueia cliques; com `disabled`, cliques são bloqueados em fase de captura e o botão assume tokens neutros.
+`variant` aceita `primary` (padrão), `secondary`, `soft`, `ghost`, `destructive` e `link`. O `ghost` não tem fundo próprio e, no hover, aplica um tom translúcido sobre a superfície em que está, podendo ser usado sobre fundos coloridos como os de **Alert** e **Callout**. Com `[loading]="true"`, um indicador giratório substitui o `leadingIcon`, aplica `aria-busy="true"` e bloqueia cliques; com `disabled`, cliques são bloqueados em fase de captura e o botão assume tokens neutros.
 
 <Canvas of={ButtonStories.VariantsAndStates} />
 

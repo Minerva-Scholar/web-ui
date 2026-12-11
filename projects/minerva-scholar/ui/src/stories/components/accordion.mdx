@@ -1,0 +1,53 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as AccordionStories from './accordion.stories';
+
+<Meta of={AccordionStories} />
+
+# Accordion
+
+Lista de seções expansíveis composta por `<mnv-accordion>` e `<mnv-accordion-item>`, em que cada item exibe um cabeçalho clicável com título e indicador de expansão e só revela seu conteúdo quando aberto. Use-a para organizar conteúdos longos consultados sob demanda, como perguntas frequentes, ementas e regulamentos, ou para agrupar blocos de informação de uma mesma página e reduzir a rolagem sem esconder a existência de cada seção.
+
+## Uso básico
+
+Importe `MnvAccordionComponent` e `MnvAccordionItemComponent` de `@minerva-scholar/ui` e dê a cada item um `value` único e um `title`. Vincule `[(value)]` em `<mnv-accordion>` para controlar quais itens estão abertos: no modo `single` (padrão) o valor é o identificador do item aberto ou `null`; no modo `multiple` é uma lista de identificadores (`string[]`), e em projetos com `strictTemplates` o tipo vinculado é verificado conforme o `type` declarado.
+
+<Canvas of={AccordionStories.BasicUsage} sourceState="shown" />
+
+## Modos e estados
+
+- **`type="single"`** (padrão): abrir um item fecha o anterior, e o item aberto não pode ser recolhido clicando novamente no próprio cabeçalho.
+- **`type="multiple"`**: vários itens podem permanecer abertos ao mesmo tempo.
+- **`collapsible`**: no modo `single`, permite recolher o item aberto e deixar todos fechados (o valor volta a ser `null`).
+- **`disabled`**: em um `<mnv-accordion-item>` bloqueia apenas aquele item; em `<mnv-accordion>` bloqueia todos. Cabeçalhos desabilitados adotam `text-disabled` e `cursor-not-allowed` e ignoram cliques e teclado; um item desabilitado que já estava aberto continua visível, mas não pode ser recolhido.
+
+<Canvas of={AccordionStories.ModesAndStates} />
+
+## Variantes e títulos
+
+`variant` aceita `default` (padrão), que separa os itens apenas por divisores (`border-default`), e `contained`, que envolve o conjunto com borda externa (`border border-default rounded-default`) e fundo `bg-surface`, ideal para destacar o accordion em páginas com outros conteúdos. Quando o cabeçalho precisa de ícone, tag ou outro conteúdo visual, importe `MnvAccordionTitleDirective` e projete dentro do item um elemento com o atributo `mnvAccordionTitle`, que substitui o `title` em texto simples; por ficar dentro do botão do cabeçalho, ele não deve conter elementos interativos (links, botões ou campos).
+
+<Canvas of={AccordionStories.VariantsAndTitles} />
+
+## Propriedades
+
+Os controles abaixo cobrem as propriedades de `<mnv-accordion>` e, por meio de `itemTitle` e `itemDisabled`, as de `<mnv-accordion-item>`, que aceita `value` (obrigatório), `title`, `disabled` e `class` para classes utilitárias extras no item.
+
+<Canvas of={AccordionStories.Playground} />
+<Controls of={AccordionStories.Playground} />
+
+## Acessibilidade
+
+- Cada cabeçalho é um `<button type="button">` envolvido por um elemento com `role="heading"` e `aria-level` definido por `headingLevel` (padrão `3`). Ajuste o nível para respeitar a hierarquia de títulos da página (por exemplo, `headingLevel="2"` quando o accordion estiver logo abaixo do título principal).
+- O botão expõe `aria-expanded` com o estado atual e `aria-controls` apontando para o `id` da região de conteúdo.
+- O conteúdo recebe `role="region"` com `aria-labelledby` apontando para o botão do cabeçalho; quando recolhido, fica oculto para leitores de tela, mas a busca do navegador (Ctrl+F) ainda encontra o texto e abre o item automaticamente.
+- `Tab` e `Shift+Tab` percorrem os cabeçalhos; `Enter` e `Espaço` abrem ou fecham o item em foco. Cabeçalhos desabilitados saem da ordem de tabulação.
+- O foco do teclado é sinalizado com `focus-visible:focus-ring`.
+- Os itens expõem `data-open`, `data-closed` e `data-disabled`, úteis para estilização condicional com variantes como `data-[open]:`.
+- A animação de abertura e fechamento é desativada automaticamente quando o sistema operacional solicita movimento reduzido.
+
+## Quando não usar
+
+- Para navegação principal entre áreas ou visões da página: utilize **Tabs** (visões locais) ou **Sidebar** (navegação global).
+- Quando o usuário precisa comparar o conteúdo de várias seções ao mesmo tempo: exiba as seções abertas, sem recolhimento.
+- Para conteúdo crítico que não pode passar despercebido (alertas, erros, avisos obrigatórios): mantenha-o sempre visível com **Alert**.
+- Para um único bloco com conteúdo curto: prefira exibir o conteúdo diretamente.

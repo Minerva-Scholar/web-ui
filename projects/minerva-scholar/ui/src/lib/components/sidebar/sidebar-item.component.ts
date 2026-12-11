@@ -16,6 +16,8 @@ import {
 import { injectButtonState, NgpButton } from 'ng-primitives/button';
 import { cn } from '../../utils/cn';
 import { MnvIconComponent, MnvIconWeight } from '../icon/icon.component';
+import { MnvMenuTriggerDirective } from '../menu/menu-trigger.directive';
+import { MNV_MENU_ITEM_SELECTED } from '../menu/menu.tokens';
 import { MnvTooltipDirective, MnvTooltipPlacement } from '../tooltip/tooltip.directive';
 import { MNV_SIDEBAR_FOOTER_CONTEXT, MNV_SIDEBAR_STATE } from './sidebar.tokens';
 
@@ -26,7 +28,7 @@ const ITEM_EXPANDED_LAYOUT_CLASSES = 'justify-start px-3 gap-tight';
 const ITEM_DISABLED_CLASSES = 'bg-disabled text-disabled cursor-not-allowed';
 const ITEM_ACTIVE_CLASSES =
   'bg-primary-soft text-primary-soft-fg font-medium hover:bg-primary-soft-hover';
-const ITEM_DEFAULT_CLASSES = 'text-foreground hover:bg-surface-hover';
+const ITEM_DEFAULT_CLASSES = 'text-foreground hover:bg-surface-hover data-[open]:bg-surface-hover';
 
 @Component({
   selector: 'a[mnvSidebarItem], button[mnvSidebarItem]',
@@ -38,6 +40,20 @@ const ITEM_DEFAULT_CLASSES = 'text-foreground hover:bg-surface-hover';
       inputs: ['disabled'],
     },
     MnvTooltipDirective,
+  ],
+  providers: [
+    {
+      provide: MNV_MENU_ITEM_SELECTED,
+      useFactory: () => {
+        const item = inject(MnvSidebarItemComponent);
+        const sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
+        return () => {
+          if (item.closeOnClick()) {
+            sidebarState?.closeMobile();
+          }
+        };
+      },
+    },
   ],
   host: {
     '[class]': 'hostClass()',
@@ -53,6 +69,9 @@ const ITEM_DEFAULT_CLASSES = 'text-foreground hover:bg-surface-hover';
     <span #labelRef [class]="labelClass()">
       <ng-content />
     </span>
+    @if (showMenuIndicator()) {
+      <mnv-icon name="caret-right" size="sm" class="shrink-0 text-muted" />
+    }
   `,
 })
 export class MnvSidebarItemComponent {
@@ -63,6 +82,7 @@ export class MnvSidebarItemComponent {
   private readonly sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
   private readonly tooltipDirective = inject(MnvTooltipDirective, { self: true });
   private readonly inFooter = inject(MNV_SIDEBAR_FOOTER_CONTEXT, { optional: true }) ?? false;
+  private readonly menuTrigger = inject(MnvMenuTriggerDirective, { self: true, optional: true });
   private readonly isAnchor = this.hostElement.tagName === 'A';
   private readonly isButton = this.hostElement.tagName === 'BUTTON';
 
@@ -88,8 +108,21 @@ export class MnvSidebarItemComponent {
   protected readonly hostAriaCurrent = computed(() =>
     this.active() && this.isAnchor ? 'page' : null,
   );
-  protected readonly labelClass = computed(() => (this.isCompact() ? 'sr-only' : 'truncate'));
+  protected readonly showMenuIndicator = computed(
+    () => this.menuTrigger !== null && !this.isCompact(),
+  );
+  protected readonly labelClass = computed(() => {
+    if (this.isCompact()) {
+      return 'sr-only';
+    }
+
+    return this.menuTrigger ? 'min-w-0 flex-1 truncate' : 'truncate';
+  });
   protected readonly resolvedTooltip = computed(() => {
+    if (this.menuTrigger?.open()) {
+      return null;
+    }
+
     const explicitTooltip = this.tooltip()?.trim();
     const text = this.labelText();
     return this.isCompact() ? explicitTooltip || text || null : explicitTooltip || null;
@@ -156,7 +189,7 @@ export class MnvSidebarItemComponent {
   }
 
   protected onClick(): void {
-    if (!this.isDisabled() && this.closeOnClick()) {
+    if (!this.isDisabled() && this.closeOnClick() && !this.menuTrigger) {
       this.sidebarState?.closeMobile();
     }
   }

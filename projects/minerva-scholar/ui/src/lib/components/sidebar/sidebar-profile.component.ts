@@ -1,16 +1,39 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+} from '@angular/core';
 import { cn } from '../../utils/cn';
 import { MnvAvatarComponent, MnvAvatarShape, MnvAvatarSize } from '../avatar/avatar.component';
+import { MnvIconComponent } from '../icon/icon.component';
+import { MnvMenuTriggerDirective } from '../menu/menu-trigger.directive';
+import { MNV_MENU_ITEM_SELECTED } from '../menu/menu.tokens';
 import { MnvTooltipDirective, MnvTooltipPlacement } from '../tooltip/tooltip.directive';
 import { MNV_SIDEBAR_FOOTER_CONTEXT, MNV_SIDEBAR_STATE } from './sidebar.tokens';
 
+const INTERACTIVE_CLASSES =
+  'rounded-default text-left cursor-pointer transition-colors hover:bg-surface-hover data-[open]:bg-surface-hover focus-visible:focus-ring';
+
 @Component({
-  selector: 'mnv-sidebar-profile',
-  imports: [MnvAvatarComponent],
+  selector: 'mnv-sidebar-profile, button[mnvSidebarProfile]',
+  imports: [MnvAvatarComponent, MnvIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [MnvTooltipDirective],
+  providers: [
+    {
+      provide: MNV_MENU_ITEM_SELECTED,
+      useFactory: () => {
+        const sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
+        return () => sidebarState?.closeMobile();
+      },
+    },
+  ],
   host: {
     '[class]': 'hostClass()',
+    '[attr.type]': 'isButton ? "button" : null',
   },
   template: `
     <mnv-avatar
@@ -34,12 +57,19 @@ import { MNV_SIDEBAR_FOOTER_CONTEXT, MNV_SIDEBAR_STATE } from './sidebar.tokens'
         </span>
       }
     </div>
+    @if (showMenuIndicator()) {
+      <mnv-icon name="caret-right" size="sm" class="shrink-0 text-muted" />
+    }
   `,
 })
 export class MnvSidebarProfileComponent {
   private readonly sidebarState = inject(MNV_SIDEBAR_STATE, { optional: true });
   private readonly tooltipDirective = inject(MnvTooltipDirective, { self: true });
   private readonly inFooter = inject(MNV_SIDEBAR_FOOTER_CONTEXT, { optional: true }) ?? false;
+  private readonly menuTrigger = inject(MnvMenuTriggerDirective, { self: true, optional: true });
+
+  protected readonly isButton =
+    inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.tagName === 'BUTTON';
 
   readonly name = input.required<string>();
   readonly src = input<string | undefined>(undefined);
@@ -57,11 +87,14 @@ export class MnvSidebarProfileComponent {
   protected readonly isCompact = computed(() =>
     Boolean(this.sidebarState?.isCompact() || this.isNavbarCompact()),
   );
+  protected readonly showMenuIndicator = computed(
+    () => this.menuTrigger !== null && !this.isCompact(),
+  );
   protected readonly infoClass = computed(() =>
     this.isCompact() ? 'sr-only' : 'min-w-0 flex-1 flex flex-col',
   );
   protected readonly hostTitle = computed(() => {
-    if (!this.isCompact()) {
+    if (!this.isCompact() || this.menuTrigger?.open()) {
       return null;
     }
 
@@ -74,16 +107,24 @@ export class MnvSidebarProfileComponent {
     this.isNavbarCompact() ? 'bottom' : 'right',
   );
   protected readonly hostClass = computed(() => {
+    const interactiveClasses = this.isButton && INTERACTIVE_CLASSES;
+
     if (this.isNavbarCompact()) {
-      return cn('inline-flex items-center justify-center shrink-0', this.class());
+      return cn(
+        'inline-flex items-center justify-center shrink-0',
+        interactiveClasses,
+        this.isButton && 'p-1',
+        this.class(),
+      );
     }
 
     if (this.isCompact()) {
-      return cn('flex items-center justify-center w-full py-1', this.class());
+      return cn('flex items-center justify-center w-full py-1', interactiveClasses, this.class());
     }
 
     return cn(
       'flex items-center gap-tight w-full min-w-0 px-2 py-1.5 overflow-hidden',
+      interactiveClasses,
       this.class(),
     );
   });

@@ -31,11 +31,15 @@ const BUTTON_VARIANT_CLASSES: Record<MnvButtonVariant, string> = {
     'bg-surface text-foreground border border-default hover:bg-surface-hover hover:border-hover active:bg-surface-hover',
   soft: 'bg-primary-soft text-primary-soft-fg border border-transparent hover:bg-primary-soft-hover active:bg-primary-soft-hover',
   ghost:
-    'bg-transparent text-foreground border border-transparent hover:bg-surface-hover active:bg-surface-hover',
+    'bg-transparent text-foreground border border-transparent hover:bg-foreground/10 active:bg-foreground/10',
   destructive:
     'bg-destructive text-destructive-fg border border-transparent hover:bg-destructive-hover active:bg-destructive-hover',
-  link: 'bg-transparent text-primary border border-transparent underline-offset-4 hover:underline',
+  link: 'group/mnv-button bg-transparent text-primary border border-transparent',
 };
+
+const LABEL_BASE_CLASSES = 'empty:hidden';
+
+const LINK_LABEL_CLASSES = 'underline-offset-4 group-hover/mnv-button:underline';
 
 const BUTTON_SIZE_CLASSES: Record<MnvButtonSize, string> = {
   sm: 'h-control-sm px-3 text-sm gap-1.5',
@@ -146,7 +150,7 @@ function registerDisabledClickGuard(isDisabled: Signal<boolean>): void {
     } @else if (leadingIcon(); as iconName) {
       <mnv-icon [name]="iconName" [weight]="iconWeight()" [size]="iconSize()" />
     }
-    <ng-content />
+    <span [class]="labelClass()"><ng-content /></span>
     @if (trailingIcon(); as iconName) {
       <mnv-icon [name]="iconName" [weight]="iconWeight()" [size]="iconSize()" />
     }
@@ -169,6 +173,13 @@ export class MnvButtonComponent {
   protected readonly hostType = createHostType(this.type);
   protected readonly loaderSize = computed(() => resolveSpinnerLoaderSize(this.iconSize()));
   protected readonly loaderClass = computed(() => resolveSpinnerLoaderClass(this.iconSize()));
+
+  protected readonly labelClass = computed(() =>
+    cn(
+      LABEL_BASE_CLASSES,
+      this.variant() === 'link' && !this.isDisabled() && LINK_LABEL_CLASSES,
+    ),
+  );
 
   protected readonly hostClass = computed(() =>
     resolveButtonClasses({

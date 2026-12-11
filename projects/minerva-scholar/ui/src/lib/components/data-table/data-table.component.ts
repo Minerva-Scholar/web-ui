@@ -11,6 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import {
+  Cell,
   FlexRender,
   Header,
   injectTable,
@@ -45,6 +46,8 @@ const TABLE_CONTAINER_CLASSES =
   'w-full overflow-x-auto scrollbar-subtle rounded-default border border-default bg-surface';
 const THEAD_BASE_CLASSES =
   'bg-surface-muted border-b border-default text-left text-xs font-medium text-muted';
+const HEADER_CELL_BASE_CLASSES = 'px-3 py-2.5 font-medium whitespace-nowrap';
+const DATA_CELL_BASE_CLASSES = 'px-3 py-2.5 align-middle';
 const TBODY_BASE_CLASSES = 'divide-y divide-default text-sm text-foreground';
 const SORT_BUTTON_BASE_CLASSES =
   'inline-flex items-center gap-1.5 font-medium text-muted hover:text-foreground transition-colors cursor-pointer rounded-default focus-visible:focus-ring';
@@ -127,7 +130,7 @@ const SORT_BUTTON_BASE_CLASSES =
                   [attr.aria-sort]="
                     header.column.getCanSort() ? getAriaSort(header.column.getIsSorted()) : null
                   "
-                  class="px-3 py-2.5 font-medium whitespace-nowrap"
+                  [class]="headerCellClass(header)"
                 >
                   @if (!header.isPlaceholder) {
                     @if (header.column.getCanSort()) {
@@ -209,7 +212,7 @@ const SORT_BUTTON_BASE_CLASSES =
                 }
 
                 @for (cell of row.getAllCells(); track cell.id) {
-                  <td class="px-3 py-2.5 align-middle">
+                  <td [class]="dataCellClass(cell)">
                     <ng-container *flexRenderCell="cell; let content">
                       {{ content }}
                     </ng-container>
@@ -401,6 +404,14 @@ export class MnvDataTableComponent<TData extends RowData> {
       selected ? 'bg-primary-soft/50' : this.striped() ? 'even:bg-surface-muted/50' : '',
       this.hoverable() ? 'hover:bg-surface-hover' : '',
     );
+  }
+
+  protected headerCellClass(header: Header<MnvDataTableFeatures, TData, unknown>): string {
+    return cn(HEADER_CELL_BASE_CLASSES, header.column.columnDef.meta?.headerClass);
+  }
+
+  protected dataCellClass(cell: Cell<MnvDataTableFeatures, TData, unknown>): string {
+    return cn(DATA_CELL_BASE_CLASSES, cell.column.columnDef.meta?.cellClass);
   }
 
   protected getAriaSort(direction: false | SortDirection): 'ascending' | 'descending' | 'none' {

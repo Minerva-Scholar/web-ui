@@ -25,6 +25,11 @@
   --spacing-default: var(--mnv-space-default);
   --spacing-section: var(--mnv-space-section);
 
+  /* Larguras máximas de página (max-w-page-narrow, max-w-page-default, max-w-page-wide) */
+  --container-page-narrow: var(--mnv-container-narrow);
+  --container-page-default: var(--mnv-container-default);
+  --container-page-wide: var(--mnv-container-wide);
+
   /* Alturas de controle (h-control-sm, h-control-md, h-control-lg) */
   --spacing-control-sm: var(--mnv-control-sm);
   --spacing-control-md: var(--mnv-control-md);
