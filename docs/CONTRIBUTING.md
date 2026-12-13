@@ -22,7 +22,14 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
 
 ---
 
-## 2. Componentes Angular e `ng-primitives`
+## 2. Pacote e Dependências
+
+- **Desacoplamento:** zero acoplamento com `@angular/router`. As `peerDependencies` ficam restritas a `@angular/core`, `@angular/common` e `@angular/forms`.
+- **Entry points de estilo separados:** `full.css`, `theme.css`, `fonts.css`, `icons.css` e `tokens.css`, para atender tanto apps *standalone* quanto Micro Frontends.
+
+---
+
+## 3. Componentes Angular e `ng-primitives`
 
 - **Seletores:** prefixo obrigatório **`mnv`**.
   - Elementos nativos estendidos via atributo: `button[mnvButton]`, `input[mnvInput]`, `a[mnvButton]`.
@@ -30,13 +37,16 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
 - **Acessibilidade e comportamento (`ng-primitives`):**
   - Delegar comportamento interativo, navegação por teclado, gestão de foco e atributos WAI-ARIA ao **`ng-primitives`** compondo via `hostDirectives` (ex.: `NgpButton`, `NgpCheckbox`, `NgpSwitch`).
   - Nunca reimplementar manualmente overlays, *focus trap* ou máquinas de estado já cobertos por `ng-primitives`.
+- **Overlays:** `Tooltip`, `Select` e `MultiSelect` são renderizados em Portal no `document.body` (`ng-primitives/portal` com posicionamento do `@floating-ui/dom`, `strategy: 'fixed'`, `flip` e `shift`).
+- **Formulários:** controles implementam `ControlValueAccessor` + `MNV_FORM_FIELD_CONTROL` + o helper `createFormControlSync`. As mensagens de validação globais vêm de `MNV_VALIDATION_MESSAGES` / `provideMnvValidationMessages`.
 
 ---
 
-## 3. Estilização (Tailwind CSS v4 + Tokens)
+## 4. Estilização (Tailwind CSS v4 + Tokens)
 
 - **Mapas tipados + `cn()`:** definir variantes e tamanhos em constantes tipadas (`VARIANT_CLASSES`, `SIZE_CLASSES`) e compor a string final no `computed()` usando `cn(..., this.class())`, permitindo que o consumidor sobrescreva classes sem conflito.
 - **Tokens semânticos obrigatórios:** usar exclusivamente as classes expostas em `styles/theme.css` (`bg-surface`, `bg-primary`, `text-primary-fg`, `border-default`, `gap-default`, `rounded-default`, `h-control-lg`, etc.) — nunca usar cores literais do Tailwind (`bg-blue-600`, `text-gray-500`).
+- **Breakpoints:** usar os tokens `--mnv-breakpoint-{sm,md,lg,xl}` com os utilitários `readMnvBreakpoint` / `getMnvMinWidthQuery`, sem breakpoints literais.
 - **Regras visuais transversais:**
   - **Raio padrão:** `rounded-default` (`2px`); overlays/dialogs usam `rounded-lg` (`4px`).
   - **Altura padrão de controles (`Button`, `Input`, `Select`):** `h-control-lg` (`40px`), oferecendo também `sm` (`32px`) e `md` (`36px`).
@@ -46,7 +56,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
 
 ---
 
-## 4. Documentação no Storybook (Híbrida: CSF v3 + MDX em `pt-BR`)
+## 5. Documentação no Storybook (Híbrida: CSF v3 + MDX em `pt-BR`)
 
 - **Ordenação da sidebar:** `Introduction` → `Foundations` (`Colors`, `Typography`, `Grid & Spacing` [`Spacing`, `Grid`], `Borders & Elevation` [`Borders`, `Elevation`]) → `Components` (`Forms & Inputs`, `Actions`, `Content`, `Feedback`, `Overlay`, `Page building`) → `Utilities` → `Pages` → `Legacy`.
 - **Separação entre `Foundations` e API pública:** `Foundations` documenta exclusivamente teoria, escalas visuais e tokens conceituais — nunca componentes ou diretivas reais exportadas em `public-api.ts`. Tudo o que é exportado pela API pública deve ser documentado em `Components` ou `Utilities`.
@@ -55,20 +65,22 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
   - **`<nome>.stories.ts` (CSF v3):**
     - `title: 'Components/<Nome>'`
     - `argTypes` com descrições curtas e diretas em `pt-BR` e controles adequados (`select`, `boolean`, `text`).
+    - Nunca nomear um arg como `ariaLabel` quando o componente expõe o alias `'aria-label'`: o arg usa o mesmo nome do alias.
     - Stories obrigatórias:
       1. **`BasicUsage`** (`tags: ['!dev']`) — exibida exclusivamente na seção `## Uso básico` do `.mdx` com `<Canvas sourceState="shown" />`, sem gerar item extra na sidebar.
       2. **Variantes / Estados / Tamanhos** — matrizes compactas (`w-auto`) cobrindo `default`, `focus` (`focus-ring`), `loading`, `disabled` (cinza), `error` e `indeterminate` (*half-state*) quando aplicável.
       3. **`Playground`** — sempre por último, interativa com controles para todas as props.
   - **`<nome>.mdx` (enxuto em `pt-BR`):**
     - Usa blocos do `@storybook/addon-docs/blocks` (`Meta`, `Controls`, `Canvas`) com o estritamente necessário: **quando usar**, **quando não usar**, **regras de acessibilidade** e **exemplos de código reais** (exibindo classes Tailwind, nunca variáveis CSS `--mnv-*`).
+    - Nunca usar tabelas pipe do GFM: usar listas.
     - **Não revelar implementação interna:** as stories e os `.mdx` documentam exclusivamente a API pública e o comportamento esperado pelo consumidor — nunca cite detalhes internos (como `ng-primitives`, `hostDirectives`, `tailwind-merge`, etc.). A única exceção é `Icon`, que referencia o catálogo oficial do Phosphor Icons para consulta dos nomes de ícones.
     - **Não citar tamanhos em pixels** nas stories de `Components/` — pixels pertencem apenas a `Foundations/`; em componentes, use apenas nomes de variantes/tamanhos (`sm`, `md`, `lg`, `xl`) e classes.
   - **Código copiável e completo nos exemplos:** todo exemplo documentado na story/MDX deve disponibilizar sua **versão em código completa e diretamente copiável** pelo consumidor (incluindo o template real de uso e os imports necessários, via `parameters.docs.source.code` ou bloco de código explícito no `.mdx`, sem expor wrappers internos de demonstração nem trechos truncados).
-- **Validação visual obrigatória:** testar todas as stories nas 4 combinações da toolbar (`Base` / `Minerva` × `Light` / `Dark`) e verificar o painel de acessibilidade (`addon-a11y`) sem violações.
+- **Revisão visual obrigatória:** testar todas as stories nas 4 combinações da toolbar (`Base` / `Minerva` × `Light` / `Dark`), também nos viewports Mobile, Tablet e Desktop, e verificar o painel de acessibilidade (`addon-a11y`) sem violações.
 
 ---
 
-## 5. Testes Unitários (Vitest 5)
+## 6. Testes Unitários (Vitest 5)
 
 - **Host Component Pattern obrigatório:** todo componente ou diretiva deve ser testado dentro de um `HostComponent` standalone usando `signal()` para controlar inputs reativamente, validando o uso real no template e `<ng-content>`.
 - **Checklist mínimo por componente:**
@@ -78,3 +90,10 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
   - Emissão de eventos/outputs e bloqueio no estado `disabled` (incluindo classes neutras `bg-disabled`/`text-disabled`).
   - Projeção de conteúdo (`<ng-content>`).
   - Para controles de formulário: dois hosts dedicados testando **Reactive Forms** (`FormControl`) e **Template-driven** (`ngModel`).
+
+---
+
+## 7. Pull Requests de Release
+
+- **Storybook publicado:** a descrição inclui um link clicável para o [Storybook](https://minerva-scholar.github.io/web-ui/).
+- **Escopo:** o PR contém apenas mudanças da `web-ui`.
