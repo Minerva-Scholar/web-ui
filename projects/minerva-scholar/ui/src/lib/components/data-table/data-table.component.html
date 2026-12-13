@@ -115,11 +115,11 @@
               <div
                 class="flex items-center justify-center rounded-default bg-surface-muted p-2.5 text-muted"
               >
-                <mnv-icon [name]="emptyIcon()" size="xl" />
+                <mnv-icon [name]="emptyState().icon" size="xl" />
               </div>
-              <p class="text-sm font-medium text-foreground">{{ emptyTitle() }}</p>
-              @if (emptyDescription()) {
-                <p class="text-sm text-muted max-w-md">{{ emptyDescription() }}</p>
+              <p class="text-sm font-medium text-foreground">{{ emptyState().title }}</p>
+              @if (emptyState().description) {
+                <p class="text-sm text-muted max-w-md">{{ emptyState().description }}</p>
               }
             </div>
           </td>

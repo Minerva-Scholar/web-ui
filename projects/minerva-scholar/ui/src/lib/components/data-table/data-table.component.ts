@@ -29,6 +29,7 @@ import { MnvSkeletonComponent } from '../skeleton/skeleton.component';
 import {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableColumnDef,
+  MnvDataTableEmptyState,
   MnvDataTableFeatures,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
@@ -36,6 +37,12 @@ import {
 
 const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
 const MAX_SKELETON_ROWS = 5;
+
+const DEFAULT_EMPTY_STATE: Required<MnvDataTableEmptyState> = {
+  title: 'Nenhum registro encontrado',
+  description: '',
+  icon: 'table',
+};
 
 const HOST_BASE_CLASSES = 'flex flex-col gap-default w-full';
 const TOOLBAR_BASE_CLASSES =
@@ -95,9 +102,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly manualPagination = input(false, { transform: booleanAttribute });
 
   readonly loading = input(false, { transform: booleanAttribute });
-  readonly emptyTitle = input<string>('Nenhum registro encontrado');
-  readonly emptyDescription = input<string>('');
-  readonly emptyIcon = input<string>('table');
+  readonly empty = input<MnvDataTableEmptyState>({});
 
   readonly stickyHeader = input(false, { transform: booleanAttribute });
   readonly striped = input(false, { transform: booleanAttribute });
@@ -208,6 +213,15 @@ export class MnvDataTableComponent<TData extends RowData> {
       return this.totalItems() ?? this.data().length;
     }
     return this.table.getFilteredRowModel().rows.length;
+  });
+
+  protected readonly emptyState = computed<Required<MnvDataTableEmptyState>>(() => {
+    const empty = this.empty();
+    return {
+      title: empty.title ?? DEFAULT_EMPTY_STATE.title,
+      description: empty.description ?? DEFAULT_EMPTY_STATE.description,
+      icon: empty.icon ?? DEFAULT_EMPTY_STATE.icon,
+    };
   });
 
   protected readonly skeletonRowIndices = computed(() => {

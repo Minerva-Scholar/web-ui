@@ -29,6 +29,12 @@ export interface MnvDataTableColumnMeta {
   readonly cellClass?: string;
 }
 
+export interface MnvDataTableEmptyState {
+  readonly title?: string;
+  readonly description?: string;
+  readonly icon?: string;
+}
+
 export const MNV_DATA_TABLE_FEATURES = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,

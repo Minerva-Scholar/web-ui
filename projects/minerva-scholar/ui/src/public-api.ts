@@ -168,6 +168,7 @@ export {
 export type {
   MnvDataTableColumnDef,
   MnvDataTableColumnMeta,
+  MnvDataTableEmptyState,
   MnvDataTableFeatures,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,

@@ -15,7 +15,8 @@ Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/u
 
 ## Estados
 
-Quando `loading` está ativo, a tabela exibe linhas de esqueleto animadas e sinaliza `aria-busy="true"`. Quando não há registros após filtragem ou com `data` vazio, exibe o estado vazio configurável com `emptyTitle`, `emptyDescription` e `emptyIcon`.
+- **Carregando:** com `loading` ativo, a tabela exibe linhas de esqueleto animadas e sinaliza `aria-busy="true"`.
+- **Vazio:** sem registros (após a busca ou com `data` vazio), a tabela exibe o estado vazio. O objeto `empty` aceita `title`, `description` e `icon`; os campos omitidos usam o texto e o ícone padrão.
 
 <Canvas of={DataTableStories.States} />
 

@@ -5,6 +5,7 @@ import { MnvDataTableComponent } from './data-table.component';
 import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
+  MnvDataTableEmptyState,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
 } from './data-table.types';
@@ -42,6 +43,14 @@ const CUSTOM_ARIA_LABEL = 'Lista de disciplinas';
 const SEARCH_PLACEHOLDER = 'Buscar disciplina...';
 const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
 const CUSTOM_EMPTY_DESCRIPTION = 'Tente ajustar os termos de pesquisa.';
+const CUSTOM_EMPTY_ICON = 'books';
+const CUSTOM_EMPTY_STATE: MnvDataTableEmptyState = {
+  title: CUSTOM_EMPTY_TITLE,
+  description: CUSTOM_EMPTY_DESCRIPTION,
+  icon: CUSTOM_EMPTY_ICON,
+};
+const DEFAULT_EMPTY_TITLE = 'Nenhum registro encontrado';
+const DEFAULT_EMPTY_ICON = 'table';
 const TOOLBAR_ACTION_TEXT = 'Nova disciplina';
 const DEFAULT_PAGE_SIZE = 10;
 const PAGINATED_PAGE_SIZE = 2;
@@ -70,8 +79,7 @@ const META_CELL_CLASS = 'font-mono text-right';
       [totalItems]="totalItems()"
       [manualPagination]="manualPagination()"
       [loading]="loading()"
-      [emptyTitle]="emptyTitle()"
-      [emptyDescription]="emptyDescription()"
+      [empty]="empty()"
       [stickyHeader]="stickyHeader()"
       [striped]="striped()"
       [hoverable]="hoverable()"
@@ -102,8 +110,7 @@ class DataTableHostComponent {
   readonly totalItems = signal<number | undefined>(undefined);
   readonly manualPagination = signal(false);
   readonly loading = signal(false);
-  readonly emptyTitle = signal(CUSTOM_EMPTY_TITLE);
-  readonly emptyDescription = signal(CUSTOM_EMPTY_DESCRIPTION);
+  readonly empty = signal<MnvDataTableEmptyState>(CUSTOM_EMPTY_STATE);
   readonly stickyHeader = signal(false);
   readonly striped = signal(false);
   readonly hoverable = signal(true);
@@ -115,6 +122,10 @@ class DataTableHostComponent {
   onSelectedRowsChange(rows: CourseRecord[]): void {
     this.emittedSelectedRows.push(rows);
   }
+}
+
+function getIconName(container: Element): string {
+  return container.querySelector('mnv-icon i')?.className ?? '';
 }
 
 function getHeaderCells(hostEl: HTMLElement): HTMLTableCellElement[] {
@@ -367,6 +378,21 @@ describe('MnvDataTableComponent', () => {
     expect(getBodyRows(tableHost).length).toBe(1);
     expect(tableHost.textContent).toContain(CUSTOM_EMPTY_TITLE);
     expect(tableHost.textContent).toContain(CUSTOM_EMPTY_DESCRIPTION);
+    expect(getIconName(getBodyRows(tableHost)[0])).toContain(`ph-${CUSTOM_EMPTY_ICON}`);
+  });
+
+  it('falls back to the default empty state for fields left out of [empty]', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.empty.set({ description: CUSTOM_EMPTY_DESCRIPTION });
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const emptyRow = getBodyRows(tableHost)[0];
+
+    expect(emptyRow.textContent).toContain(DEFAULT_EMPTY_TITLE);
+    expect(emptyRow.textContent).toContain(CUSTOM_EMPTY_DESCRIPTION);
+    expect(getIconName(emptyRow)).toContain(`ph-${DEFAULT_EMPTY_ICON}`);
   });
 
   it('applies columnDef meta headerClass and cellClass to th and td via cn()', () => {

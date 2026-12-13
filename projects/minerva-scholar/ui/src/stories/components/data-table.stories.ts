@@ -5,6 +5,7 @@ import { MnvDataTableComponent } from '../../lib/components/data-table/data-tabl
 import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
+  MnvDataTableEmptyState,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
 } from '../../lib/components/data-table/data-table.types';
@@ -150,8 +151,7 @@ interface DataTableStoryArgs {
   stickyHeader: boolean;
   striped: boolean;
   hoverable: boolean;
-  emptyTitle: string;
-  emptyDescription: string;
+  empty: MnvDataTableEmptyState;
   searchPlaceholder: string;
   ariaLabel: string;
   showActions: boolean;
@@ -194,13 +194,10 @@ const meta: Meta<DataTableStoryArgs> = {
       description: 'Destaca a linha ao passar o cursor sobre ela.',
       control: 'boolean',
     },
-    emptyTitle: {
-      description: 'Título exibido quando não há registros para apresentar.',
-      control: 'text',
-    },
-    emptyDescription: {
-      description: 'Descrição complementar exibida no estado vazio.',
-      control: 'text',
+    empty: {
+      description:
+        'Conteúdo do estado vazio (`title`, `description` e `icon`); os campos omitidos usam o texto e o ícone padrão.',
+      control: 'object',
     },
     searchPlaceholder: {
       description: 'Texto orientativo do campo de busca global.',
@@ -359,6 +356,7 @@ import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
   MnvDataTableComponent,
+  MnvDataTableEmptyState,
 } from '@minerva-scholar/ui';
 
 interface CourseSummary {
@@ -397,8 +395,7 @@ const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.co
           [data]="[]"
           [columns]="columns"
           [paginated]="false"
-          emptyTitle="Nenhuma disciplina cadastrada"
-          emptyDescription="Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui."
+          [empty]="emptyState"
           ariaLabel="Tabela vazia"
         />
       </div>
@@ -407,6 +404,11 @@ const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.co
 })
 export class DataTableStatesComponent {
   readonly columns = COLUMNS;
+
+  readonly emptyState: MnvDataTableEmptyState = {
+    title: 'Nenhuma disciplina cadastrada',
+    description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
+  };
 }`,
       },
     },
@@ -414,6 +416,10 @@ export class DataTableStatesComponent {
   render: () => ({
     props: {
       columns: COURSE_COLUMNS.slice(0, 4),
+      emptyState: {
+        title: 'Nenhuma disciplina cadastrada',
+        description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
+      } satisfies MnvDataTableEmptyState,
     },
     template: `
       <div class="flex flex-col gap-section">
@@ -435,8 +441,7 @@ export class DataTableStatesComponent {
             [data]="[]"
             [columns]="columns"
             [paginated]="false"
-            emptyTitle="Nenhuma disciplina cadastrada"
-            emptyDescription="Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui."
+            [empty]="emptyState"
             ariaLabel="Tabela vazia"
           />
         </div>
@@ -454,8 +459,10 @@ export const Playground: Story = {
     stickyHeader: false,
     striped: false,
     hoverable: true,
-    emptyTitle: 'Nenhum registro encontrado',
-    emptyDescription: 'Ajuste os filtros ou a busca para localizar outros registros.',
+    empty: {
+      title: 'Nenhum registro encontrado',
+      description: 'Ajuste os filtros ou a busca para localizar outros registros.',
+    },
     searchPlaceholder: 'Buscar disciplina ou departamento...',
     ariaLabel: 'Tabela de disciplinas',
     showActions: true,
@@ -470,8 +477,7 @@ export const Playground: Story = {
         'stickyHeader',
         'striped',
         'hoverable',
-        'emptyTitle',
-        'emptyDescription',
+        'empty',
         'searchPlaceholder',
         'ariaLabel',
         'showActions',
@@ -572,8 +578,7 @@ export class DataTablePlaygroundComponent {
           [stickyHeader]="stickyHeader"
           [striped]="striped"
           [hoverable]="hoverable"
-          [emptyTitle]="emptyTitle"
-          [emptyDescription]="emptyDescription"
+          [empty]="empty"
           [ariaLabel]="ariaLabel"
         >
           @if (showActions) {
