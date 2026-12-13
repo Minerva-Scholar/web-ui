@@ -377,8 +377,8 @@ describe('MnvTabsComponent', () => {
     expect(listEl.className).toContain('p-1');
     expect(listEl.className).toContain('rounded-default');
 
-    expect(buttons[0].className).toContain('bg-surface');
-    expect(buttons[0].className).toContain('text-foreground');
+    expect(buttons[0].className).toContain('bg-primary');
+    expect(buttons[0].className).toContain('text-primary-fg');
     expect(buttons[0].className).toContain('shadow-sm');
     expect(buttons[0].className).toContain('rounded-default');
     expect(buttons[0].className).toContain('h-control-sm');
@@ -423,7 +423,7 @@ describe('MnvTabListComponent with MnvTabLinkDirective', () => {
     expect(navEl.className).toContain('bg-surface-muted');
     expect(links[0].getAttribute('aria-current')).toBeNull();
     expect(links[1].getAttribute('aria-current')).toBe('page');
-    expect(links[1].className).toContain('bg-surface');
+    expect(links[1].className).toContain('bg-primary');
     expect(links[1].className).toContain('shadow-sm');
     expect(links[1].className).toContain('h-control-sm');
   });
