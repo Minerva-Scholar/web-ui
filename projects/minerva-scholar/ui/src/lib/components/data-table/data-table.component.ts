@@ -83,6 +83,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly searchable = input(false, { transform: booleanAttribute });
   readonly search = model<string>('');
   readonly searchPlaceholder = input<string>('Buscar...');
+  readonly manualFiltering = input(false, { transform: booleanAttribute });
 
   readonly sorting = model<MnvDataTableSortingState>([]);
   readonly manualSorting = input(false, { transform: booleanAttribute });
@@ -135,6 +136,7 @@ export class MnvDataTableComponent<TData extends RowData> {
     columns: this.tableColumns(),
     getRowId: this.getRowId(),
     manualSorting: this.manualSorting(),
+    manualFiltering: this.manualFiltering(),
     manualPagination: !this.paginated() || this.manualPagination(),
     rowCount: this.manualPagination() ? this.totalItems() : undefined,
     sortDescFirst: false,

@@ -41,6 +41,7 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseRecord>[] = COLUMN_HE
 
 const CUSTOM_ARIA_LABEL = 'Lista de disciplinas';
 const SEARCH_PLACEHOLDER = 'Buscar disciplina...';
+const SERVER_SEARCH_TERM = 'Física';
 const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
 const CUSTOM_EMPTY_DESCRIPTION = 'Tente ajustar os termos de pesquisa.';
 const CUSTOM_EMPTY_ICON = 'books';
@@ -68,6 +69,7 @@ const META_CELL_CLASS = 'font-mono text-right';
       [searchable]="searchable()"
       [(search)]="search"
       [searchPlaceholder]="searchPlaceholder()"
+      [manualFiltering]="manualFiltering()"
       [(sorting)]="sorting"
       [manualSorting]="manualSorting()"
       [selectable]="selectable()"
@@ -100,6 +102,7 @@ class DataTableHostComponent {
   readonly searchable = signal(false);
   readonly search = signal('');
   readonly searchPlaceholder = signal(SEARCH_PLACEHOLDER);
+  readonly manualFiltering = signal(false);
   readonly sorting = signal<MnvDataTableSortingState>([]);
   readonly manualSorting = signal(false);
   readonly selectable = signal(false);
@@ -122,6 +125,10 @@ class DataTableHostComponent {
   onSelectedRowsChange(rows: CourseRecord[]): void {
     this.emittedSelectedRows.push(rows);
   }
+}
+
+function getSearchInput(hostEl: HTMLElement): HTMLInputElement | null {
+  return hostEl.querySelector('mnv-search-input input');
 }
 
 function getIconName(container: Element): string {
@@ -248,6 +255,23 @@ describe('MnvDataTableComponent', () => {
 
     expect(fixture.componentInstance.search()).toBe('');
     expect(getBodyRows(tableHost).length).toBe(PAGINATED_PAGE_SIZE);
+  });
+
+  it('keeps incoming rows untouched by the search term when manualFiltering is enabled', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.componentInstance.manualFiltering.set(true);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const searchInput = getSearchInput(tableHost) as HTMLInputElement;
+
+    searchInput.value = SERVER_SEARCH_TERM;
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.search()).toBe(SERVER_SEARCH_TERM);
+    expect(getBodyRows(tableHost).length).toBe(SAMPLE_COURSES.length);
   });
 
   it('supports row selection, select-all, indeterminate header checkbox, counter and selectedRowsChange', () => {

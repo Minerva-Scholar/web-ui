@@ -20,6 +20,14 @@ Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/u
 
 <Canvas of={DataTableStories.States} />
 
+## Dados no servidor
+
+Quando a API ordena, busca ou pagina os registros, a tabela deixa de fazer essas operações nos dados recebidos e apenas repassa o estado por two-way binding:
+
+- `manualSorting`: a tabela atualiza `[(sorting)]` e mantém a ordem recebida.
+- `manualFiltering`: a tabela atualiza `[(search)]` e não filtra os dados recebidos.
+- `manualPagination`: a tabela atualiza `[(page)]` e `[(pageSize)]` e usa `totalItems` para o total de registros.
+
 ## Propriedades
 
 <Canvas of={DataTableStories.Playground} />

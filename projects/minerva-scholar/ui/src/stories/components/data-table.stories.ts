@@ -145,6 +145,7 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseItem>[] = columnHelpe
 
 interface DataTableStoryArgs {
   searchable: boolean;
+  manualFiltering: boolean;
   selectable: boolean;
   paginated: boolean;
   loading: boolean;
@@ -168,6 +169,11 @@ const meta: Meta<DataTableStoryArgs> = {
   argTypes: {
     searchable: {
       description: 'Exibe o campo de busca global na barra de ferramentas.',
+      control: 'boolean',
+    },
+    manualFiltering: {
+      description:
+        'Indica que a busca é feita no servidor: a tabela não filtra os dados recebidos.',
       control: 'boolean',
     },
     selectable: {
@@ -453,6 +459,7 @@ export class DataTableStatesComponent {
 export const Playground: Story = {
   args: {
     searchable: true,
+    manualFiltering: false,
     selectable: true,
     paginated: true,
     loading: false,
@@ -471,6 +478,7 @@ export const Playground: Story = {
     controls: {
       include: [
         'searchable',
+        'manualFiltering',
         'selectable',
         'paginated',
         'loading',
@@ -567,6 +575,7 @@ export class DataTablePlaygroundComponent {
           [searchable]="searchable"
           [(search)]="search"
           [searchPlaceholder]="searchPlaceholder"
+          [manualFiltering]="manualFiltering"
           [(sorting)]="sorting"
           [selectable]="selectable"
           [(rowSelection)]="rowSelection"
