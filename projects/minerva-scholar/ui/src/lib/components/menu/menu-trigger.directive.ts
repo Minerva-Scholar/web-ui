@@ -1,5 +1,6 @@
-import { computed, Directive } from '@angular/core';
+import { computed, Directive, OnInit } from '@angular/core';
 import { injectMenuTriggerState, NgpMenuTrigger } from 'ng-primitives/menu';
+import { resolveMenuFlip } from './menu-placement';
 
 export type MnvMenuPlacement =
   | 'top'
@@ -25,8 +26,13 @@ export type MnvMenuPlacement =
     },
   ],
 })
-export class MnvMenuTriggerDirective {
+export class MnvMenuTriggerDirective implements OnInit {
   private readonly triggerState = injectMenuTriggerState();
 
   readonly open = computed(() => this.triggerState().open());
+
+  ngOnInit(): void {
+    const state = this.triggerState();
+    state.setFlip(resolveMenuFlip(state.placement()));
+  }
 }
