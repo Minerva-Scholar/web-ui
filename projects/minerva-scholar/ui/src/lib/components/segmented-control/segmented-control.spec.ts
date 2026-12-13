@@ -242,8 +242,8 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
     expect(secondItem.hasAttribute('data-checked')).toBe(true);
     expect(secondItem.getAttribute('tabindex')).toBe('0');
     expect(firstItem.getAttribute('tabindex')).toBe('-1');
-    expect(secondItem.className).toContain('bg-surface');
-    expect(secondItem.className).toContain('text-foreground');
+    expect(secondItem.className).toContain('bg-primary');
+    expect(secondItem.className).toContain('text-primary-fg');
     expect(secondItem.className).toContain('shadow-sm');
     expect(secondItem.className).toContain('font-medium');
 
@@ -501,7 +501,7 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
     control.enable();
     fixture.detectChanges();
     expect(controlEl.getAttribute('aria-disabled')).toBeNull();
-    expect(secondItem.className).toContain('bg-surface');
+    expect(secondItem.className).toContain('bg-primary');
   });
 
   it('integrates with template-driven ngModel two-way binding', async () => {
