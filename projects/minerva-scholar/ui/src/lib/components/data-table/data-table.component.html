@@ -1,13 +1,14 @@
 <div [class]="toolbarClass()">
   @if (showToolbarContent()) {
     <div class="flex flex-col gap-tight sm:flex-row sm:items-center sm:gap-default min-w-0">
-      @if (searchable()) {
+      @if (isSearchVisible()) {
         <mnv-search-input
           size="md"
           class="w-full sm:w-72"
           [value]="search()"
           [placeholder]="searchPlaceholder()"
           [aria-label]="searchPlaceholder()"
+          [disabled]="isSearchDisabled()"
           (valueChange)="onSearchValueChange($event)"
         />
       }
@@ -47,7 +48,7 @@
                 size="sm"
                 [checked]="isAllPageRowsSelected()"
                 [indeterminate]="isSomePageRowsSelected()"
-                [disabled]="loading() || rows().length === 0"
+                [disabled]="loading() || hasError() || rows().length === 0"
                 aria-label="Selecionar todas as linhas"
                 (checkedChange)="toggleAllPageRowsSelected($event)"
               />
@@ -108,6 +109,34 @@
             }
           </tr>
         }
+      } @else if (errorState(); as errorState) {
+        <tr>
+          <td [attr.colspan]="totalColumnCount()" class="px-4 py-10 text-center">
+            <div role="alert" class="flex flex-col items-center justify-center gap-tight">
+              <div
+                class="flex items-center justify-center rounded-default bg-destructive-soft p-2.5 text-destructive-soft-fg"
+              >
+                <mnv-icon [name]="errorState.icon" size="xl" />
+              </div>
+              <p class="text-sm font-medium text-foreground">{{ errorState.title }}</p>
+              @if (errorState.description) {
+                <p class="text-sm text-muted max-w-md">{{ errorState.description }}</p>
+              }
+              @if (errorState.retryable) {
+                <button
+                  mnvButton
+                  variant="secondary"
+                  size="sm"
+                  leadingIcon="arrow-clockwise"
+                  class="mt-1"
+                  (click)="retry.emit()"
+                >
+                  {{ errorState.retryLabel }}
+                </button>
+              }
+            </div>
+          </td>
+        </tr>
       } @else if (rows().length === 0) {
         <tr>
           <td [attr.colspan]="totalColumnCount()" class="px-4 py-10 text-center">
@@ -153,7 +182,7 @@
   </table>
 </div>
 
-@if (paginated()) {
+@if (paginated() && !hasError()) {
   <mnv-pagination
     [(page)]="page"
     [(pageSize)]="pageSize"

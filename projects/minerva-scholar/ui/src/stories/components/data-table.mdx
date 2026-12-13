@@ -5,7 +5,7 @@ import * as DataTableStories from './data-table.stories';
 
 # Data Table
 
-Componente `<mnv-data-table>` para exibição e manipulação de coleções tabulares com ordenação por coluna, busca global, seleção de linhas, paginação integrada e estados de carregamento e vazio.
+Componente `<mnv-data-table>` para exibição e manipulação de coleções tabulares com ordenação por coluna, busca global, seleção de linhas, paginação integrada e estados de carregamento, vazio e erro.
 
 ## Uso básico
 
@@ -15,8 +15,15 @@ Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/u
 
 ## Estados
 
-- **Carregando:** com `loading` ativo, a tabela exibe linhas de esqueleto animadas e sinaliza `aria-busy="true"`.
-- **Vazio:** sem registros (após a busca ou com `data` vazio), a tabela exibe o estado vazio. O objeto `empty` aceita `title`, `description` e `icon`; os campos omitidos usam o texto e o ícone padrão.
+- **Carregando:** com `loading` ativo, a tabela exibe linhas de esqueleto animadas e sinaliza `aria-busy="true"`. O carregamento tem prioridade sobre os demais estados, inclusive durante uma nova tentativa.
+- **Erro:** com um objeto em `error`, a tabela substitui as linhas por uma mensagem de falha até `error` voltar a `null`.
+    - O objeto aceita `title`, `description` e `icon`; os campos omitidos usam o texto e o ícone padrão.
+    - Com `retryable: true`, a mensagem exibe a ação `Tentar novamente` (texto alterável em `retryLabel`), que emite o evento `retry`.
+    - A paginação fica oculta e a seleção de todas as linhas, desabilitada.
+    - A busca fica oculta se a falha acontece antes de a tabela exibir qualquer linha. Se a tabela já exibiu linhas, a busca continua visível, desabilitada, ou habilitada com `manualFiltering`, já que mudar o termo dispara uma nova consulta.
+- **Vazio:** sem erro e sem registros (após a busca ou com `data` vazio), a tabela exibe o estado vazio. O objeto `empty` aceita `title`, `description` e `icon`, com os mesmos padrões.
+
+Use o estado vazio apenas quando a API devolve uma lista vazia. Quando a carga falha, use `error` com `retryable: true`, conforme as [convenções de UX da Engenharia Frontend](https://minerva-scholar.github.io/platform-docs/engineering/frontend/#convencoes-de-ux).
 
 <Canvas of={DataTableStories.States} />
 
@@ -36,6 +43,7 @@ Quando a API ordena, busca ou pagina os registros, a tabela deixa de fazer essas
 ## Acessibilidade
 
 - A tabela recebe um rótulo descritivo via `ariaLabel` e sinaliza `aria-busy="true"` durante o carregamento.
+- A mensagem de erro é anunciada por leitores de tela assim que aparece (`role="alert"`).
 - Cabeçalhos ordenáveis usam `<button type="button">` dentro de `<th scope="col">` com `aria-sort` atualizado dinamicamente (`ascending`, `descending` ou `none`).
 - Os checkboxes de seleção expõem `aria-label` descritivos para a linha individual e para a ação de selecionar todas as linhas da página, incluindo o estado indeterminado (`aria-checked="mixed"`).
 - O campo de busca e todos os controles interativos preservam o anel de foco `focus-visible:focus-ring`.

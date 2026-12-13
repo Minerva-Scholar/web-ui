@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   input,
+  linkedSignal,
   model,
   numberAttribute,
   output,
@@ -21,6 +22,7 @@ import {
   SortDirection,
 } from '@tanstack/angular-table';
 import { cn } from '../../utils/cn';
+import { MnvButtonComponent } from '../button/button.component';
 import { MnvCheckboxComponent } from '../checkbox/checkbox.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvPaginationComponent } from '../pagination/pagination.component';
@@ -30,6 +32,7 @@ import {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableColumnDef,
   MnvDataTableEmptyState,
+  MnvDataTableErrorState,
   MnvDataTableFeatures,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
@@ -42,6 +45,14 @@ const DEFAULT_EMPTY_STATE: Required<MnvDataTableEmptyState> = {
   title: 'Nenhum registro encontrado',
   description: '',
   icon: 'table',
+};
+
+const DEFAULT_ERROR_STATE: Required<MnvDataTableErrorState> = {
+  title: 'Não foi possível carregar os dados',
+  description: '',
+  icon: 'warning-circle',
+  retryable: false,
+  retryLabel: 'Tentar novamente',
 };
 
 const HOST_BASE_CLASSES = 'flex flex-col gap-default w-full';
@@ -63,6 +74,7 @@ const SORT_BUTTON_BASE_CLASSES =
   selector: 'mnv-data-table',
   imports: [
     FlexRender,
+    MnvButtonComponent,
     MnvCheckboxComponent,
     MnvPaginationComponent,
     MnvIconComponent,
@@ -104,6 +116,8 @@ export class MnvDataTableComponent<TData extends RowData> {
 
   readonly loading = input(false, { transform: booleanAttribute });
   readonly empty = input<MnvDataTableEmptyState>({});
+  readonly error = input<MnvDataTableErrorState | null>(null);
+  readonly retry = output<void>();
 
   readonly stickyHeader = input(false, { transform: booleanAttribute });
   readonly striped = input(false, { transform: booleanAttribute });
@@ -196,8 +210,21 @@ export class MnvDataTableComponent<TData extends RowData> {
     return `${count} ${count === 1 ? 'selecionado' : 'selecionados'}`;
   });
 
+  private readonly hasShownRows = linkedSignal<boolean, boolean>({
+    source: () => !this.loading() && !this.hasError() && this.rows().length > 0,
+    computation: (isShowingRows, previous) => isShowingRows || (previous?.value ?? false),
+  });
+
+  protected readonly isSearchVisible = computed(() => {
+    // Lido antes do curto-circuito: o linkedSignal só registra as linhas exibidas quando é lido.
+    const hasShownRows = this.hasShownRows();
+    return this.searchable() && (!this.hasError() || hasShownRows);
+  });
+
+  protected readonly isSearchDisabled = computed(() => this.hasError() && !this.manualFiltering());
+
   protected readonly showToolbarContent = computed(
-    () => this.searchable() || (this.selectable() && this.selectedCount() > 0),
+    () => this.isSearchVisible() || (this.selectable() && this.selectedCount() > 0),
   );
 
   protected readonly toolbarClass = computed(() =>
@@ -225,6 +252,22 @@ export class MnvDataTableComponent<TData extends RowData> {
       icon: empty.icon ?? DEFAULT_EMPTY_STATE.icon,
     };
   });
+
+  protected readonly errorState = computed<Required<MnvDataTableErrorState> | null>(() => {
+    const error = this.error();
+    if (!error) {
+      return null;
+    }
+    return {
+      title: error.title ?? DEFAULT_ERROR_STATE.title,
+      description: error.description ?? DEFAULT_ERROR_STATE.description,
+      icon: error.icon ?? DEFAULT_ERROR_STATE.icon,
+      retryable: error.retryable ?? DEFAULT_ERROR_STATE.retryable,
+      retryLabel: error.retryLabel ?? DEFAULT_ERROR_STATE.retryLabel,
+    };
+  });
+
+  protected readonly hasError = computed(() => this.errorState() !== null);
 
   protected readonly skeletonRowIndices = computed(() => {
     const count = Math.min(Math.max(1, Math.trunc(this.pageSize())), MAX_SKELETON_ROWS);

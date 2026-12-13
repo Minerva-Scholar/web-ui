@@ -6,6 +6,7 @@ import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
   MnvDataTableEmptyState,
+  MnvDataTableErrorState,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
 } from './data-table.types';
@@ -52,6 +53,13 @@ const CUSTOM_EMPTY_STATE: MnvDataTableEmptyState = {
 };
 const DEFAULT_EMPTY_TITLE = 'Nenhum registro encontrado';
 const DEFAULT_EMPTY_ICON = 'table';
+const DEFAULT_ERROR_TITLE = 'Não foi possível carregar os dados';
+const DEFAULT_ERROR_ICON = 'warning-circle';
+const DEFAULT_RETRY_LABEL = 'Tentar novamente';
+const CUSTOM_ERROR_TITLE = 'Não foi possível carregar as disciplinas';
+const CUSTOM_ERROR_DESCRIPTION = 'Verifique sua conexão e tente de novo.';
+const CUSTOM_RETRY_LABEL = 'Recarregar disciplinas';
+const RETRY_ICON = 'arrow-clockwise';
 const TOOLBAR_ACTION_TEXT = 'Nova disciplina';
 const DEFAULT_PAGE_SIZE = 10;
 const PAGINATED_PAGE_SIZE = 2;
@@ -82,6 +90,8 @@ const META_CELL_CLASS = 'font-mono text-right';
       [manualPagination]="manualPagination()"
       [loading]="loading()"
       [empty]="empty()"
+      [error]="error()"
+      (retry)="onRetry()"
       [stickyHeader]="stickyHeader()"
       [striped]="striped()"
       [hoverable]="hoverable()"
@@ -114,6 +124,7 @@ class DataTableHostComponent {
   readonly manualPagination = signal(false);
   readonly loading = signal(false);
   readonly empty = signal<MnvDataTableEmptyState>(CUSTOM_EMPTY_STATE);
+  readonly error = signal<MnvDataTableErrorState | null>(null);
   readonly stickyHeader = signal(false);
   readonly striped = signal(false);
   readonly hoverable = signal(true);
@@ -121,10 +132,19 @@ class DataTableHostComponent {
   readonly showActions = signal(false);
 
   readonly emittedSelectedRows: CourseRecord[][] = [];
+  retryCount = 0;
 
   onSelectedRowsChange(rows: CourseRecord[]): void {
     this.emittedSelectedRows.push(rows);
   }
+
+  onRetry(): void {
+    this.retryCount++;
+  }
+}
+
+function getErrorAlert(hostEl: HTMLElement): HTMLElement | null {
+  return hostEl.querySelector('tbody [role="alert"]');
 }
 
 function getSearchInput(hostEl: HTMLElement): HTMLInputElement | null {
@@ -417,6 +437,110 @@ describe('MnvDataTableComponent', () => {
     expect(emptyRow.textContent).toContain(DEFAULT_EMPTY_TITLE);
     expect(emptyRow.textContent).toContain(CUSTOM_EMPTY_DESCRIPTION);
     expect(getIconName(emptyRow)).toContain(`ph-${DEFAULT_EMPTY_ICON}`);
+    expect(getErrorAlert(tableHost)).toBeNull();
+  });
+
+  it('replaces rows with an announced error state and hides search and pagination on a first-load failure', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.componentInstance.selectable.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.error.set({});
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const alertEl = getErrorAlert(tableHost) as HTMLElement;
+    const headerCheckbox = tableHost.querySelector(
+      'thead mnv-checkbox[aria-label="Selecionar todas as linhas"]',
+    ) as HTMLElement;
+
+    expect(alertEl).not.toBeNull();
+    expect(alertEl.textContent).toContain(DEFAULT_ERROR_TITLE);
+    expect(getIconName(alertEl)).toContain(`ph-${DEFAULT_ERROR_ICON}`);
+    expect(alertEl.querySelector('button')).toBeNull();
+    expect(getBodyRows(tableHost).length).toBe(1);
+    expect(tableHost.textContent).not.toContain(CUSTOM_EMPTY_TITLE);
+    expect(getSearchInput(tableHost)).toBeNull();
+    expect(tableHost.querySelector('mnv-pagination')).toBeNull();
+    expect(headerCheckbox.hasAttribute('data-disabled')).toBe(true);
+
+    fixture.componentInstance.error.set(null);
+    fixture.detectChanges();
+
+    expect(getErrorAlert(tableHost)).toBeNull();
+    expect(getBodyRows(tableHost).length).toBe(PAGINATED_PAGE_SIZE);
+    expect(getSearchInput(tableHost)?.disabled).toBe(false);
+    expect(tableHost.querySelector('mnv-pagination')).not.toBeNull();
+  });
+
+  it('keeps search visible during an error once rows were shown, enabled only with manualFiltering', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+
+    fixture.componentInstance.error.set({ retryable: true });
+    fixture.detectChanges();
+
+    expect(getErrorAlert(tableHost)).not.toBeNull();
+    expect(getSearchInput(tableHost)?.disabled).toBe(true);
+    expect(tableHost.querySelector('mnv-pagination')).toBeNull();
+
+    fixture.componentInstance.manualFiltering.set(true);
+    fixture.detectChanges();
+
+    expect(getSearchInput(tableHost)?.disabled).toBe(false);
+  });
+
+  it('renders custom error content and emits retry from the retry action', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.error.set({
+      title: CUSTOM_ERROR_TITLE,
+      description: CUSTOM_ERROR_DESCRIPTION,
+      retryable: true,
+    });
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const alertEl = getErrorAlert(tableHost) as HTMLElement;
+    const retryButton = alertEl.querySelector('button[mnvButton]') as HTMLButtonElement;
+
+    expect(alertEl.textContent).toContain(CUSTOM_ERROR_TITLE);
+    expect(alertEl.textContent).toContain(CUSTOM_ERROR_DESCRIPTION);
+    expect(retryButton.textContent?.trim()).toBe(DEFAULT_RETRY_LABEL);
+    expect(getIconName(retryButton)).toContain(`ph-${RETRY_ICON}`);
+
+    retryButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.retryCount).toBe(1);
+
+    fixture.componentInstance.error.set({ retryable: true, retryLabel: CUSTOM_RETRY_LABEL });
+    fixture.detectChanges();
+
+    expect(getErrorAlert(tableHost)?.querySelector('button')?.textContent?.trim()).toBe(
+      CUSTOM_RETRY_LABEL,
+    );
+  });
+
+  it('prioritizes loading over error and error over the empty state', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.error.set({ retryable: true });
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+
+    expect(getErrorAlert(tableHost)).toBeNull();
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBeGreaterThan(0);
+
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+
+    expect(getErrorAlert(tableHost)).not.toBeNull();
+    expect(tableHost.textContent).not.toContain(CUSTOM_EMPTY_TITLE);
   });
 
   it('applies columnDef meta headerClass and cellClass to th and td via cn()', () => {

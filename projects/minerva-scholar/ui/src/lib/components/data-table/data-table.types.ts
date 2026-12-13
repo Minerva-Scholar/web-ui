@@ -35,6 +35,14 @@ export interface MnvDataTableEmptyState {
   readonly icon?: string;
 }
 
+export interface MnvDataTableErrorState {
+  readonly title?: string;
+  readonly description?: string;
+  readonly icon?: string;
+  readonly retryable?: boolean;
+  readonly retryLabel?: string;
+}
+
 export const MNV_DATA_TABLE_FEATURES = tableFeatures({
   columnFilteringFeature,
   globalFilteringFeature,

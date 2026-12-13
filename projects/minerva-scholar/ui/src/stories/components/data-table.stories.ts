@@ -6,6 +6,7 @@ import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
   MnvDataTableEmptyState,
+  MnvDataTableErrorState,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
 } from '../../lib/components/data-table/data-table.types';
@@ -153,6 +154,7 @@ interface DataTableStoryArgs {
   striped: boolean;
   hoverable: boolean;
   empty: MnvDataTableEmptyState;
+  error: MnvDataTableErrorState | null;
   searchPlaceholder: string;
   ariaLabel: string;
   showActions: boolean;
@@ -173,7 +175,7 @@ const meta: Meta<DataTableStoryArgs> = {
     },
     manualFiltering: {
       description:
-        'Indica que a busca é feita no servidor: a tabela não filtra os dados recebidos.',
+        'Indica que a busca é feita no servidor: a tabela não filtra os dados recebidos e mantém a busca habilitada durante um erro.',
       control: 'boolean',
     },
     selectable: {
@@ -203,6 +205,11 @@ const meta: Meta<DataTableStoryArgs> = {
     empty: {
       description:
         'Conteúdo do estado vazio (`title`, `description` e `icon`); os campos omitidos usam o texto e o ícone padrão.',
+      control: 'object',
+    },
+    error: {
+      description:
+        'Estado de erro de carregamento (`title`, `description`, `icon`, `retryable` e `retryLabel`). Com um objeto, a tabela substitui as linhas pelo erro; com `null`, volta ao normal.',
       control: 'object',
     },
     searchPlaceholder: {
@@ -363,6 +370,7 @@ import {
   MnvDataTableColumnDef,
   MnvDataTableComponent,
   MnvDataTableEmptyState,
+  MnvDataTableErrorState,
 } from '@minerva-scholar/ui';
 
 interface CourseSummary {
@@ -405,6 +413,17 @@ const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.co
           ariaLabel="Tabela vazia"
         />
       </div>
+
+      <div class="flex flex-col gap-tight">
+        <span class="font-mono text-xs text-muted">Falha ao carregar (error)</span>
+        <mnv-data-table
+          [data]="[]"
+          [columns]="columns"
+          [error]="errorState"
+          (retry)="loadCourses()"
+          ariaLabel="Tabela com erro de carregamento"
+        />
+      </div>
     </div>
   \`,
 })
@@ -415,6 +434,16 @@ export class DataTableStatesComponent {
     title: 'Nenhuma disciplina cadastrada',
     description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
   };
+
+  readonly errorState: MnvDataTableErrorState = {
+    title: 'Não foi possível carregar as disciplinas',
+    description: 'Verifique sua conexão e tente novamente.',
+    retryable: true,
+  };
+
+  loadCourses(): void {
+    // Refaça a requisição da lista aqui.
+  }
 }`,
       },
     },
@@ -426,6 +455,11 @@ export class DataTableStatesComponent {
         title: 'Nenhuma disciplina cadastrada',
         description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
       } satisfies MnvDataTableEmptyState,
+      errorState: {
+        title: 'Não foi possível carregar as disciplinas',
+        description: 'Verifique sua conexão e tente novamente.',
+        retryable: true,
+      } satisfies MnvDataTableErrorState,
     },
     template: `
       <div class="flex flex-col gap-section">
@@ -451,6 +485,16 @@ export class DataTableStatesComponent {
             ariaLabel="Tabela vazia"
           />
         </div>
+
+        <div class="flex flex-col gap-tight">
+          <span class="font-mono text-xs text-muted">Falha ao carregar (error)</span>
+          <mnv-data-table
+            [data]="[]"
+            [columns]="columns"
+            [error]="errorState"
+            ariaLabel="Tabela com erro de carregamento"
+          />
+        </div>
       </div>
     `,
   }),
@@ -470,6 +514,7 @@ export const Playground: Story = {
       title: 'Nenhum registro encontrado',
       description: 'Ajuste os filtros ou a busca para localizar outros registros.',
     },
+    error: null,
     searchPlaceholder: 'Buscar disciplina ou departamento...',
     ariaLabel: 'Tabela de disciplinas',
     showActions: true,
@@ -486,6 +531,7 @@ export const Playground: Story = {
         'striped',
         'hoverable',
         'empty',
+        'error',
         'searchPlaceholder',
         'ariaLabel',
         'showActions',
@@ -588,6 +634,7 @@ export class DataTablePlaygroundComponent {
           [striped]="striped"
           [hoverable]="hoverable"
           [empty]="empty"
+          [error]="error"
           [ariaLabel]="ariaLabel"
         >
           @if (showActions) {
