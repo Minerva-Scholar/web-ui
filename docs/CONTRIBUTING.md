@@ -1,6 +1,9 @@
 # Guia de Implementação, Testes e Storybook (`web-ui`)
 
-Este documento define as convenções obrigatórias para criar componentes, diretivas, testes e documentação no pacote **`@minerva-scholar/ui`**.
+Este documento reúne apenas as convenções específicas do pacote **`@minerva-scholar/ui`**. As regras comuns aos repositórios web ficam nas páginas do `platform-docs`:
+
+- **[Engenharia Frontend](https://minerva-scholar.github.io/platform-docs/engineering/frontend/):** stack, estilo Angular (componentes *standalone* com `OnPush`, APIs de Signals, uso de `effect()`, propriedade `host`, limite de template inline e comentários) e testes (constantes nomeadas e asserções RFC 9457).
+- **[Gitflow e Padrões de Pull Request](https://minerva-scholar.github.io/platform-docs/contributing/gitflow/):** branches, Conventional Commits, Pull Requests e versionamento.
 
 ---
 
@@ -10,7 +13,7 @@ Este documento define as convenções obrigatórias para criar componentes, dire
   - `components/<nome>/` — componentes e diretivas de UI (ex.: `button/`, `input/`, `page/`).
   - `utils/` — funções e serviços auxiliares (ex.: `cn`, `breakpoints`, `theme`).
 - **Arquivos por componente:**
-  - `<nome>.component.ts` ou `<nome>.directive.ts` (template inline até ~25 linhas; separar em `.html` quando ultrapassar).
+  - `<nome>.component.ts` ou `<nome>.directive.ts`, com template inline ou em `.component.html` conforme o limite da [Engenharia Frontend](https://minerva-scholar.github.io/platform-docs/engineering/frontend/#estilo-angular).
   - `<nome>.spec.ts` co-localizado.
   - `index.ts` local apenas quando o diretório exportar múltiplos subcomponentes/tipos.
   - **Não** criar `.component.css` por componente.
@@ -19,19 +22,14 @@ Este documento define as convenções obrigatórias para criar componentes, dire
 
 ---
 
-## 2. Padrão Angular 22 e `ng-primitives`
+## 2. Componentes Angular e `ng-primitives`
 
 - **Seletores:** prefixo obrigatório **`mnv`**.
   - Elementos nativos estendidos via atributo: `button[mnvButton]`, `input[mnvInput]`, `a[mnvButton]`.
   - Componentes compostos via elemento: `mnv-card`, `mnv-dialog`, `mnv-checkbox`.
-- **Reatividade e API (Angular 22 puro):**
-  - `ChangeDetectionStrategy.OnPush` obrigatório em todos os componentes.
-  - Usar exclusivamente `input()` (com `transform: booleanAttribute` para booleanos), `output()`, `model()`, `signal()` e `computed()`. **Nunca** usar `@Input`, `@Output`, `@HostBinding` ou `@NgModule`.
-  - Vincular classes e atributos no host via propriedade `host: { ... }` do decorator.
 - **Acessibilidade e comportamento (`ng-primitives`):**
   - Delegar comportamento interativo, navegação por teclado, gestão de foco e atributos WAI-ARIA ao **`ng-primitives`** compondo via `hostDirectives` (ex.: `NgpButton`, `NgpCheckbox`, `NgpSwitch`).
   - Nunca reimplementar manualmente overlays, *focus trap* ou máquinas de estado já cobertos por `ng-primitives`.
-- **Idioma e comentários:** código, tipos e identificadores sempre em inglês; evitar JSDoc ou comentários narrativos (o código deve ser auto-explicativo).
 
 ---
 
@@ -73,7 +71,6 @@ Este documento define as convenções obrigatórias para criar componentes, dire
 ## 5. Testes Unitários (Vitest 5)
 
 - **Host Component Pattern obrigatório:** todo componente ou diretiva deve ser testado dentro de um `HostComponent` standalone usando `signal()` para controlar inputs reativamente, validando o uso real no template e `<ng-content>`.
-- **Constantes nomeadas:** usar constantes (`const ...`) no topo do spec para valores reutilizados nos testes.
 - **Checklist mínimo por componente:**
   - Renderização e valores *default*.
   - Aplicação correta de classes/atributos para cada variante e tamanho.
