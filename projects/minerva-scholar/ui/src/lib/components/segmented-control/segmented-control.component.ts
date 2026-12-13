@@ -118,7 +118,7 @@ export class MnvSegmentedControlComponent<T = unknown>
     cn(
       SEGMENTED_CONTROL_BASE_CLASSES,
       SEGMENTED_CONTROL_SIZE_CLASSES[this.size()],
-      this.fullWidth() ? 'flex w-full' : '',
+      this.fullWidth() ? 'flex w-full' : 'w-fit max-w-full',
       this.isInvalid() ? 'border-destructive' : '',
       this.class(),
     ),

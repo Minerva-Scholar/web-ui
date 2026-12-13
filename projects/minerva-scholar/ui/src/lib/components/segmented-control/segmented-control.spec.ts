@@ -276,7 +276,8 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
     expect(controlEl.getAttribute('aria-required')).toBe('true');
     expect(controlEl.className).toContain('h-control-sm');
     expect(controlEl.className).toContain('flex');
-    expect(controlEl.className).toContain('w-full');
+    expect(controlEl.classList).toContain('w-full');
+    expect(controlEl.classList).not.toContain('w-fit');
     expect(controlEl.className).toContain(CONTROL_CUSTOM_CLASS);
 
     expect(firstItem.className).toContain('flex-1');
@@ -291,7 +292,8 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
 
     expect(controlEl.className).toContain('h-control-lg');
     expect(controlEl.className).toContain('inline-flex');
-    expect(controlEl.className).not.toContain('w-full');
+    expect(controlEl.classList).not.toContain('w-full');
+    expect(controlEl.classList).toContain('w-fit');
     expect(firstItem.className).toContain('px-3.5');
     expect(firstItem.className).toContain('text-base');
     expect(firstItem.className).not.toContain('flex-1');

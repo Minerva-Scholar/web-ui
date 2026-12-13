@@ -21,7 +21,7 @@ Importe `MnvSegmentedControlComponent` e `MnvSegmentedItemComponent` de `@minerv
 
 ## Ícones e largura total
 
-Cada `<mnv-segmented-item>` aceita `icon` opcional à esquerda do rótulo — ou pode ser usado somente com ícone informando `aria-label` descritivo. Com `[fullWidth]="true"`, o trilho ocupa toda a largura disponível e distribui os itens igualmente.
+Cada `<mnv-segmented-item>` aceita `icon` opcional à esquerda do rótulo — ou pode ser usado somente com ícone informando `aria-label` descritivo. Por padrão, o trilho acompanha a largura dos itens, mesmo dentro de containers flexíveis, para não deixar área vazia sem opção clicável. Com `[fullWidth]="true"`, o trilho ocupa toda a largura disponível e distribui os itens igualmente.
 
 <Canvas of={SegmentedControlStories.IconsAndFullWidth} />
 
