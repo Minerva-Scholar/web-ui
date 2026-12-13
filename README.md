@@ -1,6 +1,6 @@
 # web-ui (`@minerva-scholar/ui`)
 
-Biblioteca de Design System do **Minerva-Scholar**, construída em **Angular 22** (*standalone* + Signals), **Angular Primitives (`ng-primitives`)**, **Tailwind CSS v4** e **Design Tokens semânticos** (conforme `ADR-0005`, `ADR-0008` e `ADR-0010`).
+Biblioteca de Design System do **Minerva-Scholar**, construída em **Angular 22** (*standalone* + Signals), **Angular Primitives (`ng-primitives`)**, **Tailwind CSS v4** e **Design Tokens semânticos**.
 
 ## Fundamentos
 
