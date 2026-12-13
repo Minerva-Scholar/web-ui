@@ -214,7 +214,7 @@ export class MnvTooltipDirective {
       flip: true,
       shift: { padding: VIEWPORT_SHIFT_PADDING },
       strategy: 'fixed',
-      scrollBehaviour: 'reposition',
+      scrollBehaviour: 'close',
       closeOnOutsideClick: true,
       closeOnEscape: true,
       restoreFocus: false,
