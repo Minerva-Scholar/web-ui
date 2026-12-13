@@ -138,7 +138,7 @@ describe('MnvCheckboxComponent', () => {
     expect(boxEl.className).toContain('size-5');
     expect(boxEl.className).toContain('rounded-default');
     expect(boxEl.className).toContain('bg-surface');
-    expect(boxEl.className).toContain('border-default');
+    expect(boxEl.className).toContain('border-control');
     expect(boxEl.className).toContain('hover:border-hover');
     expect(boxEl.querySelector('mnv-icon')).toBeNull();
 

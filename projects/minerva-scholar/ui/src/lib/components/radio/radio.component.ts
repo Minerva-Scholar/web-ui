@@ -20,7 +20,7 @@ const RADIO_CIRCLE_BASE_CLASSES =
   'rounded-full border flex items-center justify-center shrink-0 transition-colors';
 
 const RADIO_CIRCLE_UNCHECKED_CLASSES =
-  'bg-surface border-default hover:border-hover group-hover:border-hover';
+  'bg-surface border-control hover:border-hover group-hover:border-hover';
 
 const RADIO_CIRCLE_CHECKED_CLASSES = 'bg-surface border-primary';
 

@@ -216,7 +216,7 @@ describe('MnvMultiSelectComponent', () => {
     expect(triggerEl.getAttribute('aria-controls')).toBe(`${triggerEl.id}-listbox`);
     expect(triggerEl.getAttribute('aria-label')).toBe(STANDALONE_ARIA_LABEL);
     expect(triggerEl.className).toContain('h-control-lg');
-    expect(triggerEl.className).toContain('border-default');
+    expect(triggerEl.className).toContain('border-control');
     expect(triggerEl.className).toContain('focus-visible:focus-ring');
 
     expect(summaryEl.textContent?.trim()).toBe(DEFAULT_PLACEHOLDER);

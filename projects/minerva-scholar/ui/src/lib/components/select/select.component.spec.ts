@@ -241,7 +241,7 @@ describe('MnvSelectComponent', () => {
     expect(triggerEl.getAttribute('aria-label')).toBe(STANDALONE_ARIA_LABEL);
     expect(triggerEl.textContent).toContain(DEFAULT_PLACEHOLDER);
     expect(triggerEl.className).toContain('h-control-lg');
-    expect(triggerEl.className).toContain('border-default');
+    expect(triggerEl.className).toContain('border-control');
     expect(triggerEl.className).toContain('focus-visible:focus-ring');
     expect(hostEl.querySelector('[role="listbox"]')).toBeNull();
   });

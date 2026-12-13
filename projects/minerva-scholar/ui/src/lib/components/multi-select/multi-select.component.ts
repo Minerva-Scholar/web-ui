@@ -56,7 +56,7 @@ const TRIGGER_BASE_CLASSES =
   'relative flex items-center w-full text-left rounded-default border transition-colors select-none';
 
 const TRIGGER_DEFAULT_CLASSES =
-  'bg-surface text-foreground border-default hover:border-hover focus-visible:focus-ring cursor-pointer';
+  'bg-surface text-foreground border-control hover:border-hover focus-visible:focus-ring cursor-pointer';
 
 const TRIGGER_INVALID_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive focus-visible:focus-ring-destructive cursor-pointer';
@@ -73,7 +73,7 @@ const DROPDOWN_PANEL_BASE_CLASSES =
 const LISTBOX_CLASSES = 'max-h-64 overflow-y-auto scrollbar-subtle py-1';
 
 const SEARCH_INPUT_CLASSES =
-  'w-full h-control-sm pl-8 pr-2.5 text-sm rounded-default border border-default bg-surface text-foreground placeholder:text-muted focus-visible:focus-ring transition-colors';
+  'w-full h-control-sm pl-8 pr-2.5 text-sm rounded-default border border-control bg-surface text-foreground placeholder:text-muted focus-visible:focus-ring transition-colors';
 
 const OPTION_BASE_CLASSES = 'min-h-control-md px-3 py-2 flex items-start gap-tight transition-colors';
 
@@ -683,7 +683,7 @@ export class MnvMultiSelectComponent<T = unknown>
       OPTION_BOX_BASE_CLASSES,
       selected
         ? 'bg-primary border-primary text-primary-fg'
-        : 'bg-surface border-default',
+        : 'bg-surface border-control',
     );
   }
 

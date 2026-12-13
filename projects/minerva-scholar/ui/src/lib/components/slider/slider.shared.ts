@@ -42,7 +42,7 @@ export function sliderRailClass(state: MnvSliderVisualState): string {
   return cn(
     SLIDER_RAIL_BASE_CLASSES,
     'bg-surface-muted',
-    state.invalid ? 'border-destructive' : 'border-default',
+    state.invalid ? 'border-destructive' : 'border-control',
   );
 }
 

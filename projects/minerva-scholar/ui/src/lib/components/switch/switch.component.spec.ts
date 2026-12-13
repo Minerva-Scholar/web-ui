@@ -124,7 +124,7 @@ describe('MnvSwitchComponent', () => {
     expect(trackEl.className).toContain('w-10.5');
     expect(trackEl.className).toContain('h-6');
     expect(trackEl.className).toContain('bg-surface-muted');
-    expect(trackEl.className).toContain('border-default');
+    expect(trackEl.className).toContain('border-control');
     expect(trackEl.className).toContain('hover:border-hover');
 
     expect(thumbEl.className).toContain('rounded-full');

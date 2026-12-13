@@ -157,7 +157,7 @@ describe('MnvSliderComponent', () => {
     expect(thumbEl.className).toContain('focus-visible:focus-ring');
 
     expect(railEl.className).toContain('bg-surface-muted');
-    expect(railEl.className).toContain('border-default');
+    expect(railEl.className).toContain('border-control');
     expect(rangeEl.className).toContain('bg-primary');
 
     expect(hostEl.textContent?.trim()).toBe('');

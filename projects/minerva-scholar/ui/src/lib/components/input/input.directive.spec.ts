@@ -151,7 +151,7 @@ describe('MnvInputDirective', () => {
     expect(inputEl.className).toContain('h-control-lg');
     expect(inputEl.className).toContain('rounded-default');
     expect(inputEl.className).toContain('bg-surface');
-    expect(inputEl.className).toContain('border-default');
+    expect(inputEl.className).toContain('border-control');
     expect(inputEl.className).toContain('focus-visible:focus-ring');
     expect(textareaEl.className).toContain('min-h-28');
 
@@ -203,7 +203,7 @@ describe('MnvInputDirective', () => {
     expect(inputEl.getAttribute('aria-invalid')).toBeNull();
     expect(inputEl.getAttribute('data-valid')).toBe('');
     expect(inputEl.className).not.toContain('border-destructive');
-    expect(inputEl.className).toContain('border-default');
+    expect(inputEl.className).toContain('border-control');
 
     control.setErrors({ [SERVER_ERROR_KEY]: SERVER_ERROR_MESSAGE });
     fixture.detectChanges();
