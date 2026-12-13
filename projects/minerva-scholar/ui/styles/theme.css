@@ -55,6 +55,7 @@
   --color-muted: var(--mnv-muted-fg);
 
   --border-color-default: var(--mnv-border);
+  --border-color-control: var(--mnv-border-control);
   --border-color-hover: var(--mnv-border-hover);
 
   --background-color-inverted: var(--mnv-surface-inverted);

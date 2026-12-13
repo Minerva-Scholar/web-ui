@@ -170,9 +170,15 @@ class ColorsFoundationComponent {
         },
         {
           kind: 'border',
-          description: 'Bordas de cards, inputs e divisores',
+          description: 'Separação de conteúdo: cards, painéis, divisórias e tabelas',
           borderVar: '--mnv-border',
           tokens: [{ className: 'border-default', cssVar: '--mnv-border' }],
+        },
+        {
+          kind: 'border',
+          description: 'Contorno de controles (input, select, checkbox, radio, switch), com contraste mínimo de 3:1',
+          borderVar: '--mnv-border-control',
+          tokens: [{ className: 'border-control', cssVar: '--mnv-border-control' }],
         },
       ],
     },
