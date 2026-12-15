@@ -23,7 +23,7 @@ Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/u
     - A busca fica oculta se a falha acontece antes de a tabela exibir qualquer linha. Se a tabela já exibiu linhas, a busca continua visível, desabilitada, ou habilitada com `manualFiltering`, já que mudar o termo dispara uma nova consulta.
 - **Vazio:** sem erro e sem registros (após a busca ou com `data` vazio), a tabela exibe o estado vazio. O objeto `empty` aceita `title`, `description` e `icon`, com os mesmos padrões.
 
-Use o estado vazio apenas quando a API devolve uma lista vazia. Quando a carga falha, use `error` com `retryable: true`, conforme as [convenções de UX da Engenharia Frontend](https://minerva-scholar.github.io/platform-docs/engineering/frontend/#convencoes-de-ux).
+Use o estado vazio apenas quando a API devolve uma lista vazia. Quando a carga falha, use `error` com `retryable: true`, para que a pessoa possa tentar de novo.
 
 <Canvas of={DataTableStories.States} />
 

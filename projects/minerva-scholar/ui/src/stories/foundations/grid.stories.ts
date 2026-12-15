@@ -245,7 +245,7 @@ class GridFoundationComponent {
       maxWidthClass: 'max-w-page-narrow',
       token: '--mnv-container-narrow',
       size: '48rem (768px)',
-      usage: 'Formulários focados, telas de configuração (/settings) e páginas de leitura.',
+      usage: 'Formulários focados, telas de configuração e páginas de leitura.',
     },
     {
       profile: 'default',
