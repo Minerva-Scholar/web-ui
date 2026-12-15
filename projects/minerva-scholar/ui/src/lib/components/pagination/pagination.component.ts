@@ -32,7 +32,7 @@ const ELLIPSIS_CLASSES =
 const SELECT_BASE_CLASSES =
   'h-control-sm px-2 rounded-default border text-sm transition-colors focus-visible:focus-ring';
 const SELECT_ENABLED_CLASSES =
-  'border-default bg-surface text-foreground hover:border-hover cursor-pointer';
+  'border-control bg-surface text-foreground hover:border-hover cursor-pointer';
 const SELECT_DISABLED_CLASSES = 'bg-disabled text-disabled border-disabled cursor-not-allowed';
 
 function range(start: number, end: number): number[] {

@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   input,
+  linkedSignal,
   model,
   numberAttribute,
   output,
@@ -22,6 +23,12 @@ import {
 } from '@tanstack/angular-table';
 import { cn } from '../../utils/cn';
 import { MnvCheckboxComponent } from '../checkbox/checkbox.component';
+import { MnvContentStateComponent } from '../content-state/content-state.component';
+import { MnvEmptyState, MnvErrorState } from '../content-state/content-state.types';
+import {
+  MnvContentStateRetryComponent,
+  resolveRetryLabel,
+} from '../content-state/content-state-retry.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvPaginationComponent } from '../pagination/pagination.component';
 import { MnvSearchInputComponent } from '../search-input/search-input.component';
@@ -36,6 +43,8 @@ import {
 
 const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
 const MAX_SKELETON_ROWS = 5;
+
+const DEFAULT_EMPTY_ICON = 'table';
 
 const HOST_BASE_CLASSES = 'flex flex-col gap-default w-full';
 const TOOLBAR_BASE_CLASSES =
@@ -57,8 +66,10 @@ const SORT_BUTTON_BASE_CLASSES =
   imports: [
     FlexRender,
     MnvCheckboxComponent,
-    MnvPaginationComponent,
+    MnvContentStateComponent,
+    MnvContentStateRetryComponent,
     MnvIconComponent,
+    MnvPaginationComponent,
     MnvSearchInputComponent,
     MnvSkeletonComponent,
   ],
@@ -66,175 +77,7 @@ const SORT_BUTTON_BASE_CLASSES =
   host: {
     '[class]': 'hostClass()',
   },
-  template: `
-    <div [class]="toolbarClass()">
-      @if (showToolbarContent()) {
-        <div class="flex flex-col gap-tight sm:flex-row sm:items-center sm:gap-default min-w-0">
-          @if (searchable()) {
-            <mnv-search-input
-              size="md"
-              class="w-full sm:w-72"
-              [value]="search()"
-              [placeholder]="searchPlaceholder()"
-              [aria-label]="searchPlaceholder()"
-              (valueChange)="onSearchValueChange($event)"
-            />
-          }
-
-          @if (selectable() && selectedCount() > 0) {
-            <span
-              class="text-sm font-medium text-primary-soft-fg bg-primary-soft px-2.5 py-1 rounded-default whitespace-nowrap self-start sm:self-auto"
-              aria-live="polite"
-            >
-              {{ selectionSummaryText() }}
-            </span>
-          }
-        </div>
-      }
-
-      <div class="flex flex-wrap items-center gap-tight empty:hidden sm:ml-auto">
-        <ng-content select="[mnvDataTableActions]" />
-      </div>
-    </div>
-
-    <div [class]="containerClass">
-      <table
-        class="w-full border-collapse text-left"
-        [attr.aria-label]="ariaLabel()"
-        [attr.aria-busy]="loading() ? 'true' : null"
-      >
-        <thead [class]="theadClass()">
-          @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
-            <tr>
-              @if (selectable() && $first) {
-                <th
-                  scope="col"
-                  [attr.rowspan]="table.getHeaderGroups().length"
-                  class="w-10 px-3 py-2.5 align-middle"
-                >
-                  <mnv-checkbox
-                    size="sm"
-                    [checked]="isAllPageRowsSelected()"
-                    [indeterminate]="isSomePageRowsSelected()"
-                    [disabled]="loading() || rows().length === 0"
-                    aria-label="Selecionar todas as linhas"
-                    (checkedChange)="toggleAllPageRowsSelected($event)"
-                  />
-                </th>
-              }
-
-              @for (header of headerGroup.headers; track header.id) {
-                <th
-                  scope="col"
-                  [attr.colspan]="header.colSpan > 1 ? header.colSpan : null"
-                  [attr.aria-sort]="
-                    header.column.getCanSort() ? getAriaSort(header.column.getIsSorted()) : null
-                  "
-                  [class]="headerCellClass(header)"
-                >
-                  @if (!header.isPlaceholder) {
-                    @if (header.column.getCanSort()) {
-                      <button
-                        type="button"
-                        [class]="sortButtonClass"
-                        (click)="onSortHeaderClick(header, $event)"
-                      >
-                        <ng-container *flexRenderHeader="header; let content">
-                          {{ content }}
-                        </ng-container>
-                        <mnv-icon
-                          [name]="getSortIconName(header.column.getIsSorted())"
-                          size="sm"
-                          [class]="header.column.getIsSorted() ? 'text-foreground' : 'text-muted'"
-                        />
-                      </button>
-                    } @else {
-                      <ng-container *flexRenderHeader="header; let content">
-                        {{ content }}
-                      </ng-container>
-                    }
-                  }
-                </th>
-              }
-            </tr>
-          }
-        </thead>
-
-        <tbody [class]="tbodyClass">
-          @if (loading()) {
-            @for (rowIndex of skeletonRowIndices(); track rowIndex) {
-              <tr>
-                @if (selectable()) {
-                  <td class="w-10 px-3 py-2.5">
-                    <mnv-skeleton variant="rect" class="size-4" />
-                  </td>
-                }
-
-                @for (col of visibleLeafColumns(); track col.id) {
-                  <td class="px-3 py-3">
-                    <mnv-skeleton class="h-4 w-full" />
-                  </td>
-                }
-              </tr>
-            }
-          } @else if (rows().length === 0) {
-            <tr>
-              <td [attr.colspan]="totalColumnCount()" class="px-4 py-10 text-center">
-                <div class="flex flex-col items-center justify-center gap-tight">
-                  <div
-                    class="flex items-center justify-center rounded-default bg-surface-muted p-2.5 text-muted"
-                  >
-                    <mnv-icon [name]="emptyIcon()" size="xl" />
-                  </div>
-                  <p class="text-sm font-medium text-foreground">{{ emptyTitle() }}</p>
-                  @if (emptyDescription()) {
-                    <p class="text-sm text-muted max-w-md">{{ emptyDescription() }}</p>
-                  }
-                </div>
-              </td>
-            </tr>
-          } @else {
-            @for (row of rows(); track row.id) {
-              <tr
-                [class]="rowClass(row)"
-                [attr.data-selected]="row.getIsSelected() ? '' : null"
-              >
-                @if (selectable()) {
-                  <td class="w-10 px-3 py-2.5 align-middle">
-                    <mnv-checkbox
-                      size="sm"
-                      [checked]="row.getIsSelected()"
-                      [disabled]="!row.getCanSelect()"
-                      aria-label="Selecionar linha"
-                      (checkedChange)="toggleRowSelected(row, $event)"
-                    />
-                  </td>
-                }
-
-                @for (cell of row.getAllCells(); track cell.id) {
-                  <td [class]="dataCellClass(cell)">
-                    <ng-container *flexRenderCell="cell; let content">
-                      {{ content }}
-                    </ng-container>
-                  </td>
-                }
-              </tr>
-            }
-          }
-        </tbody>
-      </table>
-    </div>
-
-    @if (paginated()) {
-      <mnv-pagination
-        [(page)]="page"
-        [(pageSize)]="pageSize"
-        [totalItems]="resolvedTotalItems()"
-        [pageSizeOptions]="pageSizeOptions()"
-        [disabled]="loading()"
-      />
-    }
-  `,
+  templateUrl: './data-table.component.html',
 })
 export class MnvDataTableComponent<TData extends RowData> {
   readonly data = input.required<readonly TData[]>();
@@ -244,6 +87,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly searchable = input(false, { transform: booleanAttribute });
   readonly search = model<string>('');
   readonly searchPlaceholder = input<string>('Buscar...');
+  readonly manualFiltering = input(false, { transform: booleanAttribute });
 
   readonly sorting = model<MnvDataTableSortingState>([]);
   readonly manualSorting = input(false, { transform: booleanAttribute });
@@ -263,9 +107,9 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly manualPagination = input(false, { transform: booleanAttribute });
 
   readonly loading = input(false, { transform: booleanAttribute });
-  readonly emptyTitle = input<string>('Nenhum registro encontrado');
-  readonly emptyDescription = input<string>('');
-  readonly emptyIcon = input<string>('table');
+  readonly empty = input<MnvEmptyState>({});
+  readonly error = input<MnvErrorState | null>(null);
+  readonly retry = output<void>();
 
   readonly stickyHeader = input(false, { transform: booleanAttribute });
   readonly striped = input(false, { transform: booleanAttribute });
@@ -298,6 +142,7 @@ export class MnvDataTableComponent<TData extends RowData> {
     columns: this.tableColumns(),
     getRowId: this.getRowId(),
     manualSorting: this.manualSorting(),
+    manualFiltering: this.manualFiltering(),
     manualPagination: !this.paginated() || this.manualPagination(),
     rowCount: this.manualPagination() ? this.totalItems() : undefined,
     sortDescFirst: false,
@@ -357,8 +202,21 @@ export class MnvDataTableComponent<TData extends RowData> {
     return `${count} ${count === 1 ? 'selecionado' : 'selecionados'}`;
   });
 
+  private readonly hasShownRows = linkedSignal<boolean, boolean>({
+    source: () => !this.loading() && !this.hasError() && this.rows().length > 0,
+    computation: (isShowingRows, previous) => isShowingRows || (previous?.value ?? false),
+  });
+
+  protected readonly isSearchVisible = computed(() => {
+    // Lido antes do curto-circuito: o linkedSignal só registra as linhas exibidas quando é lido.
+    const hasShownRows = this.hasShownRows();
+    return this.searchable() && (!this.hasError() || hasShownRows);
+  });
+
+  protected readonly isSearchDisabled = computed(() => this.hasError() && !this.manualFiltering());
+
   protected readonly showToolbarContent = computed(
-    () => this.searchable() || (this.selectable() && this.selectedCount() > 0),
+    () => this.isSearchVisible() || (this.selectable() && this.selectedCount() > 0),
   );
 
   protected readonly toolbarClass = computed(() =>
@@ -377,6 +235,15 @@ export class MnvDataTableComponent<TData extends RowData> {
     }
     return this.table.getFilteredRowModel().rows.length;
   });
+
+  protected readonly emptyIcon = computed(() => this.empty().icon?.trim() || DEFAULT_EMPTY_ICON);
+
+  protected readonly retryLabel = computed(() => {
+    const error = this.error();
+    return error ? resolveRetryLabel(error, false) : undefined;
+  });
+
+  protected readonly hasError = computed(() => this.error() !== null);
 
   protected readonly skeletonRowIndices = computed(() => {
     const count = Math.min(Math.max(1, Math.trunc(this.pageSize())), MAX_SKELETON_ROWS);

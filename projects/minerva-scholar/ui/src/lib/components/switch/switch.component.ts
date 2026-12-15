@@ -51,7 +51,7 @@ const SWITCH_TRACK_BASE_CLASSES =
   'inline-flex items-center shrink-0 rounded-full border p-0.5 transition-colors';
 
 const SWITCH_TRACK_UNCHECKED_CLASSES =
-  'bg-surface-muted border-default hover:border-hover group-hover:border-hover';
+  'bg-surface-muted border-control hover:border-hover group-hover:border-hover';
 
 const SWITCH_TRACK_CHECKED_CLASSES =
   'bg-primary border-primary hover:bg-primary-hover group-hover:bg-primary-hover';

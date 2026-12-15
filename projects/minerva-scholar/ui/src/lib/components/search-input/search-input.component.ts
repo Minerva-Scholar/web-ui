@@ -39,7 +39,7 @@ const BASE_INPUT_CLASSES =
   'w-full rounded-default border transition-colors placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none';
 
 const DEFAULT_STATE_CLASSES =
-  'bg-surface text-foreground border-default focus-visible:focus-ring';
+  'bg-surface text-foreground border-control focus-visible:focus-ring';
 const INVALID_STATE_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive focus-visible:focus-ring-destructive';
 const DISABLED_STATE_CLASSES =

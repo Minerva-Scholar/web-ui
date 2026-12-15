@@ -242,8 +242,8 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
     expect(secondItem.hasAttribute('data-checked')).toBe(true);
     expect(secondItem.getAttribute('tabindex')).toBe('0');
     expect(firstItem.getAttribute('tabindex')).toBe('-1');
-    expect(secondItem.className).toContain('bg-surface');
-    expect(secondItem.className).toContain('text-foreground');
+    expect(secondItem.className).toContain('bg-primary');
+    expect(secondItem.className).toContain('text-primary-fg');
     expect(secondItem.className).toContain('shadow-sm');
     expect(secondItem.className).toContain('font-medium');
 
@@ -276,7 +276,8 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
     expect(controlEl.getAttribute('aria-required')).toBe('true');
     expect(controlEl.className).toContain('h-control-sm');
     expect(controlEl.className).toContain('flex');
-    expect(controlEl.className).toContain('w-full');
+    expect(controlEl.classList).toContain('w-full');
+    expect(controlEl.classList).not.toContain('w-fit');
     expect(controlEl.className).toContain(CONTROL_CUSTOM_CLASS);
 
     expect(firstItem.className).toContain('flex-1');
@@ -291,7 +292,8 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
 
     expect(controlEl.className).toContain('h-control-lg');
     expect(controlEl.className).toContain('inline-flex');
-    expect(controlEl.className).not.toContain('w-full');
+    expect(controlEl.classList).not.toContain('w-full');
+    expect(controlEl.classList).toContain('w-fit');
     expect(firstItem.className).toContain('px-3.5');
     expect(firstItem.className).toContain('text-base');
     expect(firstItem.className).not.toContain('flex-1');
@@ -499,7 +501,7 @@ describe('MnvSegmentedControlComponent & MnvSegmentedItemComponent', () => {
     control.enable();
     fixture.detectChanges();
     expect(controlEl.getAttribute('aria-disabled')).toBeNull();
-    expect(secondItem.className).toContain('bg-surface');
+    expect(secondItem.className).toContain('bg-primary');
   });
 
   it('integrates with template-driven ngModel two-way binding', async () => {

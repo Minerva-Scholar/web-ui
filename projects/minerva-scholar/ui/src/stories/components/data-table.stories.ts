@@ -1,6 +1,10 @@
 import { signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { MnvButtonComponent } from '../../lib/components/button/button.component';
+import {
+  MnvEmptyState,
+  MnvErrorState,
+} from '../../lib/components/content-state/content-state.types';
 import { MnvDataTableComponent } from '../../lib/components/data-table/data-table.component';
 import {
   createMnvColumnHelper,
@@ -144,14 +148,15 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseItem>[] = columnHelpe
 
 interface DataTableStoryArgs {
   searchable: boolean;
+  manualFiltering: boolean;
   selectable: boolean;
   paginated: boolean;
   loading: boolean;
   stickyHeader: boolean;
   striped: boolean;
   hoverable: boolean;
-  emptyTitle: string;
-  emptyDescription: string;
+  empty: MnvEmptyState;
+  error: MnvErrorState | null;
   searchPlaceholder: string;
   ariaLabel: string;
   showActions: boolean;
@@ -168,6 +173,11 @@ const meta: Meta<DataTableStoryArgs> = {
   argTypes: {
     searchable: {
       description: 'Exibe o campo de busca global na barra de ferramentas.',
+      control: 'boolean',
+    },
+    manualFiltering: {
+      description:
+        'Indica que a busca é feita no servidor: a tabela não filtra os dados recebidos e mantém a busca habilitada durante um erro.',
       control: 'boolean',
     },
     selectable: {
@@ -194,13 +204,15 @@ const meta: Meta<DataTableStoryArgs> = {
       description: 'Destaca a linha ao passar o cursor sobre ela.',
       control: 'boolean',
     },
-    emptyTitle: {
-      description: 'Título exibido quando não há registros para apresentar.',
-      control: 'text',
+    empty: {
+      description:
+        'Conteúdo do estado vazio (`title`, `description` e `icon`); os campos omitidos usam o texto e o ícone padrão.',
+      control: 'object',
     },
-    emptyDescription: {
-      description: 'Descrição complementar exibida no estado vazio.',
-      control: 'text',
+    error: {
+      description:
+        'Estado de erro de carregamento (`title`, `description`, `icon`, `retryable` e `retryLabel`). Com um objeto, a tabela substitui as linhas pelo erro; com `null`, volta ao normal.',
+      control: 'object',
     },
     searchPlaceholder: {
       description: 'Texto orientativo do campo de busca global.',
@@ -359,6 +371,8 @@ import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
   MnvDataTableComponent,
+  MnvEmptyState,
+  MnvErrorState,
 } from '@minerva-scholar/ui';
 
 interface CourseSummary {
@@ -397,9 +411,19 @@ const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.co
           [data]="[]"
           [columns]="columns"
           [paginated]="false"
-          emptyTitle="Nenhuma disciplina cadastrada"
-          emptyDescription="Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui."
+          [empty]="emptyState"
           ariaLabel="Tabela vazia"
+        />
+      </div>
+
+      <div class="flex flex-col gap-tight">
+        <span class="font-mono text-xs text-muted">Falha ao carregar (error)</span>
+        <mnv-data-table
+          [data]="[]"
+          [columns]="columns"
+          [error]="errorState"
+          (retry)="loadCourses()"
+          ariaLabel="Tabela com erro de carregamento"
         />
       </div>
     </div>
@@ -407,6 +431,21 @@ const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.co
 })
 export class DataTableStatesComponent {
   readonly columns = COLUMNS;
+
+  readonly emptyState: MnvEmptyState = {
+    title: 'Nenhuma disciplina cadastrada',
+    description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
+  };
+
+  readonly errorState: MnvErrorState = {
+    title: 'Não foi possível carregar as disciplinas',
+    description: 'Verifique sua conexão e tente novamente.',
+    retryable: true,
+  };
+
+  loadCourses(): void {
+    // Refaça a requisição da lista aqui.
+  }
 }`,
       },
     },
@@ -414,6 +453,15 @@ export class DataTableStatesComponent {
   render: () => ({
     props: {
       columns: COURSE_COLUMNS.slice(0, 4),
+      emptyState: {
+        title: 'Nenhuma disciplina cadastrada',
+        description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
+      } satisfies MnvEmptyState,
+      errorState: {
+        title: 'Não foi possível carregar as disciplinas',
+        description: 'Verifique sua conexão e tente novamente.',
+        retryable: true,
+      } satisfies MnvErrorState,
     },
     template: `
       <div class="flex flex-col gap-section">
@@ -435,9 +483,18 @@ export class DataTableStatesComponent {
             [data]="[]"
             [columns]="columns"
             [paginated]="false"
-            emptyTitle="Nenhuma disciplina cadastrada"
-            emptyDescription="Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui."
+            [empty]="emptyState"
             ariaLabel="Tabela vazia"
+          />
+        </div>
+
+        <div class="flex flex-col gap-tight">
+          <span class="font-mono text-xs text-muted">Falha ao carregar (error)</span>
+          <mnv-data-table
+            [data]="[]"
+            [columns]="columns"
+            [error]="errorState"
+            ariaLabel="Tabela com erro de carregamento"
           />
         </div>
       </div>
@@ -448,14 +505,18 @@ export class DataTableStatesComponent {
 export const Playground: Story = {
   args: {
     searchable: true,
+    manualFiltering: false,
     selectable: true,
     paginated: true,
     loading: false,
     stickyHeader: false,
     striped: false,
     hoverable: true,
-    emptyTitle: 'Nenhum registro encontrado',
-    emptyDescription: 'Ajuste os filtros ou a busca para localizar outros registros.',
+    empty: {
+      title: 'Nenhum registro encontrado',
+      description: 'Ajuste os filtros ou a busca para localizar outros registros.',
+    },
+    error: null,
     searchPlaceholder: 'Buscar disciplina ou departamento...',
     ariaLabel: 'Tabela de disciplinas',
     showActions: true,
@@ -464,14 +525,15 @@ export const Playground: Story = {
     controls: {
       include: [
         'searchable',
+        'manualFiltering',
         'selectable',
         'paginated',
         'loading',
         'stickyHeader',
         'striped',
         'hoverable',
-        'emptyTitle',
-        'emptyDescription',
+        'empty',
+        'error',
         'searchPlaceholder',
         'ariaLabel',
         'showActions',
@@ -561,6 +623,7 @@ export class DataTablePlaygroundComponent {
           [searchable]="searchable"
           [(search)]="search"
           [searchPlaceholder]="searchPlaceholder"
+          [manualFiltering]="manualFiltering"
           [(sorting)]="sorting"
           [selectable]="selectable"
           [(rowSelection)]="rowSelection"
@@ -572,8 +635,8 @@ export class DataTablePlaygroundComponent {
           [stickyHeader]="stickyHeader"
           [striped]="striped"
           [hoverable]="hoverable"
-          [emptyTitle]="emptyTitle"
-          [emptyDescription]="emptyDescription"
+          [empty]="empty"
+          [error]="error"
           [ariaLabel]="ariaLabel"
         >
           @if (showActions) {

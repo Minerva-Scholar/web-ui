@@ -50,7 +50,7 @@ const BASE_TRIGGER_CLASSES =
   'relative w-full rounded-default border transition-colors flex items-center gap-tight text-left';
 
 const DEFAULT_STATE_CLASSES =
-  'bg-surface text-foreground border-default hover:border-hover cursor-pointer focus-visible:focus-ring';
+  'bg-surface text-foreground border-control hover:border-hover cursor-pointer focus-visible:focus-ring';
 
 const INVALID_STATE_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive cursor-pointer focus-visible:focus-ring-destructive';
@@ -59,7 +59,7 @@ const DISABLED_STATE_CLASSES =
   'bg-disabled text-disabled border-disabled cursor-not-allowed';
 
 const SEARCH_INPUT_CLASSES =
-  'w-full h-control-sm pl-8 pr-2.5 rounded-default border border-default bg-surface text-sm text-foreground placeholder:text-muted focus-visible:focus-ring [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none';
+  'w-full h-control-sm pl-8 pr-2.5 rounded-default border border-control bg-surface text-sm text-foreground placeholder:text-muted focus-visible:focus-ring [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none';
 
 const OPTION_BASE_CLASSES =
   'min-h-control-md px-3 py-2 rounded-default flex items-center justify-between gap-tight text-left transition-colors select-none';

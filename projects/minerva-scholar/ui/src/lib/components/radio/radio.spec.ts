@@ -240,7 +240,7 @@ describe('MnvRadioGroupComponent & MnvRadioComponent', () => {
     expect(firstCircle.className).toContain('size-5');
     expect(firstCircle.className).toContain('rounded-full');
     expect(firstCircle.className).toContain('bg-surface');
-    expect(firstCircle.className).toContain('border-default');
+    expect(firstCircle.className).toContain('border-control');
     expect(firstCircle.firstElementChild).toBeNull();
 
     secondRadio.click();

@@ -49,7 +49,7 @@ const TEXTAREA_SIZE_CLASSES: Record<MnvInputSize, string> = {
 
 const BASE_CLASSES = 'w-full rounded-default border transition-colors placeholder:text-muted';
 const DEFAULT_STATE_CLASSES =
-  'bg-surface text-foreground border-default focus-visible:focus-ring';
+  'bg-surface text-foreground border-control focus-visible:focus-ring';
 const INVALID_STATE_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive focus-visible:focus-ring-destructive';
 const DISABLED_STATE_CLASSES =

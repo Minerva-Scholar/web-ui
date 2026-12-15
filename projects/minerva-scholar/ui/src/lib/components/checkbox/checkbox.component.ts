@@ -40,7 +40,7 @@ const CHECKBOX_BOX_BASE_CLASSES =
   'rounded-default border transition-colors flex items-center justify-center shrink-0';
 
 const CHECKBOX_BOX_UNCHECKED_CLASSES =
-  'bg-surface border-default hover:border-hover group-hover:border-hover';
+  'bg-surface border-control hover:border-hover group-hover:border-hover';
 
 const CHECKBOX_BOX_ACTIVE_CLASSES =
   'bg-primary border-primary text-primary-fg hover:bg-primary-hover group-hover:bg-primary-hover';

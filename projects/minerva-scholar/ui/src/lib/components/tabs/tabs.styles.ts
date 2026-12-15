@@ -31,7 +31,7 @@ export function resolveTabItemClasses(options: {
       : 'border-transparent text-muted hover:text-foreground hover:border-hover';
   } else {
     stateClasses = options.active
-      ? 'bg-surface text-foreground shadow-sm font-medium'
+      ? 'bg-primary text-primary-fg shadow-sm font-medium'
       : 'text-muted hover:text-foreground';
   }
 

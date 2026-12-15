@@ -1,5 +1,6 @@
-import { Directive } from '@angular/core';
-import { NgpSubmenuTrigger } from 'ng-primitives/menu';
+import { Directive, OnInit } from '@angular/core';
+import { injectSubmenuTriggerState, NgpSubmenuTrigger } from 'ng-primitives/menu';
+import { resolveMenuFlip } from './menu-placement';
 
 @Directive({
   selector: '[mnvSubmenuTrigger]',
@@ -11,4 +12,11 @@ import { NgpSubmenuTrigger } from 'ng-primitives/menu';
     },
   ],
 })
-export class MnvSubmenuTriggerDirective {}
+export class MnvSubmenuTriggerDirective implements OnInit {
+  private readonly triggerState = injectSubmenuTriggerState();
+
+  ngOnInit(): void {
+    const state = this.triggerState();
+    state.setFlip(resolveMenuFlip(state.placement()));
+  }
+}

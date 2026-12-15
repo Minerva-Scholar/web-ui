@@ -1,0 +1,69 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as ContentStateStories from './content-state.stories';
+
+<Meta of={ContentStateStories} />
+
+# Content State
+
+Estado que ocupa o lugar da informação de uma área da página quando ela não pode ser exibida: **vazio**, quando a carga teve sucesso sem dados, ou **erro**, quando a carga falhou. A biblioteca oferece duas peças:
+
+- `<mnv-content-state>`: o componente visual, com ícone, título, descrição e ações.
+- `*mnvResource`: a diretiva estrutural que liga a área a um `Resource` do Angular (`rxResource`, `httpResource` ou `resource`) e escolhe sozinha o que exibir: carregamento, erro, vazio ou o conteúdo.
+
+Use a diretiva para a **carga da informação exibida na página** (listas, detalhes e cards). Ela garante, no próprio código, as regras de erros da API: o erro nunca vira lista vazia, aparece no lugar da informação e oferece a ação `Tentar novamente`.
+
+## Uso básico
+
+Importe `MnvResourceDirective` de `@minerva-scholar/ui` e aplique `*mnvResource` ao elemento que exibe os dados. O valor carregado chega ao template com `let`:
+
+- `loading`: template exibido na primeira carga, normalmente um skeleton com o formato do conteúdo. Sem ele, a diretiva exibe o `mnv-loader`.
+- `empty`: objeto com o conteúdo do estado vazio (`title`, `description` e `icon`). Os campos omitidos usam os padrões do componente.
+- `error`: objeto com o conteúdo do estado de erro (`title`, `description`, `icon`, `retryable` e `retryLabel`), ou uma função que recebe o erro e devolve esse objeto. Use a função quando cada falha pedir um texto diferente: uma falta de permissão (`403`) não se resolve tentando de novo, então ela troca o texto e desliga a nova tentativa com `retryable: false`.
+- `actions`: template com as ações extras dos estados vazio e de erro, exibidas ao lado da nova tentativa. Ele recebe o estado atual (`let-kind`, `empty` ou `error`) e o erro (`let-error="error"`), para mostrar a ação certa em cada caso: "Nova disciplina" no vazio, "Solicitar acesso" sem permissão ou "Abrir chamado" quando a falha persiste. As ações podem ser botões ou links.
+- `isEmpty`: define quando o valor conta como vazio. Por padrão, `null`, `undefined` e arrays sem itens. Para respostas paginadas ou objetos, passe uma função, como `isEmpty: isPageEmpty` com `isPageEmpty = (page) => page.content.length === 0`.
+
+Escolha o resultado da próxima carga e use `Recarregar` para ver cada estado:
+
+<Canvas of={ContentStateStories.BasicUsage} sourceState="shown" />
+
+Como a diretiva se comporta a cada momento:
+
+- **Primeira carga, ou carga com novos parâmetros:** exibe o template de `loading`.
+- **Sucesso com dados:** exibe o conteúdo. Numa nova carga depois de um sucesso, o conteúdo continua visível até a resposta chegar, e o mesmo DOM é reaproveitado.
+- **Sucesso sem dados:** exibe o estado vazio. Ele nunca aparece quando a carga falha.
+- **Falha:** exibe o estado de erro com `Tentar novamente`, que chama `reload()` do recurso. Durante a nova tentativa, o estado de erro continua na tela com a ação em carregamento, sem pular o layout. Se a nova tentativa falhar de novo, o texto e as ações são atualizados com o novo erro. Use `retryable: false` só quando tentar de novo não resolver a falha, e ofereça outro caminho em `actions`.
+
+A leitura usada pela diretiva deve dispensar o tratamento global de erros HTTP do shell, para que a falha apareça só no lugar da informação, e não também em um toast.
+
+## Estados e conteúdo
+
+`<mnv-content-state>` também pode ser usado diretamente, quando os dados não vêm de um `Resource` (por exemplo, um card que recebe a lista por input):
+
+- `kind="empty"` (padrão): ícone `tray` em tom neutro e título "Nenhum registro encontrado".
+- `kind="error"`: ícone `warning-circle` em tom de erro e título "Não foi possível carregar os dados".
+
+As ações entram como conteúdo projetado e aparecem centralizadas abaixo do texto, como "Nova disciplina" no estado vazio ou "Tentar novamente" e "Abrir chamado" no erro. Podem ser botões ou links. Use `variant="primary"` para o próximo passo no estado vazio e `variant="secondary"` para a recuperação no erro. Para uma ação que dispara uma operação, como a nova tentativa, use o `loading` do botão enquanto ela acontece.
+
+A diretiva `*mnvResource` e o **Data Table** já exibem "Tentar novamente" no erro, com o carregamento da nova tentativa, e projetam as demais ações ao lado dela. O **Data Table** usa este mesmo componente nos estados vazio e de erro.
+
+<Canvas of={ContentStateStories.KindsAndContent} />
+
+## Propriedades
+
+<Canvas of={ContentStateStories.Playground} />
+<Controls of={ContentStateStories.Playground} />
+
+## Acessibilidade
+
+- O estado de erro usa `role="alert"` e é anunciado por leitores de tela assim que aparece. A diretiva só cria o estado no momento da falha, o que garante o anúncio.
+- O estado vazio não interrompe a leitura: ele descreve o conteúdo da área, e não um evento.
+- O ícone é decorativo. O título deve transmitir sozinho o que aconteceu, e a descrição, o que a pessoa pode fazer.
+- Durante a nova tentativa, o botão continua focável e anuncia o carregamento (`aria-busy`), e cliques repetidos são ignorados. Faça o mesmo nas ações projetadas, com o `loading` do botão.
+- Dê ao template de `loading` o atributo `aria-hidden="true"` quando ele for só um skeleton visual.
+
+## Quando não usar
+
+- **Busca disparada por uma ação** (por exemplo, abrir um registro antes de exibir o Drawer): mantenha a ação em carregamento com o `loading` do botão. A falha aparece pelo tratamento global (Toast) e a ação volta a ficar disponível.
+- **Gravações e erros de formulário:** exiba os erros por campo no **Form Field** e os erros gerais do formulário com **Alert**.
+- **Tabelas:** o **Data Table** já tem os estados de carregamento, vazio e erro. Passe `loading`, `empty` e `error` para ele, em vez de envolver a tabela com `*mnvResource`.
+- **Avisos que não substituem a informação**, como um prazo ou uma sincronização em andamento: use **Alert**.

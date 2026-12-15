@@ -5,6 +5,6 @@ import * as FormsOverviewStories from './forms-overview.stories';
 
 # Forms & Inputs
 
-Exemplo enxuto combinando todos os controles de formulário disponíveis em `@minerva-scholar/ui` (`mnv-form-field`, `mnvInput`, `mnv-search-input`, `mnv-select`, `mnv-multi-select`, `mnv-checkbox`, `mnv-checkbox-group`, `mnv-radio-group`, `mnv-radio` e `mnv-switch`) integrados a um único `FormGroup` reativo com validação automática.
+Exemplo enxuto combinando todos os controles de formulário disponíveis em `@minerva-scholar/ui` (`mnv-form-field`, `mnvInput`, `mnv-search-input`, `mnv-select`, `mnv-multi-select`, `mnv-checkbox`, `mnv-chip` selecionável com `mnvCheckboxGroup`, `mnv-radio-group`, `mnv-radio`, `mnv-switch`, `mnv-segmented-control`, `mnv-slider` e `mnv-range-slider`) integrados a um único `FormGroup` reativo com validação automática. O cadastro é dividido em etapas com `mnv-stepper`: cada `mnv-step` recebe o `FormGroup` da etapa em `stepControl` e só avança quando ele é válido. Na etapa de preferências, o `mnv-search-input` filtra uma lista longa de atividades em chips; as atividades já marcadas continuam no valor do formulário mesmo quando a busca as esconde.
 
 <Canvas of={FormsOverviewStories.Overview} sourceState="shown" />

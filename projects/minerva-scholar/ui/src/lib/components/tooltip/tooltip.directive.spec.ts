@@ -175,6 +175,31 @@ describe('MnvTooltipDirective', () => {
     expect(trigger.getAttribute('aria-describedby')).toBeNull();
   });
 
+  it('closes when the page scrolls and opens again on the next hover', () => {
+    const fixture = TestBed.createComponent(TooltipHostComponent);
+    fixture.componentInstance.showDelay.set(0);
+    fixture.detectChanges();
+
+    const trigger = getTrigger(fixture);
+    trigger.dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(0);
+    flushViews();
+    expect(getTooltipElement()).not.toBeNull();
+
+    window.dispatchEvent(new Event('scroll'));
+    flushViews();
+
+    expect(getTooltipElement()).toBeNull();
+    expect(trigger.getAttribute('aria-describedby')).toBeNull();
+
+    trigger.dispatchEvent(new MouseEvent('mouseleave'));
+    trigger.dispatchEvent(new MouseEvent('mouseenter'));
+    vi.advanceTimersByTime(0);
+    flushViews();
+
+    expect(getTooltipElement()).not.toBeNull();
+  });
+
   it('cancels pending showDelay when mouseleave or Escape happens before delay elapses', () => {
     const fixture = TestBed.createComponent(TooltipHostComponent);
     fixture.detectChanges();

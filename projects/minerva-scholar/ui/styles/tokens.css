@@ -59,7 +59,8 @@
   --mnv-fg: #18181b;
   --mnv-muted-fg: #52525b;
   --mnv-border: #e4e4e7;
-  --mnv-border-hover: #a1a1aa;
+  --mnv-border-control: #8a8a93;
+  --mnv-border-hover: #71717a;
 
   --mnv-disabled-bg: #f4f4f5;
   --mnv-disabled-fg: #a1a1aa;
@@ -141,12 +142,13 @@
   --mnv-surface-hover: #27272a;
   --mnv-surface-inverted: #050506;
   --mnv-surface-inverted-fg: #fafafa;
-  --mnv-surface-inverted-border: #242428;
+  --mnv-surface-inverted-border: #3f3f46;
 
   --mnv-fg: #fafafa;
   --mnv-muted-fg: #a1a1aa;
-  --mnv-border: #242428;
-  --mnv-border-hover: #52525b;
+  --mnv-border: #3f3f46;
+  --mnv-border-control: #71717a;
+  --mnv-border-hover: #a1a1aa;
 
   --mnv-disabled-bg: #18181b;
   --mnv-disabled-fg: #52525b;
@@ -214,7 +216,8 @@
   --mnv-fg: #0f172a;
   --mnv-muted-fg: #475569;
   --mnv-border: #dce4ec;
-  --mnv-border-hover: #94a3b8;
+  --mnv-border-control: #7c8aa0;
+  --mnv-border-hover: #64748b;
 
   --mnv-disabled-bg: #e2e8f0;
   --mnv-disabled-fg: #94a3b8;
@@ -241,12 +244,13 @@
   --mnv-surface-hover: #27272a;
   --mnv-surface-inverted: #050506;
   --mnv-surface-inverted-fg: #fafafa;
-  --mnv-surface-inverted-border: #242428;
+  --mnv-surface-inverted-border: #3f3f46;
 
   --mnv-fg: #fafafa;
   --mnv-muted-fg: #a1a1aa;
-  --mnv-border: #242428;
-  --mnv-border-hover: #52525b;
+  --mnv-border: #3f3f46;
+  --mnv-border-control: #71717a;
+  --mnv-border-hover: #a1a1aa;
 
   --mnv-disabled-bg: #18181b;
   --mnv-disabled-fg: #52525b;

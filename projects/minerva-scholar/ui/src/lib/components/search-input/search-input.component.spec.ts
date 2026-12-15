@@ -129,7 +129,7 @@ describe('MnvSearchInputComponent', () => {
     expect(inputEl.placeholder).toBe(DEFAULT_PLACEHOLDER);
     expect(inputEl.className).toContain('h-control-lg');
     expect(inputEl.className).toContain('pl-9');
-    expect(inputEl.className).toContain('border-default');
+    expect(inputEl.className).toContain('border-control');
     expect(inputEl.className).toContain('focus-visible:focus-ring');
     expect(inputEl.className).not.toContain('pr-9');
 
