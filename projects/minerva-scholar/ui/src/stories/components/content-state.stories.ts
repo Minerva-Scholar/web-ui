@@ -42,7 +42,6 @@ const STORY_LOAD_DELAY_MS = 1200;
 const STORY_SKELETON_ROWS: readonly number[] = [0, 1, 2];
 const CONTENT_STATE_KINDS: readonly MnvContentStateKind[] = ['empty', 'error'];
 const ICON_OPTIONS = ['', 'tray', 'warning-circle', 'books', 'users', 'calendar', 'wifi-slash'];
-const ACTION_ICON_OPTIONS = ['', 'plus', 'arrow-clockwise', 'upload-simple', 'funnel-x'];
 
 function simulateCourseLoad(outcome: StoryLoadOutcome): Promise<readonly StoryCourse[]> {
   return new Promise((resolve, reject) => {
@@ -193,9 +192,6 @@ interface ContentStateStoryArgs {
   title: string;
   description: string;
   icon: string;
-  actionLabel: string;
-  actionIcon: string;
-  actionLoading: boolean;
   class: string;
 }
 
@@ -214,7 +210,7 @@ const meta: Meta<ContentStateStoryArgs> = {
   argTypes: {
     kind: {
       description:
-        'Estado exibido: `empty` (padrão), quando a carga teve sucesso sem dados, ou `error`, quando a carga falhou. Define cores, ícone, título padrão, variante da ação e papel acessível.',
+        'Estado exibido: `empty` (padrão), quando a carga teve sucesso sem dados, ou `error`, quando a carga falhou. Define cores, ícone, título padrão e papel acessível.',
       control: 'select',
       options: CONTENT_STATE_KINDS,
     },
@@ -230,21 +226,6 @@ const meta: Meta<ContentStateStoryArgs> = {
       description: 'Substitui o ícone padrão do `kind`. Vazio mantém o ícone padrão.',
       control: 'select',
       options: ICON_OPTIONS,
-    },
-    actionLabel: {
-      description:
-        'Texto da ação principal, que emite `action` ao clicar. Vazio oculta a ação. A variante é `primary` no estado vazio e `secondary` no erro.',
-      control: 'text',
-    },
-    actionIcon: {
-      description: 'Ícone opcional exibido antes do texto da ação principal.',
-      control: 'select',
-      options: ACTION_ICON_OPTIONS,
-    },
-    actionLoading: {
-      description:
-        'Mantém a ação principal em carregamento e bloqueia novos cliques enquanto a operação que ela disparou acontece.',
-      control: 'boolean',
     },
     class: {
       description: 'Classes utilitárias extras aplicadas ao elemento host.',
@@ -385,20 +366,19 @@ import { MnvButtonComponent, MnvContentStateComponent } from '@minerva-scholar/u
         title="Nenhuma disciplina cadastrada"
         description="Cadastre a primeira disciplina para montar a grade do semestre."
         icon="books"
-        actionLabel="Nova disciplina"
-        actionIcon="plus"
         class="rounded-default border border-default bg-surface"
-        (action)="create()"
-      />
+      >
+        <button mnvButton size="sm" leadingIcon="plus" (click)="create()">Nova disciplina</button>
+      </mnv-content-state>
       <mnv-content-state
         kind="error"
         title="Não foi possível carregar as disciplinas"
         description="Tente novamente. Se o problema continuar, abra um chamado."
-        actionLabel="Tentar novamente"
-        actionIcon="arrow-clockwise"
         class="rounded-default border border-default bg-surface"
-        (action)="reload()"
       >
+        <button mnvButton variant="secondary" size="sm" leadingIcon="arrow-clockwise" (click)="reload()">
+          Tentar novamente
+        </button>
         <button mnvButton variant="secondary" size="sm" leadingIcon="lifebuoy" (click)="openTicket()">
           Abrir chamado
         </button>
@@ -431,20 +411,19 @@ export class ContentStateKindsAndContentComponent {
           title="Nenhuma disciplina cadastrada"
           description="Cadastre a primeira disciplina para montar a grade do semestre."
           icon="books"
-          actionLabel="Nova disciplina"
-          actionIcon="plus"
           class="rounded-default border border-default bg-surface"
-          (action)="create()"
-        />
+        >
+          <button mnvButton size="sm" leadingIcon="plus" (click)="create()">Nova disciplina</button>
+        </mnv-content-state>
         <mnv-content-state
           kind="error"
           title="Não foi possível carregar as disciplinas"
           description="Tente novamente. Se o problema continuar, abra um chamado."
-          actionLabel="Tentar novamente"
-          actionIcon="arrow-clockwise"
           class="rounded-default border border-default bg-surface"
-          (action)="reload()"
         >
+          <button mnvButton variant="secondary" size="sm" leadingIcon="arrow-clockwise" (click)="reload()">
+            Tentar novamente
+          </button>
           <button mnvButton variant="secondary" size="sm" leadingIcon="lifebuoy" (click)="openTicket()">
             Abrir chamado
           </button>
@@ -460,41 +439,30 @@ export const Playground: Story = {
     title: 'Não foi possível carregar as disciplinas',
     description: 'Verifique sua conexão e tente novamente.',
     icon: '',
-    actionLabel: 'Tentar novamente',
-    actionIcon: 'arrow-clockwise',
-    actionLoading: false,
     class: '',
   },
   parameters: {
     controls: {
-      include: [
-        'kind',
-        'title',
-        'description',
-        'icon',
-        'actionLabel',
-        'actionIcon',
-        'actionLoading',
-        'class',
-      ],
+      include: ['kind', 'title', 'description', 'icon', 'class'],
     },
     docs: {
       source: {
         code: `import { Component } from '@angular/core';
-import { MnvContentStateComponent } from '@minerva-scholar/ui';
+import { MnvButtonComponent, MnvContentStateComponent } from '@minerva-scholar/ui';
 
 @Component({
   selector: 'app-content-state-playground',
-  imports: [MnvContentStateComponent],
+  imports: [MnvButtonComponent, MnvContentStateComponent],
   template: \`
     <mnv-content-state
       kind="error"
       title="Não foi possível carregar as disciplinas"
       description="Verifique sua conexão e tente novamente."
-      actionLabel="Tentar novamente"
-      actionIcon="arrow-clockwise"
-      (action)="reload()"
-    />
+    >
+      <button mnvButton variant="secondary" size="sm" leadingIcon="arrow-clockwise" (click)="reload()">
+        Tentar novamente
+      </button>
+    </mnv-content-state>
   \`,
 })
 export class ContentStatePlaygroundComponent {
@@ -511,11 +479,12 @@ export class ContentStatePlaygroundComponent {
         [title]="title"
         [description]="description"
         [icon]="icon || undefined"
-        [actionLabel]="actionLabel"
-        [actionIcon]="actionIcon || undefined"
-        [actionLoading]="actionLoading"
         [class]="class"
-      />
+      >
+        <button mnvButton variant="secondary" size="sm" leadingIcon="arrow-clockwise">
+          Tentar novamente
+        </button>
+      </mnv-content-state>
     `,
   }),
 };

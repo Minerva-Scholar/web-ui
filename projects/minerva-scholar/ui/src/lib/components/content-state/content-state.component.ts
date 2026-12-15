@@ -1,13 +1,5 @@
-import {
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { cn } from '../../utils/cn';
-import { MnvButtonComponent, MnvButtonVariant } from '../button/button.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvContentStateKind } from './content-state.types';
 
@@ -15,7 +7,6 @@ interface ContentStateKindStyle {
   readonly title: string;
   readonly icon: string;
   readonly iconClasses: string;
-  readonly actionVariant: MnvButtonVariant;
 }
 
 const CONTENT_STATE_KIND_STYLES: Record<MnvContentStateKind, ContentStateKindStyle> = {
@@ -23,13 +14,11 @@ const CONTENT_STATE_KIND_STYLES: Record<MnvContentStateKind, ContentStateKindSty
     title: 'Nenhum registro encontrado',
     icon: 'tray',
     iconClasses: 'bg-surface-muted text-muted',
-    actionVariant: 'primary',
   },
   error: {
     title: 'Não foi possível carregar os dados',
     icon: 'warning-circle',
     iconClasses: 'bg-destructive-soft text-destructive-soft-fg',
-    actionVariant: 'secondary',
   },
 };
 
@@ -39,7 +28,7 @@ const ICON_BASE_CLASSES = 'flex items-center justify-center rounded-default p-2.
 
 @Component({
   selector: 'mnv-content-state',
-  imports: [MnvButtonComponent, MnvIconComponent],
+  imports: [MnvIconComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '[class]': 'hostClass()',
@@ -56,18 +45,6 @@ const ICON_BASE_CLASSES = 'flex items-center justify-center rounded-default p-2.
       <p class="max-w-md text-sm text-muted">{{ description() }}</p>
     }
     <div class="mt-1 flex flex-wrap items-center justify-center gap-tight empty:hidden">
-      @if (resolvedActionLabel(); as label) {
-        <button
-          mnvButton
-          size="sm"
-          [variant]="actionVariant()"
-          [leadingIcon]="resolvedActionIcon()"
-          [loading]="actionLoading()"
-          (click)="action.emit()"
-        >
-          {{ label }}
-        </button>
-      }
       <ng-content />
     </div>
   `,
@@ -77,12 +54,7 @@ export class MnvContentStateComponent {
   readonly title = input<string | undefined>(undefined);
   readonly description = input<string | undefined>(undefined);
   readonly icon = input<string | undefined>(undefined);
-  readonly actionLabel = input<string | undefined>(undefined);
-  readonly actionIcon = input<string | undefined>(undefined);
-  readonly actionLoading = input(false, { transform: booleanAttribute });
   readonly class = input<string>('');
-
-  readonly action = output<void>();
 
   protected readonly role = computed(() => (this.kind() === 'error' ? 'alert' : null));
 
@@ -92,14 +64,6 @@ export class MnvContentStateComponent {
 
   protected readonly resolvedIcon = computed(
     () => this.icon()?.trim() || CONTENT_STATE_KIND_STYLES[this.kind()].icon,
-  );
-
-  protected readonly resolvedActionLabel = computed(() => this.actionLabel()?.trim() ?? '');
-
-  protected readonly resolvedActionIcon = computed(() => this.actionIcon()?.trim() || undefined);
-
-  protected readonly actionVariant = computed(
-    () => CONTENT_STATE_KIND_STYLES[this.kind()].actionVariant,
   );
 
   protected readonly iconClass = computed(() =>

@@ -42,16 +42,9 @@ A leitura usada pela diretiva deve dispensar o tratamento global de erros HTTP d
 - `kind="empty"` (padrão): ícone `tray` em tom neutro e título "Nenhum registro encontrado".
 - `kind="error"`: ícone `warning-circle` em tom de erro e título "Não foi possível carregar os dados".
 
-Os dois estados aceitam uma **ação principal**:
+As ações entram como conteúdo projetado e aparecem centralizadas abaixo do texto, como "Nova disciplina" no estado vazio ou "Tentar novamente" e "Abrir chamado" no erro. Podem ser botões ou links. Use `variant="primary"` para o próximo passo no estado vazio e `variant="secondary"` para a recuperação no erro. Para uma ação que dispara uma operação, como a nova tentativa, use o `loading` do botão enquanto ela acontece.
 
-- `actionLabel` exibe o botão, que emite o evento `action` ao clicar. Sem texto, a ação não aparece.
-- `actionIcon` define o ícone exibido antes do texto.
-- `actionLoading` mantém o botão em carregamento e bloqueia novos cliques enquanto a operação disparada acontece.
-- A variante segue o estado: `primary` no vazio, para o próximo passo (como "Nova disciplina"), e `secondary` no erro, para a recuperação (como "Tentar novamente").
-
-A diretiva `*mnvResource` e o **Data Table** já preenchem essa ação no erro com "Tentar novamente", o ícone `arrow-clockwise` e o carregamento da nova tentativa. Ao usar o componente diretamente, informe esses valores.
-
-Elementos projetados como conteúdo aparecem como ações extras, ao lado da ação principal, como "Abrir chamado" no erro. Use a projeção também quando a ação for um link. O **Data Table** usa este mesmo componente nos estados vazio e de erro.
+A diretiva `*mnvResource` e o **Data Table** já exibem "Tentar novamente" no erro, com o carregamento da nova tentativa, e projetam as demais ações ao lado dela. O **Data Table** usa este mesmo componente nos estados vazio e de erro.
 
 <Canvas of={ContentStateStories.KindsAndContent} />
 
@@ -65,7 +58,7 @@ Elementos projetados como conteúdo aparecem como ações extras, ao lado da aç
 - O estado de erro usa `role="alert"` e é anunciado por leitores de tela assim que aparece. A diretiva só cria o estado no momento da falha, o que garante o anúncio.
 - O estado vazio não interrompe a leitura: ele descreve o conteúdo da área, e não um evento.
 - O ícone é decorativo. O título deve transmitir sozinho o que aconteceu, e a descrição, o que a pessoa pode fazer.
-- Com `actionLoading`, como durante a nova tentativa, a ação principal continua focável e anuncia o carregamento (`aria-busy`), e cliques repetidos são ignorados.
+- Durante a nova tentativa, o botão continua focável e anuncia o carregamento (`aria-busy`), e cliques repetidos são ignorados. Faça o mesmo nas ações projetadas, com o `loading` do botão.
 - Dê ao template de `loading` o atributo `aria-hidden="true"` quando ele for só um skeleton visual.
 
 ## Quando não usar
