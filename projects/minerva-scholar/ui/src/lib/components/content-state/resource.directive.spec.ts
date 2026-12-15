@@ -199,6 +199,21 @@ describe('MnvResourceDirective', () => {
     expect(findRetryButton(element)).toBeNull();
   });
 
+  it('removes the retry action when a new failure is not retryable', async () => {
+    const { fixture, host, element } = setup();
+    host.error.set((error) => ({ retryable: error !== SECOND_FAILURE }));
+    host.lastRequest().reject(LOAD_FAILURE);
+    await settle(fixture);
+
+    (findRetryButton(element) as HTMLButtonElement).click();
+    fixture.detectChanges();
+    host.lastRequest().reject(SECOND_FAILURE);
+    await settle(fixture);
+
+    expect(findContentState(element)?.getAttribute('data-kind')).toBe('error');
+    expect(findRetryButton(element)).toBeNull();
+  });
+
   it('projects the actions template into the empty state', async () => {
     const { fixture, host, element } = setup();
 

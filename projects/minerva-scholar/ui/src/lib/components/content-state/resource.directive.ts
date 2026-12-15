@@ -2,11 +2,14 @@ import {
   ApplicationRef,
   ComponentRef,
   computed,
+  createComponent,
   DestroyRef,
   Directive,
   effect,
   EmbeddedViewRef,
+  EnvironmentInjector,
   inject,
+  Injector,
   input,
   TemplateRef,
   untracked,
@@ -16,7 +19,7 @@ import {
 import { MnvLoaderComponent } from '../loader/loader.component';
 import { MnvContentStateComponent } from './content-state.component';
 import { MnvContentStateKind, MnvEmptyState, MnvErrorState } from './content-state.types';
-import { resolveRetryLabel, RETRY_ACTION_ICON } from './retry-action';
+import { MnvContentStateRetryComponent, resolveRetryLabel } from './content-state-retry.component';
 
 export type MnvResourceValue<T> = Exclude<T, undefined>;
 
@@ -44,6 +47,7 @@ type ResourceRenderState<T> =
       readonly view: 'error';
       readonly error: Error;
       readonly content: MnvErrorState;
+      readonly retryLabel: string | undefined;
       readonly retrying: boolean;
       readonly actions: ActionsTemplate;
     }
@@ -66,6 +70,8 @@ function resolveErrorState(errorState: MnvResourceErrorState, error: Error): Mnv
 export class MnvResourceDirective<T> {
   private readonly viewContainer = inject(ViewContainerRef);
   private readonly appRef = inject(ApplicationRef);
+  private readonly environmentInjector = inject(EnvironmentInjector);
+  private readonly injector = inject(Injector);
   private readonly contentTemplate = inject<TemplateRef<MnvResourceContext<T>>>(TemplateRef);
 
   readonly mnvResource = input.required<WritableResource<T>>();
@@ -80,10 +86,12 @@ export class MnvResourceDirective<T> {
     const resource = this.mnvResource();
     const error = resource.error();
     if (error) {
+      const content = resolveErrorState(this.mnvResourceError(), error);
       return {
         view: 'error',
         error,
-        content: resolveErrorState(this.mnvResourceError(), error),
+        content,
+        retryLabel: resolveRetryLabel(content, true),
         retrying: resource.isLoading(),
         actions: this.mnvResourceActions(),
       };
@@ -106,6 +114,7 @@ export class MnvResourceDirective<T> {
   private stateKind: MnvContentStateKind | null = null;
   private actionsTemplate: ActionsTemplate = null;
   private actionsView: EmbeddedViewRef<Mutable<MnvResourceActionsContext>> | null = null;
+  private retryRef: ComponentRef<MnvContentStateRetryComponent> | null = null;
 
   static ngTemplateContextGuard<T>(
     _directive: MnvResourceDirective<T>,
@@ -119,7 +128,7 @@ export class MnvResourceDirective<T> {
       const state = this.renderState();
       untracked(() => this.render(state));
     });
-    inject(DestroyRef).onDestroy(() => this.destroyActionsView());
+    inject(DestroyRef).onDestroy(() => this.destroyProjectedViews());
   }
 
   private render(state: ResourceRenderState<T>): void {
@@ -127,10 +136,10 @@ export class MnvResourceDirective<T> {
       case 'content':
         return this.renderContent(state.value);
       case 'error':
-        this.renderContentState('error', state.actions, state.error);
-        return this.applyErrorContent(state.content, state.retrying);
+        this.renderContentState('error', state.actions, state.error, state.retryLabel);
+        return this.applyErrorContent(state.content, state.retryLabel, state.retrying);
       case 'empty':
-        this.renderContentState('empty', state.actions, undefined);
+        this.renderContentState('empty', state.actions, undefined, undefined);
         return this.applyCommonContent(state.content);
       case 'loading':
         return this.renderLoading(state.template);
@@ -157,23 +166,31 @@ export class MnvResourceDirective<T> {
     kind: MnvContentStateKind,
     actions: ActionsTemplate,
     error: Error | undefined,
+    retryLabel: string | undefined,
   ): void {
-    if (this.stateRef && this.stateKind === kind && this.actionsTemplate === actions) {
+    if (
+      this.stateRef &&
+      this.stateKind === kind &&
+      this.actionsTemplate === actions &&
+      !!this.retryRef === !!retryLabel
+    ) {
       this.updateActionsView(error);
       return;
     }
     this.clear();
     this.actionsTemplate = actions;
     this.actionsView = actions ? this.createActionsView(actions, kind, error) : null;
+    this.retryRef = retryLabel ? this.createRetry(retryLabel) : null;
     this.stateRef = this.viewContainer.createComponent(MnvContentStateComponent, {
-      projectableNodes: [this.actionsView?.rootNodes ?? []],
+      projectableNodes: [
+        [
+          ...(this.retryRef ? [this.retryRef.location.nativeElement] : []),
+          ...(this.actionsView?.rootNodes ?? []),
+        ],
+      ],
     });
     this.stateKind = kind;
     this.stateRef.setInput('kind', kind);
-    if (kind === 'error') {
-      this.stateRef.setInput('actionIcon', RETRY_ACTION_ICON);
-      this.stateRef.instance.action.subscribe(() => this.mnvResource().reload());
-    }
   }
 
   private applyCommonContent(content: MnvEmptyState | MnvErrorState): void {
@@ -182,12 +199,29 @@ export class MnvResourceDirective<T> {
     this.stateRef?.setInput('icon', content.icon);
   }
 
-  private applyErrorContent(content: MnvErrorState, retrying: boolean): void {
+  private applyErrorContent(
+    content: MnvErrorState,
+    retryLabel: string | undefined,
+    retrying: boolean,
+  ): void {
     this.applyCommonContent(content);
-    this.stateRef?.setInput('actionLabel', resolveRetryLabel(content, true));
-    this.stateRef?.setInput('actionLoading', retrying);
+    if (this.retryRef && retryLabel) {
+      this.retryRef.setInput('label', retryLabel);
+      this.retryRef.setInput('retrying', retrying);
+    }
   }
 
+  private createRetry(label: string): ComponentRef<MnvContentStateRetryComponent> {
+    const retryRef = createComponent(MnvContentStateRetryComponent, {
+      environmentInjector: this.environmentInjector,
+      elementInjector: this.injector,
+    });
+    retryRef.setInput('label', label);
+    retryRef.instance.retry.subscribe(() => this.mnvResource().reload());
+    this.appRef.attachView(retryRef.hostView);
+    retryRef.changeDetectorRef.detectChanges();
+    return retryRef;
+  }
   private createActionsView(
     template: TemplateRef<MnvResourceActionsContext>,
     kind: MnvContentStateKind,
@@ -220,15 +254,17 @@ export class MnvResourceDirective<T> {
     loaderRef.setInput('class', DEFAULT_LOADER_CLASSES);
   }
 
-  private destroyActionsView(): void {
+  private destroyProjectedViews(): void {
     this.actionsView?.destroy();
     this.actionsView = null;
     this.actionsTemplate = null;
+    this.retryRef?.destroy();
+    this.retryRef = null;
   }
 
   private clear(): void {
     this.viewContainer.clear();
-    this.destroyActionsView();
+    this.destroyProjectedViews();
     this.contentView = null;
     this.loadingTemplate = undefined;
     this.stateRef = null;

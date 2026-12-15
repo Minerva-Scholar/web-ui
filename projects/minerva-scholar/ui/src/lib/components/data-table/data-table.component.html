@@ -117,10 +117,11 @@
               [title]="error.title"
               [description]="error.description"
               [icon]="error.icon"
-              [actionLabel]="retryLabel()"
-              [actionIcon]="retryActionIcon"
-              (action)="retry.emit()"
-            />
+            >
+              @if (retryLabel(); as label) {
+                <mnv-content-state-retry [label]="label" (retry)="retry.emit()" />
+              }
+            </mnv-content-state>
           </td>
         </tr>
       } @else if (rows().length === 0) {

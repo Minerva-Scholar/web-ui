@@ -25,7 +25,10 @@ import { cn } from '../../utils/cn';
 import { MnvCheckboxComponent } from '../checkbox/checkbox.component';
 import { MnvContentStateComponent } from '../content-state/content-state.component';
 import { MnvEmptyState, MnvErrorState } from '../content-state/content-state.types';
-import { resolveRetryLabel, RETRY_ACTION_ICON } from '../content-state/retry-action';
+import {
+  MnvContentStateRetryComponent,
+  resolveRetryLabel,
+} from '../content-state/content-state-retry.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvPaginationComponent } from '../pagination/pagination.component';
 import { MnvSearchInputComponent } from '../search-input/search-input.component';
@@ -64,6 +67,7 @@ const SORT_BUTTON_BASE_CLASSES =
     FlexRender,
     MnvCheckboxComponent,
     MnvContentStateComponent,
+    MnvContentStateRetryComponent,
     MnvIconComponent,
     MnvPaginationComponent,
     MnvSearchInputComponent,
@@ -116,7 +120,6 @@ export class MnvDataTableComponent<TData extends RowData> {
   protected readonly containerClass = TABLE_CONTAINER_CLASSES;
   protected readonly tbodyClass = TBODY_BASE_CLASSES;
   protected readonly sortButtonClass = SORT_BUTTON_BASE_CLASSES;
-  protected readonly retryActionIcon = RETRY_ACTION_ICON;
 
   private readonly tableData = computed<TData[]>(() => {
     const source = this.data();
