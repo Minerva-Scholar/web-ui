@@ -22,8 +22,10 @@ import {
   SortDirection,
 } from '@tanstack/angular-table';
 import { cn } from '../../utils/cn';
-import { MnvButtonComponent } from '../button/button.component';
 import { MnvCheckboxComponent } from '../checkbox/checkbox.component';
+import { MnvContentStateComponent } from '../content-state/content-state.component';
+import { MnvEmptyState, MnvErrorState } from '../content-state/content-state.types';
+import { resolveRetryLabel, RETRY_ACTION_ICON } from '../content-state/retry-action';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvPaginationComponent } from '../pagination/pagination.component';
 import { MnvSearchInputComponent } from '../search-input/search-input.component';
@@ -31,8 +33,6 @@ import { MnvSkeletonComponent } from '../skeleton/skeleton.component';
 import {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableColumnDef,
-  MnvDataTableEmptyState,
-  MnvDataTableErrorState,
   MnvDataTableFeatures,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
@@ -41,19 +41,7 @@ import {
 const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
 const MAX_SKELETON_ROWS = 5;
 
-const DEFAULT_EMPTY_STATE: Required<MnvDataTableEmptyState> = {
-  title: 'Nenhum registro encontrado',
-  description: '',
-  icon: 'table',
-};
-
-const DEFAULT_ERROR_STATE: Required<MnvDataTableErrorState> = {
-  title: 'Não foi possível carregar os dados',
-  description: '',
-  icon: 'warning-circle',
-  retryable: false,
-  retryLabel: 'Tentar novamente',
-};
+const DEFAULT_EMPTY_ICON = 'table';
 
 const HOST_BASE_CLASSES = 'flex flex-col gap-default w-full';
 const TOOLBAR_BASE_CLASSES =
@@ -74,10 +62,10 @@ const SORT_BUTTON_BASE_CLASSES =
   selector: 'mnv-data-table',
   imports: [
     FlexRender,
-    MnvButtonComponent,
     MnvCheckboxComponent,
-    MnvPaginationComponent,
+    MnvContentStateComponent,
     MnvIconComponent,
+    MnvPaginationComponent,
     MnvSearchInputComponent,
     MnvSkeletonComponent,
   ],
@@ -115,8 +103,8 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly manualPagination = input(false, { transform: booleanAttribute });
 
   readonly loading = input(false, { transform: booleanAttribute });
-  readonly empty = input<MnvDataTableEmptyState>({});
-  readonly error = input<MnvDataTableErrorState | null>(null);
+  readonly empty = input<MnvEmptyState>({});
+  readonly error = input<MnvErrorState | null>(null);
   readonly retry = output<void>();
 
   readonly stickyHeader = input(false, { transform: booleanAttribute });
@@ -128,6 +116,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   protected readonly containerClass = TABLE_CONTAINER_CLASSES;
   protected readonly tbodyClass = TBODY_BASE_CLASSES;
   protected readonly sortButtonClass = SORT_BUTTON_BASE_CLASSES;
+  protected readonly retryActionIcon = RETRY_ACTION_ICON;
 
   private readonly tableData = computed<TData[]>(() => {
     const source = this.data();
@@ -244,30 +233,14 @@ export class MnvDataTableComponent<TData extends RowData> {
     return this.table.getFilteredRowModel().rows.length;
   });
 
-  protected readonly emptyState = computed<Required<MnvDataTableEmptyState>>(() => {
-    const empty = this.empty();
-    return {
-      title: empty.title ?? DEFAULT_EMPTY_STATE.title,
-      description: empty.description ?? DEFAULT_EMPTY_STATE.description,
-      icon: empty.icon ?? DEFAULT_EMPTY_STATE.icon,
-    };
-  });
+  protected readonly emptyIcon = computed(() => this.empty().icon?.trim() || DEFAULT_EMPTY_ICON);
 
-  protected readonly errorState = computed<Required<MnvDataTableErrorState> | null>(() => {
+  protected readonly retryLabel = computed(() => {
     const error = this.error();
-    if (!error) {
-      return null;
-    }
-    return {
-      title: error.title ?? DEFAULT_ERROR_STATE.title,
-      description: error.description ?? DEFAULT_ERROR_STATE.description,
-      icon: error.icon ?? DEFAULT_ERROR_STATE.icon,
-      retryable: error.retryable ?? DEFAULT_ERROR_STATE.retryable,
-      retryLabel: error.retryLabel ?? DEFAULT_ERROR_STATE.retryLabel,
-    };
+    return error ? resolveRetryLabel(error, false) : undefined;
   });
 
-  protected readonly hasError = computed(() => this.errorState() !== null);
+  protected readonly hasError = computed(() => this.error() !== null);
 
   protected readonly skeletonRowIndices = computed(() => {
     const count = Math.min(Math.max(1, Math.trunc(this.pageSize())), MAX_SKELETON_ROWS);

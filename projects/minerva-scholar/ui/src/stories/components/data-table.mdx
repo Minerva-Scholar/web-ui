@@ -25,6 +25,8 @@ Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/u
 
 Use o estado vazio apenas quando a API devolve uma lista vazia. Quando a carga falha, use `error` com `retryable: true`, para que a pessoa possa tentar de novo.
 
+Os objetos `empty` e `error` usam os tipos `MnvEmptyState` e `MnvErrorState`, e os dois estados são desenhados com o **Content State** (`Components/Feedback/Content State`), com a mesma aparência das demais áreas de conteúdo da página.
+
 <Canvas of={DataTableStories.States} />
 
 ## Dados no servidor

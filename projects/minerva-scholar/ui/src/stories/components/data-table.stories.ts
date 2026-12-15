@@ -1,12 +1,14 @@
 import { signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { MnvButtonComponent } from '../../lib/components/button/button.component';
+import {
+  MnvEmptyState,
+  MnvErrorState,
+} from '../../lib/components/content-state/content-state.types';
 import { MnvDataTableComponent } from '../../lib/components/data-table/data-table.component';
 import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
-  MnvDataTableEmptyState,
-  MnvDataTableErrorState,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
 } from '../../lib/components/data-table/data-table.types';
@@ -153,8 +155,8 @@ interface DataTableStoryArgs {
   stickyHeader: boolean;
   striped: boolean;
   hoverable: boolean;
-  empty: MnvDataTableEmptyState;
-  error: MnvDataTableErrorState | null;
+  empty: MnvEmptyState;
+  error: MnvErrorState | null;
   searchPlaceholder: string;
   ariaLabel: string;
   showActions: boolean;
@@ -369,8 +371,8 @@ import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
   MnvDataTableComponent,
-  MnvDataTableEmptyState,
-  MnvDataTableErrorState,
+  MnvEmptyState,
+  MnvErrorState,
 } from '@minerva-scholar/ui';
 
 interface CourseSummary {
@@ -430,12 +432,12 @@ const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.co
 export class DataTableStatesComponent {
   readonly columns = COLUMNS;
 
-  readonly emptyState: MnvDataTableEmptyState = {
+  readonly emptyState: MnvEmptyState = {
     title: 'Nenhuma disciplina cadastrada',
     description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
   };
 
-  readonly errorState: MnvDataTableErrorState = {
+  readonly errorState: MnvErrorState = {
     title: 'Não foi possível carregar as disciplinas',
     description: 'Verifique sua conexão e tente novamente.',
     retryable: true,
@@ -454,12 +456,12 @@ export class DataTableStatesComponent {
       emptyState: {
         title: 'Nenhuma disciplina cadastrada',
         description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
-      } satisfies MnvDataTableEmptyState,
+      } satisfies MnvEmptyState,
       errorState: {
         title: 'Não foi possível carregar as disciplinas',
         description: 'Verifique sua conexão e tente novamente.',
         retryable: true,
-      } satisfies MnvDataTableErrorState,
+      } satisfies MnvErrorState,
     },
     template: `
       <div class="flex flex-col gap-section">

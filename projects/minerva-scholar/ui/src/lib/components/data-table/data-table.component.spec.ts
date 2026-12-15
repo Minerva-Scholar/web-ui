@@ -1,12 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
+import { MnvEmptyState, MnvErrorState } from '../content-state/content-state.types';
 import { MnvDataTableComponent } from './data-table.component';
 import {
   createMnvColumnHelper,
   MnvDataTableColumnDef,
-  MnvDataTableEmptyState,
-  MnvDataTableErrorState,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
 } from './data-table.types';
@@ -46,7 +45,7 @@ const SERVER_SEARCH_TERM = 'Física';
 const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
 const CUSTOM_EMPTY_DESCRIPTION = 'Tente ajustar os termos de pesquisa.';
 const CUSTOM_EMPTY_ICON = 'books';
-const CUSTOM_EMPTY_STATE: MnvDataTableEmptyState = {
+const CUSTOM_EMPTY_STATE: MnvEmptyState = {
   title: CUSTOM_EMPTY_TITLE,
   description: CUSTOM_EMPTY_DESCRIPTION,
   icon: CUSTOM_EMPTY_ICON,
@@ -123,8 +122,8 @@ class DataTableHostComponent {
   readonly totalItems = signal<number | undefined>(undefined);
   readonly manualPagination = signal(false);
   readonly loading = signal(false);
-  readonly empty = signal<MnvDataTableEmptyState>(CUSTOM_EMPTY_STATE);
-  readonly error = signal<MnvDataTableErrorState | null>(null);
+  readonly empty = signal<MnvEmptyState>(CUSTOM_EMPTY_STATE);
+  readonly error = signal<MnvErrorState | null>(null);
   readonly stickyHeader = signal(false);
   readonly striped = signal(false);
   readonly hoverable = signal(true);
