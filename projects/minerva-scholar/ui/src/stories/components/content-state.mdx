@@ -33,7 +33,7 @@ Como a diretiva se comporta a cada momento:
 - **Sucesso sem dados:** exibe o estado vazio. Ele nunca aparece quando a carga falha.
 - **Falha:** exibe o estado de erro com `Tentar novamente`, que chama `reload()` do recurso. Durante a nova tentativa, o estado de erro continua na tela com a ação em carregamento, sem pular o layout. Se a nova tentativa falhar de novo, o texto e as ações são atualizados com o novo erro. Use `retryable: false` só quando tentar de novo não resolver a falha, e ofereça outro caminho em `actions`.
 
-A leitura usada pela diretiva deve dispensar o tratamento global de erros HTTP do shell, para que a falha apareça só no lugar da informação, e não também em um toast.
+Se a aplicação tiver um tratamento global de erros HTTP que também avisa a falha (por exemplo, com um toast), a leitura usada pela diretiva deve dispensá-lo, para que a falha apareça só no lugar da informação.
 
 ## Estados e conteúdo
 
@@ -63,7 +63,7 @@ A diretiva `*mnvResource` e o **Data Table** já exibem "Tentar novamente" no er
 
 ## Quando não usar
 
-- **Busca disparada por uma ação** (por exemplo, abrir um registro antes de exibir o Drawer): mantenha a ação em carregamento com o `loading` do botão. A falha aparece pelo tratamento global (Toast) e a ação volta a ficar disponível.
+- **Busca disparada por uma ação** (por exemplo, abrir um registro antes de exibir o Drawer): mantenha a ação em carregamento com o `loading` do botão. Se a busca falhar, libere a ação de novo e avise a falha com um **Toast**, disparado pela própria página ou pelo tratamento global de erros, quando a aplicação tiver um.
 - **Gravações e erros de formulário:** exiba os erros por campo no **Form Field** e os erros gerais do formulário com **Alert**.
 - **Tabelas:** o **Data Table** já tem os estados de carregamento, vazio e erro. Passe `loading`, `empty` e `error` para ele, em vez de envolver a tabela com `*mnvResource`.
 - **Avisos que não substituem a informação**, como um prazo ou uma sincronização em andamento: use **Alert**.
