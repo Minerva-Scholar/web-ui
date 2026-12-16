@@ -61,9 +61,11 @@ A diretiva `*mnvResource` e o **Data Table** já exibem "Tentar novamente" no er
 - Durante a nova tentativa, o botão continua focável e anuncia o carregamento (`aria-busy`), e cliques repetidos são ignorados. Faça o mesmo nas ações projetadas, com o `loading` do botão.
 - Dê ao template de `loading` o atributo `aria-hidden="true"` quando ele for só um skeleton visual.
 
-## Quando não usar
+## Qual peça usar
 
+- **A informação principal de uma área vem de um `Resource`:** use `*mnvResource`. A diretiva escolhe entre carregamento, erro, vazio e conteúdo, e já oferece a nova tentativa.
+- **Os dados chegam por input ou não vêm de um `Resource`:** use `<mnv-content-state>` diretamente, com o `kind` de cada situação.
+- **Listas em tabela:** use o **Data Table**, que já tem os estados de carregamento, vazio e erro. Passe `loading`, `empty` e `error` para ele, em vez de envolver a tabela com `*mnvResource`.
 - **Busca disparada por uma ação** (por exemplo, abrir um registro antes de exibir o Drawer): mantenha a ação em carregamento com o `loading` do botão. Se a busca falhar, libere a ação de novo e avise a falha com um **Toast**, disparado pela própria página ou pelo tratamento global de erros, quando a aplicação tiver um.
 - **Gravações e erros de formulário:** exiba os erros por campo no **Form Field** e os erros gerais do formulário com **Alert**.
-- **Tabelas:** o **Data Table** já tem os estados de carregamento, vazio e erro. Passe `loading`, `empty` e `error` para ele, em vez de envolver a tabela com `*mnvResource`.
 - **Avisos que não substituem a informação**, como um prazo ou uma sincronização em andamento: use **Alert**.
