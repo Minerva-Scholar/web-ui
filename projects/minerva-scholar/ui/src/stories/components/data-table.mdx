@@ -29,6 +29,10 @@ Os objetos `empty` e `error` usam os tipos `MnvEmptyState` e `MnvErrorState`, e 
 
 <Canvas of={DataTableStories.States} />
 
+## Busca
+
+A busca espera a pessoa parar de digitar por `searchDebounceMs` (padrão de 300 ms) antes de atualizar `[(search)]` e voltar à página 1. Assim, a tabela não filtra nem dispara uma consulta a cada tecla. Limpar o campo vale na hora, e com `0` a busca vale a cada tecla.
+
 ## Dados no servidor
 
 Quando a API ordena, busca ou pagina os registros, a tabela deixa de fazer essas operações nos dados recebidos e apenas repassa o estado por two-way binding:

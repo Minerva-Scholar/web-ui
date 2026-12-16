@@ -158,6 +158,7 @@ interface DataTableStoryArgs {
   empty: MnvEmptyState;
   error: MnvErrorState | null;
   searchPlaceholder: string;
+  searchDebounceMs: number;
   ariaLabel: string;
   showActions: boolean;
 }
@@ -217,6 +218,12 @@ const meta: Meta<DataTableStoryArgs> = {
     searchPlaceholder: {
       description: 'Texto orientativo do campo de busca global.',
       control: 'text',
+    },
+    searchDebounceMs: {
+      description:
+        'Tempo, em milissegundos, que a busca espera a pessoa parar de digitar antes de atualizar `search` e voltar à página 1. Com `0`, a busca vale a cada tecla.',
+      control: { type: 'number', min: 0, step: 50 },
+      table: { defaultValue: { summary: '300' } },
     },
     ariaLabel: {
       description: 'Rótulo acessível aplicado ao elemento `<table>`.',
@@ -518,6 +525,7 @@ export const Playground: Story = {
     },
     error: null,
     searchPlaceholder: 'Buscar disciplina ou departamento...',
+    searchDebounceMs: 300,
     ariaLabel: 'Tabela de disciplinas',
     showActions: true,
   },
@@ -535,6 +543,7 @@ export const Playground: Story = {
         'empty',
         'error',
         'searchPlaceholder',
+        'searchDebounceMs',
         'ariaLabel',
         'showActions',
       ],
@@ -623,6 +632,7 @@ export class DataTablePlaygroundComponent {
           [searchable]="searchable"
           [(search)]="search"
           [searchPlaceholder]="searchPlaceholder"
+          [searchDebounceMs]="searchDebounceMs"
           [manualFiltering]="manualFiltering"
           [(sorting)]="sorting"
           [selectable]="selectable"

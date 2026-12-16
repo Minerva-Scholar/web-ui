@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { By } from '@angular/platform-browser';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MnvEmptyState, MnvErrorState } from '../content-state/content-state.types';
 import { MnvDataTableComponent } from './data-table.component';
 import {
@@ -42,6 +43,9 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseRecord>[] = COLUMN_HE
 const CUSTOM_ARIA_LABEL = 'Lista de disciplinas';
 const SEARCH_PLACEHOLDER = 'Buscar disciplina...';
 const SERVER_SEARCH_TERM = 'Física';
+const PARTIAL_SEARCH_TERM = 'Fís';
+const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
+const NO_SEARCH_DEBOUNCE_MS = 0;
 const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
 const CUSTOM_EMPTY_DESCRIPTION = 'Tente ajustar os termos de pesquisa.';
 const CUSTOM_EMPTY_ICON = 'books';
@@ -178,6 +182,10 @@ function getRowTextCells(row: HTMLTableRowElement, hasCheckboxColumn = false): s
 }
 
 describe('MnvDataTableComponent', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('renders headers, rows and optional toolbar actions slot', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.componentInstance.showActions.set(true);
@@ -235,7 +243,8 @@ describe('MnvDataTableComponent', () => {
     expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual(['MAT101', 'Cálculo I', '6']);
   });
 
-  it('filters rows via global search and resets pagination to page 1', () => {
+  it('filters rows and resets pagination to page 1 only after the default search debounce', () => {
+    vi.useFakeTimers();
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.componentInstance.searchable.set(true);
     fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
@@ -255,12 +264,20 @@ describe('MnvDataTableComponent', () => {
     expect(searchInput.className).toContain('h-control-md');
     expect(fixture.componentInstance.page()).toBe(2);
 
-    searchInput.value = 'Física';
+    searchInput.value = SERVER_SEARCH_TERM;
     searchInput.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS - 1);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.search()).toBe('');
+    expect(fixture.componentInstance.page()).toBe(2);
+    expect(getBodyRows(tableHost).length).toBe(PAGINATED_PAGE_SIZE);
+
+    vi.advanceTimersByTime(1);
     fixture.detectChanges();
 
     const rows = getBodyRows(tableHost);
-    expect(fixture.componentInstance.search()).toBe('Física');
+    expect(fixture.componentInstance.search()).toBe(SERVER_SEARCH_TERM);
     expect(fixture.componentInstance.page()).toBe(1);
     expect(rows.length).toBe(1);
     expect(getRowTextCells(rows[0])).toEqual(['FIS103', 'Física Geral', '5']);
@@ -276,7 +293,8 @@ describe('MnvDataTableComponent', () => {
     expect(getBodyRows(tableHost).length).toBe(PAGINATED_PAGE_SIZE);
   });
 
-  it('keeps incoming rows untouched by the search term when manualFiltering is enabled', () => {
+  it('updates the search only once the term settles, ignoring the intermediate keystrokes', () => {
+    vi.useFakeTimers();
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.componentInstance.searchable.set(true);
     fixture.componentInstance.manualFiltering.set(true);
@@ -284,13 +302,40 @@ describe('MnvDataTableComponent', () => {
 
     const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
     const searchInput = getSearchInput(tableHost) as HTMLInputElement;
+    const searchUpdates: string[] = [];
+    const table = fixture.debugElement.query(By.directive(MnvDataTableComponent))
+      .componentInstance as MnvDataTableComponent<CourseRecord>;
+    const subscription = table.search.subscribe((term) => searchUpdates.push(term));
 
+    searchInput.value = PARTIAL_SEARCH_TERM;
+    searchInput.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS - 1);
+    searchInput.value = SERVER_SEARCH_TERM;
+    searchInput.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(DEFAULT_SEARCH_DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(searchUpdates).toEqual([SERVER_SEARCH_TERM]);
+    expect(fixture.componentInstance.search()).toBe(SERVER_SEARCH_TERM);
+    expect(getBodyRows(tableHost).length).toBe(SAMPLE_COURSES.length);
+    subscription.unsubscribe();
+  });
+
+  it('applies the search on each keystroke when searchDebounceMs is zero', () => {
+    const fixture = TestBed.createComponent(MnvDataTableComponent);
+    fixture.componentRef.setInput('data', SAMPLE_COURSES);
+    fixture.componentRef.setInput('columns', COURSE_COLUMNS);
+    fixture.componentRef.setInput('searchable', true);
+    fixture.componentRef.setInput('searchDebounceMs', NO_SEARCH_DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    const searchInput = getSearchInput(fixture.nativeElement) as HTMLInputElement;
     searchInput.value = SERVER_SEARCH_TERM;
     searchInput.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
     expect(fixture.componentInstance.search()).toBe(SERVER_SEARCH_TERM);
-    expect(getBodyRows(tableHost).length).toBe(SAMPLE_COURSES.length);
+    expect(getBodyRows(fixture.nativeElement).length).toBe(1);
   });
 
   it('supports row selection, select-all, indeterminate header checkbox, counter and selectedRowsChange', () => {

@@ -43,6 +43,7 @@ import {
 
 const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
 const MAX_SKELETON_ROWS = 5;
+const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 
 const DEFAULT_EMPTY_ICON = 'table';
 
@@ -87,6 +88,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly searchable = input(false, { transform: booleanAttribute });
   readonly search = model<string>('');
   readonly searchPlaceholder = input<string>('Buscar...');
+  readonly searchDebounceMs = input(DEFAULT_SEARCH_DEBOUNCE_MS, { transform: numberAttribute });
   readonly manualFiltering = input(false, { transform: booleanAttribute });
 
   readonly sorting = model<MnvDataTableSortingState>([]);
@@ -308,7 +310,7 @@ export class MnvDataTableComponent<TData extends RowData> {
     header.column.getToggleSortingHandler()?.(event);
   }
 
-  protected onSearchValueChange(value: string): void {
+  protected onSearchChange(value: string): void {
     this.search.set(value);
     if (this.page() !== 1) {
       this.page.set(1);

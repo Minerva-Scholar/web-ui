@@ -9,7 +9,8 @@
           [placeholder]="searchPlaceholder()"
           [aria-label]="searchPlaceholder()"
           [disabled]="isSearchDisabled()"
-          (valueChange)="onSearchValueChange($event)"
+          [debounceMs]="searchDebounceMs()"
+          (searchChange)="onSearchChange($event)"
         />
       }
 
