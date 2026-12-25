@@ -15,10 +15,10 @@ import {
   OVERLAY_CONTEXT,
   SECTION_WRAPPER_CLASSES,
 } from '../overlay/overlay-context';
+import { OverlayShellData } from '../overlay/overlay-opener';
 import {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
-  MnvDialogShellData,
   MnvDialogSize,
   MnvDialogTemplateContext,
 } from './dialog.tokens';
@@ -45,16 +45,8 @@ const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
   imports: [NgComponentOutlet, NgTemplateOutlet, NgpDialogOverlay, NgpDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      ngpDialogOverlay
-      [ngpDialogOverlayCloseOnClick]="closeOnBackdrop"
-      [class]="overlayClass"
-    >
-      <div
-        ngpDialog
-        [class]="panelClass"
-        [attr.aria-label]="ariaLabel || null"
-      >
+    <div ngpDialogOverlay [ngpDialogOverlayCloseOnClick]="closeOnBackdrop" [class]="overlayClass">
+      <div ngpDialog [class]="panelClass" [attr.aria-label]="ariaLabel || null">
         @if (templateContent; as template) {
           <ng-container
             [ngTemplateOutlet]="template"
@@ -72,7 +64,7 @@ const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
   `,
 })
 export class MnvDialogShellComponent {
-  private readonly ngpDialogRef = injectDialogRef<MnvDialogShellData<unknown, unknown>, unknown>();
+  private readonly ngpDialogRef = injectDialogRef<OverlayShellData>();
   private readonly injector = inject(Injector);
   private readonly ngpDialog = viewChild(NgpDialog);
 
@@ -87,7 +79,7 @@ export class MnvDialogShellComponent {
 
   constructor() {
     const shellData = this.ngpDialogRef.data;
-    const dialogRef = shellData.resolveDialogRef(this.ngpDialogRef);
+    const dialogRef = shellData.resolveRef(this.ngpDialogRef);
 
     this.closeOnBackdrop = shellData.closeOnBackdrop;
     this.ariaLabel = shellData.ariaLabel;

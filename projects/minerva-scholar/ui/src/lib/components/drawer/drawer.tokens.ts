@@ -1,4 +1,4 @@
-import { InjectionToken, Injector, Signal, TemplateRef, Type, ViewContainerRef } from '@angular/core';
+import { InjectionToken, Injector, Signal, ViewContainerRef } from '@angular/core';
 
 export type MnvDrawerSide = 'left' | 'right';
 export type MnvDrawerSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -21,18 +21,5 @@ export interface MnvDrawerRef<TResult = unknown> {
   readonly closed: Signal<boolean>;
 }
 
-export interface MnvDrawerShellConfig {
-  content: Type<unknown> | TemplateRef<unknown>;
-  data: unknown;
-  side: MnvDrawerSide;
-  size: MnvDrawerSize;
-  closeOnBackdrop: boolean;
-  ariaLabel?: string;
-  class?: string;
-}
-
 export const MNV_DRAWER_DATA = new InjectionToken<unknown>('MNV_DRAWER_DATA');
 export const MNV_DRAWER_REF = new InjectionToken<MnvDrawerRef<unknown>>('MNV_DRAWER_REF');
-export const MNV_DRAWER_SHELL_CONFIG = new InjectionToken<MnvDrawerShellConfig>(
-  'MNV_DRAWER_SHELL_CONFIG',
-);

@@ -9,20 +9,15 @@ import {
   Type,
   viewChild,
 } from '@angular/core';
-import { NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
+import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
 import {
   createOverlayContext,
   OVERLAY_CONTEXT,
   SECTION_WRAPPER_CLASSES,
 } from '../overlay/overlay-context';
-import {
-  MNV_DRAWER_REF,
-  MNV_DRAWER_SHELL_CONFIG,
-  MnvDrawerRef,
-  MnvDrawerSide,
-  MnvDrawerSize,
-} from './drawer.tokens';
+import { OverlayShellData } from '../overlay/overlay-opener';
+import { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerSide, MnvDrawerSize } from './drawer.tokens';
 
 const DEFAULT_CLOSE_LABEL = 'Fechar painel';
 
@@ -62,7 +57,7 @@ const PANEL_SIZE_CLASSES: Record<MnvDrawerSize, string> = {
     <div
       [class]="backdropClass()"
       ngpDialogOverlay
-      [ngpDialogOverlayCloseOnClick]="shellConfig.closeOnBackdrop"
+      [ngpDialogOverlayCloseOnClick]="shellData.closeOnBackdrop"
       (pointerdown)="onBackdropPointerDown()"
       (pointercancel)="onBackdropPointerCancel()"
       (click)="onBackdropClick($event)"
@@ -72,7 +67,7 @@ const PANEL_SIZE_CLASSES: Record<MnvDrawerSize, string> = {
         ngpDialog
         ngpDialogRole="dialog"
         [ngpDialogModal]="true"
-        [attr.aria-label]="shellConfig.ariaLabel || null"
+        [attr.aria-label]="shellData.ariaLabel || null"
       >
         @if (componentContent(); as componentType) {
           <ng-container
@@ -91,19 +86,22 @@ const PANEL_SIZE_CLASSES: Record<MnvDrawerSize, string> = {
   `,
 })
 export class MnvDrawerShellComponent {
-  protected readonly shellConfig = inject(MNV_DRAWER_SHELL_CONFIG);
-  private readonly drawerRef = inject(MNV_DRAWER_REF) as MnvDrawerRef<unknown>;
+  private readonly ngpDialogRef = injectDialogRef<OverlayShellData<{ side: MnvDrawerSide }>>();
+  protected readonly shellData = this.ngpDialogRef.data;
+  private readonly drawerRef = this.shellData.resolveRef(this.ngpDialogRef);
   private readonly ngpDialog = viewChild(NgpDialog);
   protected readonly contentInjector = Injector.create({
     parent: inject(Injector),
     providers: [
+      { provide: MNV_DRAWER_DATA, useValue: this.shellData.data },
+      { provide: MNV_DRAWER_REF, useValue: this.drawerRef },
       {
         provide: OVERLAY_CONTEXT,
         useValue: createOverlayContext({
           dialog: this.ngpDialog,
           ref: this.drawerRef,
           closeLabel: DEFAULT_CLOSE_LABEL,
-          ariaLabel: this.shellConfig.ariaLabel,
+          ariaLabel: this.shellData.ariaLabel,
         }),
       },
     ],
@@ -112,31 +110,31 @@ export class MnvDrawerShellComponent {
   private sawPointerDown = false;
 
   protected readonly componentContent = computed<Type<unknown> | null>(() =>
-    this.shellConfig.content instanceof TemplateRef ? null : this.shellConfig.content,
+    this.shellData.content instanceof TemplateRef ? null : this.shellData.content,
   );
 
   protected readonly templateContent = computed<TemplateRef<unknown> | null>(() =>
-    this.shellConfig.content instanceof TemplateRef ? this.shellConfig.content : null,
+    this.shellData.content instanceof TemplateRef ? this.shellData.content : null,
   );
 
   protected readonly templateContext = {
     $implicit: this.drawerRef,
-    data: this.shellConfig.data,
+    data: this.shellData.data,
     close: (result?: unknown) => this.drawerRef.close(result),
   };
 
   protected readonly backdropClass = computed(() =>
-    cn(BACKDROP_BASE_CLASSES, BACKDROP_SIDE_CLASSES[this.shellConfig.side]),
+    cn(BACKDROP_BASE_CLASSES, BACKDROP_SIDE_CLASSES[this.shellData.options.side]),
   );
 
   protected readonly panelClass = computed(() =>
     cn(
       PANEL_BASE_CLASSES,
       SECTION_WRAPPER_CLASSES,
-      PANEL_SIDE_CLASSES[this.shellConfig.side],
-      PANEL_SIZE_CLASSES[this.shellConfig.size],
+      PANEL_SIDE_CLASSES[this.shellData.options.side],
+      PANEL_SIZE_CLASSES[this.shellData.size],
       this.componentContent() ? COMPONENT_HOST_CLASSES : '',
-      this.shellConfig.class,
+      this.shellData.panelClass,
     ),
   );
 
@@ -153,7 +151,7 @@ export class MnvDrawerShellComponent {
     this.sawPointerDown = false;
     if (
       !hadPointerDown &&
-      this.shellConfig.closeOnBackdrop &&
+      this.shellData.closeOnBackdrop &&
       event.target === event.currentTarget
     ) {
       this.drawerRef.close();

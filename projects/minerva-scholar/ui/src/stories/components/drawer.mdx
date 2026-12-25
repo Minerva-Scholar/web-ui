@@ -13,6 +13,8 @@ Injete `MnvDrawerService` e chame `open(content, config)` passando um componente
 
 <Canvas of={DrawerStories.BasicUsage} sourceState="shown" />
 
+Para o conteúdo usar serviços fornecidos na página ou na rota, informe também `viewContainerRef` ou `injector`.
+
 ## Lados e tamanhos
 
 Configure `side` (`left` ou `right`, padrão `right`) e `size` (`sm`, `md`, `lg` ou `xl`, padrão `md`) na chamada de `open()`. Em telas estreitas, o painel ocupa até 90% da largura da viewport; em desktop, segue a proporção configurada e mantém cabeçalho e rodapé fixos enquanto `mnvBody` rola de forma independente.
