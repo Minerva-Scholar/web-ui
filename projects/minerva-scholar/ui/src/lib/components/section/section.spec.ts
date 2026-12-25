@@ -1,42 +1,48 @@
-import { ApplicationRef, Component, inject, TemplateRef, viewChild } from '@angular/core';
+import { ApplicationRef, Component, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MnvDialogService } from '../dialog';
 import { MnvDrawerService } from '../drawer';
 import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from './index';
 
 const TITLE = 'Editar disciplina';
+const DESCRIPTION = 'Informe o código e o nome.';
+const EXTRA_TEXT = 'Ativa';
 const CUSTOM_ARIA_LABEL = 'Editar disciplina Cálculo I';
 const NESTED_TITLE = 'Excluir disciplina';
+const ACTION_SELECTOR = '[data-testid="header-action"]';
 const CONFIRM_SELECTOR = '[data-testid="confirm"]';
 const CLOSE_BUTTON_SELECTOR = '[mnvHeader] button[aria-label^="Fechar"]';
 const DRAWER_PANEL_SELECTOR = 'mnv-drawer-shell [role="dialog"]';
 const DIALOG_PANEL_SELECTOR = 'mnv-dialog-shell [role="dialog"]';
 
+const title = signal(TITLE);
+const description = signal(DESCRIPTION);
+
 @Component({
   selector: 'mnv-test-sections',
   imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
-    <header mnvHeader>
-      <h2>${TITLE}</h2>
+    <header mnvHeader [title]="title()" [description]="description()">
+      <span>${EXTRA_TEXT}</span>
+      <button type="button" mnvHeaderActions data-testid="header-action">Excluir</button>
     </header>
     <div mnvBody>Corpo</div>
     <footer mnvFooter>Rodapé</footer>
   `,
 })
-class SectionsComponent {}
+class SectionsComponent {
+  readonly title = title;
+  readonly description = description;
+}
 
 @Component({
   imports: [MnvHeaderComponent],
   template: `
-    <header mnvHeader>
-      <h2>${TITLE}</h2>
-    </header>
+    <header mnvHeader title="${TITLE}"></header>
     <button type="button" data-testid="confirm" (click)="confirm()">Excluir</button>
     <ng-template #confirmation>
-      <header mnvHeader>
-        <h2>${NESTED_TITLE}</h2>
-      </header>
+      <header mnvHeader title="${NESTED_TITLE}"></header>
     </ng-template>
   `,
 })
@@ -52,12 +58,14 @@ class DrawerWithDialogComponent {
 const OVERLAYS = [
   {
     name: 'Drawer',
+    closeLabel: 'Fechar painel',
     selector: DRAWER_PANEL_SELECTOR,
     open: (ariaLabel?: string) =>
       TestBed.inject(MnvDrawerService).open(SectionsComponent, { ariaLabel }),
   },
   {
     name: 'Dialog',
+    closeLabel: 'Fechar diálogo',
     selector: DIALOG_PANEL_SELECTOR,
     open: (ariaLabel?: string) =>
       TestBed.inject(MnvDialogService).open(SectionsComponent, { ariaLabel }),
@@ -72,6 +80,10 @@ function getPanel(selector: string): HTMLElement | null {
   return document.body.querySelector(selector);
 }
 
+function getHeader(container: HTMLElement): HTMLElement {
+  return container.querySelector('[mnvHeader]') as HTMLElement;
+}
+
 function getAccessibleName(panel: HTMLElement | null): string | undefined {
   return document
     .getElementById(panel?.getAttribute('aria-labelledby') ?? '')
@@ -80,18 +92,34 @@ function getAccessibleName(panel: HTMLElement | null): string | undefined {
 }
 
 describe('MnvHeader, MnvBody and MnvFooter', () => {
+  beforeEach(() => {
+    title.set(TITLE);
+    description.set(DESCRIPTION);
+  });
+
   afterEach(() => {
     document.body
       .querySelectorAll('mnv-drawer-shell, mnv-dialog-shell')
       .forEach((shell) => shell.remove());
   });
 
-  describe.each(OVERLAYS)('inside a $name', ({ open, selector }) => {
+  describe.each(OVERLAYS)('inside a $name', ({ open, selector, closeLabel }) => {
     const openPanel = (ariaLabel?: string): HTMLElement => {
       open(ariaLabel);
       flushViews();
       return getPanel(selector) as HTMLElement;
     };
+
+    it('renders the title and description and names the panel after the title only', () => {
+      const panel = openPanel();
+      const header = getHeader(panel);
+
+      expect(header.querySelector('h2')?.textContent).toBe(TITLE);
+      expect(header.querySelector('p')?.textContent).toBe(DESCRIPTION);
+      expect(header.textContent).toContain(EXTRA_TEXT);
+      expect(header.hasAttribute('title')).toBe(false);
+      expect(getAccessibleName(panel)).toBe(TITLE);
+    });
 
     it('scrolls only the body and does not expose page landmarks', () => {
       const panel = openPanel();
@@ -102,8 +130,19 @@ describe('MnvHeader, MnvBody and MnvFooter', () => {
       );
     });
 
-    it('names the panel after the projected content', () => {
-      expect(getAccessibleName(openPanel())).toBe(TITLE);
+    it('places the actions beside the close button, outside the title column', () => {
+      const header = getHeader(openPanel());
+      const action = header.querySelector(ACTION_SELECTOR) as HTMLElement;
+
+      expect(header.firstElementChild?.contains(action)).toBe(false);
+      expect(action.parentElement?.nextElementSibling?.getAttribute('aria-label')).toBe(closeLabel);
+    });
+
+    it('names the panel after the projected content, without the actions, when there is no title', () => {
+      title.set('');
+      description.set('');
+
+      expect(getAccessibleName(openPanel())).toBe(EXTRA_TEXT);
     });
 
     it('gives priority to ariaLabel over the title', () => {

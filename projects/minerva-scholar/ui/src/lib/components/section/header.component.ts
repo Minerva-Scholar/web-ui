@@ -20,10 +20,20 @@ const BASE_CLASSES =
   host: {
     role: 'presentation',
     '[class]': 'hostClass()',
+    '[attr.title]': 'null',
   },
   template: `
-    <div [id]="titleId" class="flex flex-col gap-0.5 min-w-0 flex-1">
+    <div [attr.id]="title() ? null : titleId" class="flex flex-col gap-0.5 min-w-0 flex-1">
+      @if (title()) {
+        <h2 [id]="titleId" class="text-lg font-semibold text-foreground">{{ title() }}</h2>
+      }
+      @if (description()) {
+        <p class="text-sm text-muted">{{ description() }}</p>
+      }
       <ng-content />
+    </div>
+    <div class="flex flex-wrap items-center gap-tight shrink-0 empty:hidden">
+      <ng-content select="[mnvHeaderActions]" />
     </div>
     @if (showClose()) {
       <button
@@ -41,6 +51,8 @@ const BASE_CLASSES =
 export class MnvHeaderComponent {
   protected readonly overlay = inject(OVERLAY_CONTEXT, { optional: true });
 
+  readonly title = input<string>('');
+  readonly description = input<string>('');
   readonly showClose = input(true, { transform: booleanAttribute });
   readonly closeLabel = input<string>('');
   readonly class = input<string>('');
