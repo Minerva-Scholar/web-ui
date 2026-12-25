@@ -3,13 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MnvDialogService } from '../dialog';
 import { MnvDrawerService } from '../drawer';
+import { MnvPageComponent } from '../page';
 import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from './index';
 
 const TITLE = 'Editar disciplina';
 const DESCRIPTION = 'Informe o código e o nome.';
 const EXTRA_TEXT = 'Ativa';
 const CUSTOM_ARIA_LABEL = 'Editar disciplina Cálculo I';
+const CUSTOM_SECTION_CLASS = 'px-6';
 const NESTED_TITLE = 'Excluir disciplina';
+const PAGE_TITLE = 'Disciplinas';
+const OVERLAY_ONLY_CLASSES = ['border-b', 'border-t', 'overflow-y-auto'];
 const ACTION_SELECTOR = '[data-testid="header-action"]';
 const CONFIRM_SELECTOR = '[data-testid="confirm"]';
 const CLOSE_BUTTON_SELECTOR = '[mnvHeader] button[aria-label^="Fechar"]';
@@ -23,17 +27,18 @@ const description = signal(DESCRIPTION);
   selector: 'mnv-test-sections',
   imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
-    <header mnvHeader [title]="title()" [description]="description()">
+    <header mnvHeader [title]="title()" [description]="description()" [class]="sectionClass">
       <span>${EXTRA_TEXT}</span>
       <button type="button" mnvHeaderActions data-testid="header-action">Excluir</button>
     </header>
-    <div mnvBody>Corpo</div>
-    <footer mnvFooter>Rodapé</footer>
+    <div mnvBody [class]="sectionClass">Corpo</div>
+    <footer mnvFooter [class]="sectionClass">Rodapé</footer>
   `,
 })
 class SectionsComponent {
   readonly title = title;
   readonly description = description;
+  readonly sectionClass = CUSTOM_SECTION_CLASS;
 }
 
 @Component({
@@ -53,6 +58,14 @@ class DrawerWithDialogComponent {
   confirm(): void {
     this.dialogService.open(this.confirmation());
   }
+}
+
+@Component({
+  imports: [MnvPageComponent, SectionsComponent],
+  template: ` <mnv-page [title]="pageTitle()"><mnv-test-sections /></mnv-page> `,
+})
+class PageWithSectionsComponent {
+  readonly pageTitle = signal('');
 }
 
 const OVERLAYS = [
@@ -176,5 +189,44 @@ describe('MnvHeader, MnvBody and MnvFooter', () => {
     dialogPanel?.querySelector<HTMLButtonElement>(CLOSE_BUTTON_SELECTOR)?.click();
 
     expect(drawerRef.closed()).toBe(false);
+  });
+
+  describe('on a page', () => {
+    const renderPage = (pageTitle = ''): HTMLElement => {
+      const fixture = TestBed.createComponent(PageWithSectionsComponent);
+      fixture.componentInstance.pageTitle.set(pageTitle);
+      fixture.detectChanges();
+      return fixture.nativeElement as HTMLElement;
+    };
+
+    it('drops the close button and the panel appearance, keeping the custom classes', () => {
+      const host = renderPage();
+
+      expect(host.querySelector(CLOSE_BUTTON_SELECTOR)).toBeNull();
+      ['[mnvHeader]', '[mnvBody]', '[mnvFooter]'].forEach((selector) => {
+        const section = host.querySelector(selector) as HTMLElement;
+        expect(section.classList.contains(CUSTOM_SECTION_CLASS)).toBe(true);
+        expect(section.hasAttribute('role')).toBe(false);
+        OVERLAY_ONLY_CLASSES.forEach((name) =>
+          expect(section.classList.contains(name)).toBe(false),
+        );
+      });
+    });
+
+    it('uses the header title as the page heading when the page has no title', () => {
+      const headings = Array.from(renderPage().querySelectorAll('h1'), (heading) =>
+        heading.textContent?.trim(),
+      );
+
+      expect(headings).toEqual([TITLE]);
+    });
+
+    it('keeps the header title below the page heading when the page has a title', () => {
+      const host = renderPage(PAGE_TITLE);
+
+      expect(host.querySelectorAll('h1').length).toBe(1);
+      expect(host.querySelector('h1')?.textContent?.trim()).toBe(PAGE_TITLE);
+      expect(getHeader(host).querySelector('h2')?.textContent).toBe(TITLE);
+    });
   });
 });
