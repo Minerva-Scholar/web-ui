@@ -19,17 +19,11 @@ Injete `MnvDialogService` de `@minerva-scholar/ui`, chame `open()` passando um c
 
 <Canvas of={DialogStories.Sizes} />
 
-## Estrutura (Header, Body e Footer)
+## Estrutura (Header, Body & Footer)
 
-- **Header (`mnvHeader`):** já empilha título e subtítulo verticalmente sem exigir `<div>` extra.
-  - **Recomendado:** título curto e, opcionalmente, subtítulo conciso.
-  - **Pode:** badge de status ou ícone discreto ao lado do título e controle do botão de fechar via `showClose`.
-  - **Não pode:** formulários, textos longos ou múltiplas ações primárias.
-- **Body (`mnvBody`):** concentra a mensagem principal, campos de formulário ou detalhes necessários para a decisão, com rolagem vertical automática quando necessário.
-- **Footer (`mnvFooter`):** organiza as ações de conclusão do diálogo.
-  - **Recomendado:** ação principal à direita e ação secundária ou de cancelamento à esquerda, com no máximo 2 a 3 botões.
-  - **Pode:** link ou ação terciária de apoio.
-  - **Não pode:** conteúdo descritivo extenso ou excesso de botões concorrentes.
+Monte o conteúdo com `mnvHeader`, `mnvBody` e `mnvFooter`. O cabeçalho e o rodapé ficam fixos, e só o corpo rola. O `title` do cabeçalho vira o nome acessível do diálogo, e o botão de fechar aparece ao lado das ações marcadas com `mnvHeaderActions`.
+
+As mesmas seções funcionam na página. Para usar um componente dentro e fora do diálogo, veja **Header, Body & Footer**.
 
 ## Propriedades
 
@@ -39,7 +33,7 @@ Injete `MnvDialogService` de `@minerva-scholar/ui`, chame `open()` passando um c
 ## Acessibilidade
 
 - O contêiner do diálogo aplica `role="dialog"` e `aria-modal="true"`, mantendo o foco aprisionado dentro do modal enquanto estiver aberto e restaurando o foco ao elemento de origem após o fechamento.
-- Quando `ariaLabel` não é informado na configuração de `open()`, `mnvHeader` vincula automaticamente o título do cabeçalho ao diálogo via `aria-labelledby`.
+- O nome acessível do diálogo vem do cabeçalho: do `title` ou, sem ele, do conteúdo projetado, sem as ações. Informe `ariaLabel` na configuração de `open()` quando o diálogo não tiver cabeçalho ou quando o nome precisar dizer mais que o título. O `ariaLabel` tem prioridade.
 - O fechamento via teclado com a tecla `Esc` é habilitado por padrão e pode ser desativado com `closeOnEscape: false` para fluxos que exigem confirmação explícita.
 - O botão de fechamento opcional em `mnvHeader` (`showClose`) utiliza `closeLabel` (padrão `"Fechar diálogo"`) como `aria-label`.
 

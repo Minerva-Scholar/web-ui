@@ -31,9 +31,7 @@ interface DialogDemoData {
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <header mnvHeader [showClose]="data.showClose ?? true">
-      <h2 class="text-base font-semibold text-foreground">{{ data.title }}</h2>
-    </header>
+    <header mnvHeader [title]="data.title" [showClose]="data.showClose ?? true"></header>
     <div mnvBody>
       <p class="text-sm text-muted">{{ data.description }}</p>
     </div>
@@ -231,9 +229,7 @@ interface ConfirmDialogData {
     MnvButtonComponent,
   ],
   template: \`
-    <header mnvHeader>
-      <h2 class="text-base font-semibold text-foreground">{{ data.title }}</h2>
-    </header>
+    <header mnvHeader [title]="data.title"></header>
     <div mnvBody>
       <p class="text-sm text-muted">{{ data.description }}</p>
     </div>
@@ -317,9 +313,7 @@ import {
     </div>
 
     <ng-template #sizeDialog let-data let-dialogRef="dialogRef">
-      <header mnvHeader>
-        <h2 class="text-base font-semibold text-foreground">Diálogo ({{ data.size }})</h2>
-      </header>
+      <header mnvHeader title="Diálogo ({{ data.size }})"></header>
       <div mnvBody>
         <p class="text-sm text-muted">
           Exemplo de diálogo aberto com largura configurada para a variante "{{ data.size }}".
@@ -385,9 +379,7 @@ import {
     <button mnvButton (click)="openDialog()">Abrir diálogo</button>
 
     <ng-template #playgroundDialog let-dialogRef="dialogRef">
-      <header mnvHeader [showClose]="true">
-        <h2 class="text-base font-semibold text-foreground">Configurar avaliação</h2>
-      </header>
+      <header mnvHeader title="Configurar avaliação" [showClose]="true"></header>
       <div mnvBody>
         <p class="text-sm text-muted">Conteúdo interativo do diálogo.</p>
       </div>

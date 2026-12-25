@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
-import { MnvButtonComponent } from '../../lib/components/button';
+import { MnvButtonComponent, MnvIconButtonComponent } from '../../lib/components/button';
 import { MnvCheckboxComponent } from '../../lib/components/checkbox/checkbox.component';
 import {
   MnvDrawerRef,
@@ -46,10 +46,9 @@ import { MnvInputDirective } from '../../lib/components/input';
     </div>
 
     <ng-template #filtersTemplate>
-      <header mnvHeader>
-        <h2 class="text-base font-semibold text-foreground">Filtros de disciplinas</h2>
-        <p class="text-sm text-muted">Refine a listagem por termo e situação.</p>
-      </header>
+      <header mnvHeader
+        title="Filtros de disciplinas"
+        description="Refine a listagem por termo e situação."></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           <div class="flex flex-col gap-tight">
@@ -92,9 +91,7 @@ class DrawerBasicPreviewComponent {
   openFilters(): void {
     this.draftSearch.set(this.searchTerm());
     this.draftActiveOnly.set(this.activeOnly());
-    this.activeRef = this.drawerService.open<unknown, boolean>(this.filtersTemplate(), {
-      ariaLabel: 'Filtros de disciplinas',
-    });
+    this.activeRef = this.drawerService.open<unknown, boolean>(this.filtersTemplate());
     void this.activeRef.afterClosed().then((applied) => {
       if (applied) {
         this.searchTerm.set(this.draftSearch().trim());
@@ -151,14 +148,9 @@ class DrawerBasicPreviewComponent {
     </div>
 
     <ng-template #sampleTemplate>
-      <header mnvHeader>
-        <h2 class="text-base font-semibold text-foreground">
-          Painel {{ currentSide() === 'left' ? 'à esquerda' : 'à direita' }} · {{ currentSize() }}
-        </h2>
-        <p class="text-sm text-muted">
-          Demonstração de posicionamento lateral e largura configurável.
-        </p>
-      </header>
+      <header mnvHeader
+        title="Painel {{ currentSide() === 'left' ? 'à esquerda' : 'à direita' }} · {{ currentSize() }}"
+        description="Demonstração de posicionamento lateral e largura configurável."></header>
       <div mnvBody>
         <p class="text-sm text-muted">
           Painel configurado com o tamanho
@@ -184,15 +176,55 @@ class DrawerSidesSizesPreviewComponent {
   open(side: MnvDrawerSide, size: MnvDrawerSize): void {
     this.currentSide.set(side);
     this.currentSize.set(size);
-    this.activeRef = this.drawerService.open(this.sampleTemplate(), {
-      side,
-      size,
-      ariaLabel: `Painel ${side} tamanho ${size}`,
-    });
+    this.activeRef = this.drawerService.open(this.sampleTemplate(), { side, size });
   }
 
   close(): void {
     this.activeRef?.close();
+  }
+}
+
+@Component({
+  selector: 'mnv-drawer-header-actions-preview',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    MnvButtonComponent,
+    MnvIconButtonComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+  ],
+  template: `
+    <button mnvButton (click)="open()">Ver disciplina</button>
+
+    <ng-template #detailsTemplate>
+      <header mnvHeader title="Cálculo I" description="MAT101 · 6 créditos">
+        <div mnvHeaderActions class="flex items-center gap-tight">
+          <button
+            mnvIconButton="pencil-simple"
+            variant="ghost"
+            size="sm"
+            aria-label="Editar disciplina"
+          ></button>
+          <button
+            mnvIconButton="trash"
+            variant="ghost"
+            size="sm"
+            aria-label="Excluir disciplina"
+          ></button>
+        </div>
+      </header>
+      <div mnvBody>
+        <p class="text-sm text-muted">Limites, derivadas e integrais de funções de uma variável.</p>
+      </div>
+    </ng-template>
+  `,
+})
+class DrawerHeaderActionsPreviewComponent {
+  private readonly drawerService = inject(MnvDrawerService);
+  readonly detailsTemplate = viewChild.required<TemplateRef<unknown>>('detailsTemplate');
+
+  open(): void {
+    this.drawerService.open(this.detailsTemplate());
   }
 }
 
@@ -215,10 +247,10 @@ class DrawerSidesSizesPreviewComponent {
     </div>
 
     <ng-template #playgroundTemplate>
-      <header mnvHeader [showClose]="showClose()">
-        <h2 class="text-base font-semibold text-foreground">Detalhes da matrícula</h2>
-        <p class="text-sm text-muted">Configuração interativa do painel lateral.</p>
-      </header>
+      <header mnvHeader
+        title="Detalhes da matrícula"
+        description="Configuração interativa do painel lateral."
+        [showClose]="showClose()"></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           <div class="rounded-default border border-default bg-surface-muted p-default">
@@ -257,7 +289,6 @@ class DrawerPlaygroundPreviewComponent {
       size: this.size(),
       closeOnBackdrop: this.closeOnBackdrop(),
       closeOnEscape: this.closeOnEscape(),
-      ariaLabel: 'Detalhes da matrícula',
     });
   }
 
@@ -282,6 +313,7 @@ const meta: Meta<DrawerStoryArgs> = {
       imports: [
         DrawerBasicPreviewComponent,
         DrawerSidesSizesPreviewComponent,
+        DrawerHeaderActionsPreviewComponent,
         DrawerPlaygroundPreviewComponent,
       ],
     }),
@@ -346,10 +378,9 @@ import {
     <button mnvButton leadingIcon="funnel" (click)="openFilters()">Filtrar disciplinas</button>
 
     <ng-template #filtersTemplate>
-      <header mnvHeader>
-        <h2 class="text-base font-semibold text-foreground">Filtros de disciplinas</h2>
-        <p class="text-sm text-muted">Refine a listagem por termo e situação.</p>
-      </header>
+      <header mnvHeader
+        title="Filtros de disciplinas"
+        description="Refine a listagem por termo e situação."></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           <input mnvInput type="search" placeholder="Código ou nome" />
@@ -370,9 +401,7 @@ export class DrawerBasicUsageComponent {
   private drawerRef: MnvDrawerRef<boolean> | null = null;
 
   openFilters(): void {
-    this.drawerRef = this.drawerService.open<unknown, boolean>(this.filtersTemplate(), {
-      ariaLabel: 'Filtros de disciplinas',
-    });
+    this.drawerRef = this.drawerService.open<unknown, boolean>(this.filtersTemplate());
     void this.drawerRef.afterClosed().then((applied) => {
       if (applied) {
         // Atualizar listagem com os filtros aplicados
@@ -426,9 +455,7 @@ import {
     </div>
 
     <ng-template #panelTemplate>
-      <header mnvHeader>
-        <h2 class="text-base font-semibold text-foreground">Painel lateral</h2>
-      </header>
+      <header mnvHeader title="Painel lateral"></header>
       <div mnvBody>
         <p class="text-sm text-muted">Conteúdo estruturado no corpo do painel.</p>
       </div>
@@ -444,11 +471,7 @@ export class DrawerSidesAndSizesComponent {
   private drawerRef: MnvDrawerRef | null = null;
 
   open(side: MnvDrawerSide, size: MnvDrawerSize): void {
-    this.drawerRef = this.drawerService.open(this.panelTemplate(), {
-      side,
-      size,
-      ariaLabel: \`Painel \${side} tamanho \${size}\`,
-    });
+    this.drawerRef = this.drawerService.open(this.panelTemplate(), { side, size });
   }
 
   close(): void {
@@ -460,6 +483,38 @@ export class DrawerSidesAndSizesComponent {
   },
   render: () => ({
     template: `<mnv-drawer-sides-sizes-preview />`,
+  }),
+};
+
+export const HeaderActions: Story = {
+  tags: ['!dev'],
+  parameters: {
+    docs: {
+      source: {
+        code: `<header mnvHeader title="Cálculo I" description="MAT101 · 6 créditos">
+  <div mnvHeaderActions class="flex items-center gap-tight">
+    <button
+      mnvIconButton="pencil-simple"
+      variant="ghost"
+      size="sm"
+      aria-label="Editar disciplina"
+      (click)="edit()"
+    ></button>
+    <button
+      mnvIconButton="trash"
+      variant="ghost"
+      size="sm"
+      aria-label="Excluir disciplina"
+      (click)="remove()"
+    ></button>
+  </div>
+</header>`,
+        language: 'html',
+      },
+    },
+  },
+  render: () => ({
+    template: `<mnv-drawer-header-actions-preview />`,
   }),
 };
 
@@ -499,9 +554,7 @@ import {
     <button mnvButton (click)="openDrawer()">Abrir painel</button>
 
     <ng-template #drawerTemplate>
-      <header mnvHeader [showClose]="true">
-        <h2 class="text-base font-semibold text-foreground">Detalhes da matrícula</h2>
-      </header>
+      <header mnvHeader title="Detalhes da matrícula" [showClose]="true"></header>
       <div mnvBody>
         <p class="text-sm text-muted">Conteúdo principal com rolagem independente.</p>
       </div>
@@ -522,7 +575,6 @@ export class DrawerPlaygroundComponent {
       size: 'md',
       closeOnBackdrop: true,
       closeOnEscape: true,
-      ariaLabel: 'Detalhes da matrícula',
     });
   }
 
