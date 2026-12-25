@@ -21,6 +21,18 @@ Para o conteúdo usar serviços fornecidos na página ou na rota, informe també
 
 <Canvas of={DialogStories.Sizes} />
 
+## Bloquear o fechamento
+
+Chame `preventCloseWhile(condition)` na referência do diálogo, passando um signal, para impedir que ele feche enquanto uma operação está em andamento, como um salvamento.
+
+- **O que fica bloqueado:** o botão fechar do cabeçalho (que aparece desabilitado), a tecla `Esc`, o clique no backdrop e qualquer chamada a `close()`, inclusive a do botão "Cancelar".
+- **Ao concluir:** volte o signal para `false` antes de chamar `close()`. Enquanto a condição for `true`, a chamada é ignorada e gera um aviso no console em desenvolvimento.
+- **Onde chamar:** na página, com a referência devolvida por `open()`, ou no componente de conteúdo, com `MNV_DIALOG_REF`. Com mais de uma condição, basta uma ser `true` para bloquear.
+- **Quando termina:** uma condição registrada no construtor de um componente é descartada quando ele é destruído, como uma etapa que sai da tela. Fora do construtor, ela vale até o fechamento.
+- **O que não é bloqueado:** a navegação para outra rota continua fechando o diálogo. Para protegê-la, use um guard de rota na aplicação.
+
+<Canvas of={DialogStories.PreventClose} />
+
 ## Estrutura (Header, Body & Footer)
 
 Monte o conteúdo com `mnvHeader`, `mnvBody` e `mnvFooter`. O cabeçalho e o rodapé ficam fixos, e só o corpo rola. O `title` do cabeçalho vira o nome acessível do diálogo, e o botão de fechar aparece ao lado das ações marcadas com `mnvHeaderActions`.

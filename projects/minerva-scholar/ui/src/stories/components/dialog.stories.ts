@@ -151,6 +151,67 @@ class StoryDialogPlaygroundDemoComponent {
   }
 }
 
+const SIMULATED_SAVE_MS = 3000;
+
+@Component({
+  selector: 'app-story-dialog-saving-content',
+  imports: [
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
+    MnvButtonComponent,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header mnvHeader title="Publicar plano de ensino"></header>
+    <div mnvBody>
+      <p class="text-sm text-muted">Tente fechar o diálogo durante a publicação.</p>
+    </div>
+    <footer mnvFooter>
+      <button
+        mnvButton
+        variant="secondary"
+        size="sm"
+        [disabled]="saving()"
+        (click)="dialogRef.close(false)"
+      >
+        Cancelar
+      </button>
+      <button mnvButton size="sm" [loading]="saving()" (click)="publish()">Publicar</button>
+    </footer>
+  `,
+})
+class StoryDialogSavingContentComponent {
+  readonly dialogRef = inject<MnvOverlayRef<boolean>>(MNV_DIALOG_REF);
+  readonly saving = signal(false);
+
+  constructor() {
+    this.dialogRef.preventCloseWhile(this.saving);
+  }
+
+  publish(): void {
+    this.saving.set(true);
+    setTimeout(() => {
+      this.saving.set(false);
+      this.dialogRef.close(true);
+    }, SIMULATED_SAVE_MS);
+  }
+}
+
+@Component({
+  selector: 'app-story-dialog-prevent-close-demo',
+  imports: [MnvButtonComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<button mnvButton (click)="openDialog()">Publicar plano</button>`,
+})
+class StoryDialogPreventCloseDemoComponent {
+  private readonly dialog = inject(MnvDialogService);
+
+  openDialog(): void {
+    this.dialog.open<unknown, boolean>(StoryDialogSavingContentComponent);
+  }
+}
+
 interface DialogStoryArgs {
   size: MnvOverlaySize;
   closeOnBackdrop: boolean;
@@ -165,6 +226,7 @@ const meta: Meta<DialogStoryArgs> = {
       imports: [
         StoryDialogBasicDemoComponent,
         StoryDialogSizesDemoComponent,
+        StoryDialogPreventCloseDemoComponent,
         StoryDialogPlaygroundDemoComponent,
       ],
     }),
@@ -337,6 +399,77 @@ export class DialogSizesComponent {
   },
   render: () => ({
     template: `<app-story-dialog-sizes-demo />`,
+  }),
+};
+
+export const PreventClose: Story = {
+  tags: ['!dev'],
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Component, inject, signal } from '@angular/core';
+import {
+  MNV_DIALOG_REF,
+  MnvBodyDirective,
+  MnvButtonComponent,
+  MnvFooterDirective,
+  MnvHeaderComponent,
+  MnvOverlayRef,
+} from '@minerva-scholar/ui';
+import { TeachingPlanService } from './teaching-plan.service';
+
+@Component({
+  selector: 'app-publish-plan-dialog',
+  imports: [
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
+    MnvButtonComponent,
+  ],
+  template: \`
+    <header mnvHeader title="Publicar plano de ensino"></header>
+    <div mnvBody>
+      <p class="text-sm text-muted">O plano ficará visível para os estudantes matriculados.</p>
+    </div>
+    <footer mnvFooter>
+      <button
+        mnvButton
+        variant="secondary"
+        size="sm"
+        [disabled]="saving()"
+        (click)="dialogRef.close(false)"
+      >
+        Cancelar
+      </button>
+      <button mnvButton size="sm" [loading]="saving()" (click)="publish()">Publicar</button>
+    </footer>
+  \`,
+})
+export class PublishPlanDialogComponent {
+  private readonly teachingPlanService = inject(TeachingPlanService);
+  readonly dialogRef = inject<MnvOverlayRef<boolean>>(MNV_DIALOG_REF);
+  readonly saving = signal(false);
+
+  constructor() {
+    this.dialogRef.preventCloseWhile(this.saving);
+  }
+
+  publish(): void {
+    this.saving.set(true);
+    this.teachingPlanService.publish().subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.dialogRef.close(true);
+      },
+      error: () => this.saving.set(false),
+    });
+  }
+}`,
+      },
+    },
+  },
+  render: () => ({
+    template: `<app-story-dialog-prevent-close-demo />`,
   }),
 };
 

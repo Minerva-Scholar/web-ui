@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { MnvAlertComponent } from '../../lib/components/alert';
 import { MnvButtonComponent, MnvIconButtonComponent } from '../../lib/components/button';
 import { MnvCheckboxComponent } from '../../lib/components/checkbox/checkbox.component';
 import { MnvDrawerService, MnvDrawerSide } from '../../lib/components/drawer';
@@ -180,6 +181,92 @@ class DrawerSidesSizesPreviewComponent {
   }
 }
 
+const SIMULATED_SAVE_MS = 3000;
+
+@Component({
+  selector: 'mnv-drawer-prevent-close-preview',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    MnvAlertComponent,
+    MnvButtonComponent,
+    MnvCheckboxComponent,
+    MnvInputDirective,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
+  ],
+  template: `
+    <button mnvButton leadingIcon="pencil-simple" (click)="openEditor()">Editar disciplina</button>
+
+    <ng-template #editorTemplate>
+      <header mnvHeader
+        title="Editar disciplina"
+        description="Tente fechar o painel durante o salvamento."></header>
+      <div mnvBody>
+        <div class="flex flex-col gap-default">
+          @if (failed()) {
+            <mnv-alert variant="destructive" title="Não foi possível salvar">
+              O nome digitado continua aqui. Tente novamente.
+            </mnv-alert>
+          }
+          <div class="flex flex-col gap-tight">
+            <label for="drawer-prevent-close-name" class="text-sm font-medium text-foreground">
+              Nome
+            </label>
+            <input
+              id="drawer-prevent-close-name"
+              mnvInput
+              [value]="name()"
+              (input)="name.set($any($event.target).value)"
+            />
+          </div>
+          <mnv-checkbox [(checked)]="simulateFailure">Simular falha no salvamento</mnv-checkbox>
+        </div>
+      </div>
+      <footer mnvFooter>
+        <button mnvButton variant="secondary" size="sm" [disabled]="saving()" (click)="cancel()">
+          Cancelar
+        </button>
+        <button mnvButton size="sm" [loading]="saving()" (click)="save()">Salvar</button>
+      </footer>
+    </ng-template>
+  `,
+})
+class DrawerPreventClosePreviewComponent {
+  private readonly drawerService = inject(MnvDrawerService);
+  readonly editorTemplate = viewChild.required<TemplateRef<unknown>>('editorTemplate');
+
+  readonly name = signal('Cálculo I');
+  readonly simulateFailure = signal(true);
+  readonly saving = signal(false);
+  readonly failed = signal(false);
+
+  private activeRef: MnvOverlayRef | null = null;
+
+  openEditor(): void {
+    this.failed.set(false);
+    this.activeRef = this.drawerService.open(this.editorTemplate());
+    this.activeRef.preventCloseWhile(this.saving);
+  }
+
+  save(): void {
+    this.failed.set(false);
+    this.saving.set(true);
+    setTimeout(() => {
+      this.saving.set(false);
+      if (this.simulateFailure()) {
+        this.failed.set(true);
+        return;
+      }
+      this.activeRef?.close();
+    }, SIMULATED_SAVE_MS);
+  }
+
+  cancel(): void {
+    this.activeRef?.close();
+  }
+}
+
 @Component({
   selector: 'mnv-drawer-header-actions-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -312,6 +399,7 @@ const meta: Meta<DrawerStoryArgs> = {
       imports: [
         DrawerBasicPreviewComponent,
         DrawerSidesSizesPreviewComponent,
+        DrawerPreventClosePreviewComponent,
         DrawerHeaderActionsPreviewComponent,
         DrawerPlaygroundPreviewComponent,
       ],
@@ -482,6 +570,90 @@ export class DrawerSidesAndSizesComponent {
   },
   render: () => ({
     template: `<mnv-drawer-sides-sizes-preview />`,
+  }),
+};
+
+export const PreventClose: Story = {
+  tags: ['!dev'],
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Component, TemplateRef, inject, signal, viewChild } from '@angular/core';
+import {
+  MnvBodyDirective,
+  MnvButtonComponent,
+  MnvDrawerService,
+  MnvFooterDirective,
+  MnvHeaderComponent,
+  MnvInputDirective,
+  MnvOverlayRef,
+} from '@minerva-scholar/ui';
+import { SubjectService } from './subject.service';
+
+@Component({
+  selector: 'app-drawer-prevent-close',
+  imports: [
+    MnvButtonComponent,
+    MnvInputDirective,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
+  ],
+  template: \`
+    <button mnvButton leadingIcon="pencil-simple" (click)="openEditor()">Editar disciplina</button>
+
+    <ng-template #editorTemplate>
+      <header mnvHeader title="Editar disciplina"></header>
+      <div mnvBody>
+        <input
+          mnvInput
+          aria-label="Nome"
+          [value]="name()"
+          (input)="name.set($any($event.target).value)"
+        />
+      </div>
+      <footer mnvFooter>
+        <button mnvButton variant="secondary" size="sm" [disabled]="saving()" (click)="cancel()">
+          Cancelar
+        </button>
+        <button mnvButton size="sm" [loading]="saving()" (click)="save()">Salvar</button>
+      </footer>
+    </ng-template>
+  \`,
+})
+export class DrawerPreventCloseComponent {
+  private readonly drawerService = inject(MnvDrawerService);
+  private readonly subjectService = inject(SubjectService);
+  readonly editorTemplate = viewChild.required<TemplateRef<unknown>>('editorTemplate');
+  readonly name = signal('Cálculo I');
+  readonly saving = signal(false);
+  private drawerRef: MnvOverlayRef | null = null;
+
+  openEditor(): void {
+    this.drawerRef = this.drawerService.open(this.editorTemplate());
+    this.drawerRef.preventCloseWhile(this.saving);
+  }
+
+  save(): void {
+    this.saving.set(true);
+    this.subjectService.rename(this.name()).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.drawerRef?.close();
+      },
+      error: () => this.saving.set(false),
+    });
+  }
+
+  cancel(): void {
+    this.drawerRef?.close();
+  }
+}`,
+      },
+    },
+  },
+  render: () => ({
+    template: `<mnv-drawer-prevent-close-preview />`,
   }),
 };
 

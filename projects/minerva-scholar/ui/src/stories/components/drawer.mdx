@@ -26,6 +26,18 @@ Escolha a largura com `size` (`sm`, `md`, `lg` ou `xl`, padrão `md`) na configu
 
 <Canvas of={DrawerStories.SidesAndSizes} />
 
+## Bloquear o fechamento
+
+Chame `preventCloseWhile(condition)` na referência do painel, passando um signal, para impedir que ele feche enquanto uma operação está em andamento, como um salvamento. Se a operação falhar, o painel continua aberto e o usuário não perde o que preencheu.
+
+- **O que fica bloqueado:** o botão fechar do cabeçalho (que aparece desabilitado), a tecla `Escape`, o clique no backdrop e qualquer chamada a `close()`, inclusive a do botão "Cancelar".
+- **Ao concluir:** volte o signal para `false` antes de chamar `close()`. Enquanto a condição for `true`, a chamada é ignorada e gera um aviso no console em desenvolvimento.
+- **Onde chamar:** na página, com a referência devolvida por `open()`, ou no componente de conteúdo, com `MNV_DRAWER_REF`. Com mais de uma condição, basta uma ser `true` para bloquear.
+- **Quando termina:** uma condição registrada no construtor de um componente é descartada quando ele é destruído, como uma etapa que sai da tela. Fora do construtor, ela vale até o fechamento.
+- **O que não é bloqueado:** a navegação para outra rota continua fechando o painel. Para protegê-la, use um guard de rota na aplicação.
+
+<Canvas of={DrawerStories.PreventClose} />
+
 ## Estrutura (Header, Body & Footer)
 
 Monte o conteúdo com `mnvHeader`, `mnvBody` e `mnvFooter`. O cabeçalho e o rodapé ficam fixos, e só o corpo rola. O `title` do cabeçalho vira o nome acessível do painel, e o botão de fechar aparece ao lado das ações marcadas com `mnvHeaderActions`.
