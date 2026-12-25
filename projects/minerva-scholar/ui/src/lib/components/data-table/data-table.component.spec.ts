@@ -74,6 +74,8 @@ const CUSTOM_RETRY_LABEL = 'Recarregar disciplinas';
 const RETRY_ICON = 'arrow-clockwise';
 const TOOLBAR_ACTION_TEXT = 'Nova disciplina';
 const DEFAULT_PAGE_SIZE = 10;
+const LARGE_PAGE_SIZE = 20;
+const MAX_UNPAGINATED_SKELETON_ROWS = 5;
 const PAGINATED_PAGE_SIZE = 2;
 const SERVER_TOTAL_ITEMS = 25;
 const PAGE_BEYOND_TOTAL = 3;
@@ -557,6 +559,23 @@ describe('MnvDataTableComponent', () => {
     expect(fixture.componentInstance.page()).toBe(PAGE_BEYOND_TOTAL);
   });
 
+  it.each([
+    { situation: 'as many as the page size', paginated: true, expected: LARGE_PAGE_SIZE },
+    {
+      situation: 'a few when the pagination is off',
+      paginated: false,
+      expected: MAX_UNPAGINATED_SKELETON_ROWS,
+    },
+  ])('renders skeleton rows: $situation', ({ paginated, expected }) => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.pageSize.set(LARGE_PAGE_SIZE);
+    fixture.componentInstance.paginated.set(paginated);
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+
+    expect(getBodyRows(fixture.nativeElement).length).toBe(expected);
+  });
+
   it('renders loading skeleton with aria-busy="true" and empty state when data is empty', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.componentInstance.loading.set(true);
@@ -568,16 +587,18 @@ describe('MnvDataTableComponent', () => {
     const skeletonRows = getBodyRows(tableHost);
 
     expect(tableEl.getAttribute('aria-busy')).toBe('true');
-    expect(skeletonRows.length).toBe(5);
-    expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(5 * COURSE_COLUMNS.length);
+    expect(skeletonRows.length).toBe(DEFAULT_PAGE_SIZE);
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(
+      DEFAULT_PAGE_SIZE * COURSE_COLUMNS.length,
+    );
 
     fixture.componentInstance.selectable.set(true);
     fixture.detectChanges();
 
     expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(
-      5 * (COURSE_COLUMNS.length + 1),
+      DEFAULT_PAGE_SIZE * (COURSE_COLUMNS.length + 1),
     );
-    expect(tableHost.querySelectorAll('tbody mnv-skeleton.size-4').length).toBe(5);
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton.size-4').length).toBe(DEFAULT_PAGE_SIZE);
 
     fixture.componentInstance.selectable.set(false);
     fixture.componentInstance.loading.set(false);

@@ -43,7 +43,7 @@ import {
 } from './data-table.types';
 
 const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
-const MAX_SKELETON_ROWS = 5;
+const MAX_UNPAGINATED_SKELETON_ROWS = 5;
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 
 const DEFAULT_EMPTY_ICON = 'table';
@@ -269,7 +269,8 @@ export class MnvDataTableComponent<TData extends RowData> {
   protected readonly hasError = computed(() => this.error() !== null);
 
   protected readonly skeletonRowIndices = computed(() => {
-    const count = Math.min(Math.max(1, Math.trunc(this.pageSize())), MAX_SKELETON_ROWS);
+    const { pageSize } = this.paginationState();
+    const count = this.paginated() ? pageSize : Math.min(pageSize, MAX_UNPAGINATED_SKELETON_ROWS);
     return Array.from({ length: count }, (_, index) => index);
   });
 
