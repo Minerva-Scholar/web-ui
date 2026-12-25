@@ -33,6 +33,7 @@ import { MnvIconComponent } from '../icon/icon.component';
 import { MnvPaginationComponent } from '../pagination/pagination.component';
 import { MnvSearchInputComponent } from '../search-input/search-input.component';
 import { MnvSkeletonComponent } from '../skeleton/skeleton.component';
+import { includesNormalizedText } from './data-table-search';
 import {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableColumnDef,
@@ -149,6 +150,7 @@ export class MnvDataTableComponent<TData extends RowData> {
     rowCount: this.manualPagination() ? this.totalItems() : undefined,
     sortDescFirst: false,
     autoResetPageIndex: false,
+    globalFilterFn: includesNormalizedText,
     state: {
       sorting: this.sorting(),
       globalFilter: this.search(),

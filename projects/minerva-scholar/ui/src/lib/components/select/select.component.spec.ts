@@ -18,6 +18,8 @@ const CUSTOM_CLASS = 'w-72';
 const FORM_FIELD_LABEL = 'Departamento';
 const FORM_FIELD_DESCRIPTION = 'Selecione o departamento responsável.';
 const SEARCH_TERM_COMPUTACAO = 'computação';
+const UNACCENTED_LABEL_TERM = 'COMPUTACAO';
+const UNACCENTED_DESCRIPTION_TERM = 'periodo';
 const SEARCH_TERM_NONEXISTENT = 'astrologia';
 const VIEWPORT_HEIGHT = 800;
 const PANEL_HEIGHT = 220;
@@ -338,6 +340,26 @@ describe('MnvSelectComponent', () => {
 
     expect(getOptionElements()).toHaveLength(0);
     expect(getListboxElement()?.textContent).toContain(CUSTOM_EMPTY_MESSAGE);
+  });
+
+  it.each([
+    { term: UNACCENTED_LABEL_TERM, expected: COURSE_OPTIONS[0].label },
+    { term: UNACCENTED_DESCRIPTION_TERM, expected: COURSE_OPTIONS[2].label },
+  ])('ignores accents and case when searching for "$term"', async ({ term, expected }) => {
+    const fixture = TestBed.createComponent(SelectHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+
+    const searchInput = getSearchInputElement() as HTMLInputElement;
+    searchInput.value = term;
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const filteredOptions = getOptionElements();
+    expect(filteredOptions).toHaveLength(1);
+    expect(filteredOptions[0].textContent).toContain(expected);
   });
 
   it('clears value to null and keeps dropdown closed when clearable button is clicked', () => {

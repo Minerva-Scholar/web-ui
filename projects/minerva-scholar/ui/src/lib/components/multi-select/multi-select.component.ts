@@ -31,6 +31,7 @@ import {
 } from 'ng-primitives/portal';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
+import { normalizeForSearch } from '../../utils/text-search';
 import { MnvIconButtonComponent } from '../button/button.component';
 import {
   MNV_FORM_FIELD_CONTROL,
@@ -334,7 +335,7 @@ export class MnvMultiSelectComponent<T = unknown>
   });
 
   protected readonly filteredOptions = computed(() => {
-    const query = this.searchQuery().trim().toLowerCase();
+    const query = normalizeForSearch(this.searchQuery());
     const allOptions = this.options();
     if (!query) {
       return allOptions;
@@ -342,8 +343,8 @@ export class MnvMultiSelectComponent<T = unknown>
 
     return allOptions.filter(
       (option) =>
-        option.label.toLowerCase().includes(query) ||
-        Boolean(option.description?.toLowerCase().includes(query)),
+        normalizeForSearch(option.label).includes(query) ||
+        normalizeForSearch(option.description).includes(query),
     );
   });
 

@@ -44,6 +44,7 @@ const CUSTOM_ARIA_LABEL = 'Lista de disciplinas';
 const SEARCH_PLACEHOLDER = 'Buscar disciplina...';
 const SERVER_SEARCH_TERM = 'Física';
 const PARTIAL_SEARCH_TERM = 'Fís';
+const EQUIVALENT_SEARCH_TERMS = ['fisica', 'FÍSICA', '  fisica   geral '];
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 const NO_SEARCH_DEBOUNCE_MS = 0;
 const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
@@ -337,6 +338,19 @@ describe('MnvDataTableComponent', () => {
     expect(fixture.componentInstance.search()).toBe(SERVER_SEARCH_TERM);
     expect(getBodyRows(fixture.nativeElement).length).toBe(1);
   });
+
+  it.each(EQUIVALENT_SEARCH_TERMS)(
+    'ignores accents, case and extra whitespace when searching for "%s"',
+    (term) => {
+      const fixture = TestBed.createComponent(DataTableHostComponent);
+      fixture.componentInstance.search.set(term);
+      fixture.detectChanges();
+
+      const rows = getBodyRows(fixture.nativeElement);
+      expect(rows.length).toBe(1);
+      expect(getRowTextCells(rows[0])).toEqual(['FIS103', 'Física Geral', '5']);
+    },
+  );
 
   it('supports row selection, select-all, indeterminate header checkbox, counter and selectedRowsChange', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);

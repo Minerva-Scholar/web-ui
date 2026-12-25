@@ -37,6 +37,8 @@ const TOP_TRIGGER_BOTTOM = 120;
 const TRIGGER_WIDTH = 240;
 const RESIZED_TRIGGER_WIDTH = 320;
 const PANEL_HEIGHT = 200;
+const UNACCENTED_LABEL_TERM = 'CALCULO';
+const UNACCENTED_DESCRIPTION_TERM = 'logica';
 
 function getBodyListbox(): HTMLElement | null {
   return document.body.querySelector('[role="listbox"]');
@@ -378,6 +380,28 @@ describe('MnvMultiSelectComponent', () => {
     expect(document.body.querySelector('[role="status"]')?.textContent?.trim()).toBe(
       CUSTOM_EMPTY_MESSAGE,
     );
+  });
+
+  it.each([
+    { term: UNACCENTED_LABEL_TERM, expected: SAMPLE_OPTIONS[0].label },
+    { term: UNACCENTED_DESCRIPTION_TERM, expected: SAMPLE_OPTIONS[1].label },
+  ])('ignores accents and case when searching for "$term"', async ({ term, expected }) => {
+    const fixture = TestBed.createComponent(MultiSelectHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('mnv-multi-select button[role="combobox"]').click();
+    await flushOverlay(fixture);
+
+    const searchInput = document.body.querySelector(
+      `input[placeholder="${SEARCH_PLACEHOLDER}"]`,
+    ) as HTMLInputElement;
+    searchInput.value = term;
+    searchInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const options = getBodyOptions();
+    expect(options).toHaveLength(1);
+    expect(options[0].textContent).toContain(expected);
   });
 
   it('supports keyboard navigation with ArrowDown, ArrowUp, Home, End, Enter, Space, Escape and outside click', async () => {
