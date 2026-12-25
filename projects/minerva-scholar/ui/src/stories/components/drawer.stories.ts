@@ -4,6 +4,7 @@ import {
   TemplateRef,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -18,6 +19,7 @@ import {
   MnvFooterDirective,
   MnvHeaderComponent,
 } from '../../lib/components/section';
+import { MnvFormFieldComponent } from '../../lib/components/form-field';
 import { MnvInputDirective } from '../../lib/components/input';
 
 @Component({
@@ -268,6 +270,85 @@ class DrawerPreventClosePreviewComponent {
 }
 
 @Component({
+  selector: 'mnv-drawer-subject-form',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    MnvBodyDirective,
+    MnvButtonComponent,
+    MnvFooterDirective,
+    MnvFormFieldComponent,
+    MnvHeaderComponent,
+    MnvInputDirective,
+  ],
+  template: `
+    <header mnvHeader title="Editar disciplina"></header>
+    <form (submit)="$event.preventDefault(); save.emit(field.value)">
+      <div mnvBody>
+        <mnv-form-field label="Nome">
+          <input #field mnvInput type="text" [value]="name()" />
+        </mnv-form-field>
+      </div>
+      <footer mnvFooter>
+        <button
+          mnvButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          [disabled]="saving()"
+          (click)="cancel.emit()"
+        >
+          Cancelar
+        </button>
+        <button mnvButton type="submit" size="sm" [loading]="saving()">Salvar</button>
+      </footer>
+    </form>
+  `,
+})
+class DrawerSubjectFormComponent {
+  readonly name = input('');
+  readonly saving = input(false);
+
+  readonly save = output<string>();
+  readonly cancel = output<void>();
+}
+
+@Component({
+  selector: 'mnv-drawer-inputs-outputs-preview',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MnvButtonComponent],
+  template: `
+    <div class="flex flex-wrap items-center gap-default">
+      <button mnvButton leadingIcon="pencil-simple" (click)="edit()">Editar disciplina</button>
+      <span class="text-sm text-muted">Nome: {{ name() }}</span>
+    </div>
+  `,
+})
+class DrawerInputsOutputsPreviewComponent {
+  private readonly drawerService = inject(MnvDrawerService);
+
+  readonly name = signal('Cálculo I');
+
+  edit(): void {
+    const saving = signal(false);
+    const drawer = this.drawerService.open(DrawerSubjectFormComponent, {
+      inputs: { name: this.name(), saving },
+      outputs: {
+        save: (name) => {
+          saving.set(true);
+          setTimeout(() => {
+            this.name.set(name);
+            saving.set(false);
+            drawer.close();
+          }, SIMULATED_SAVE_MS);
+        },
+        cancel: () => drawer.close(),
+      },
+    });
+    drawer.preventCloseWhile(saving);
+  }
+}
+
+@Component({
   selector: 'mnv-drawer-header-actions-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -400,6 +481,7 @@ const meta: Meta<DrawerStoryArgs> = {
         DrawerBasicPreviewComponent,
         DrawerSidesSizesPreviewComponent,
         DrawerPreventClosePreviewComponent,
+        DrawerInputsOutputsPreviewComponent,
         DrawerHeaderActionsPreviewComponent,
         DrawerPlaygroundPreviewComponent,
       ],
@@ -654,6 +736,99 @@ export class DrawerPreventCloseComponent {
   },
   render: () => ({
     template: `<mnv-drawer-prevent-close-preview />`,
+  }),
+};
+
+export const InputsAndOutputs: Story = {
+  tags: ['!dev'],
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Component, Injectable, inject, input, output, signal } from '@angular/core';
+import {
+  MnvBodyDirective,
+  MnvButtonComponent,
+  MnvDrawerService,
+  MnvFooterDirective,
+  MnvFormFieldComponent,
+  MnvHeaderComponent,
+  MnvInputDirective,
+} from '@minerva-scholar/ui';
+import { SubjectService } from './subject.service';
+
+@Component({
+  selector: 'app-subject-form',
+  imports: [
+    MnvBodyDirective,
+    MnvButtonComponent,
+    MnvFooterDirective,
+    MnvFormFieldComponent,
+    MnvHeaderComponent,
+    MnvInputDirective,
+  ],
+  template: \`
+    <header mnvHeader title="Editar disciplina"></header>
+    <form (submit)="$event.preventDefault(); save.emit(field.value)">
+      <div mnvBody>
+        <mnv-form-field label="Nome">
+          <input #field mnvInput type="text" [value]="name()" />
+        </mnv-form-field>
+      </div>
+      <footer mnvFooter>
+        <button
+          mnvButton
+          type="button"
+          variant="secondary"
+          size="sm"
+          [disabled]="saving()"
+          (click)="cancel.emit()"
+        >
+          Cancelar
+        </button>
+        <button mnvButton type="submit" size="sm" [loading]="saving()">Salvar</button>
+      </footer>
+    </form>
+  \`,
+})
+export class SubjectFormComponent {
+  readonly name = input('');
+  readonly saving = input(false);
+
+  readonly save = output<string>();
+  readonly cancel = output<void>();
+}
+
+@Injectable({ providedIn: 'root' })
+export class SubjectDrawerService {
+  private readonly drawerService = inject(MnvDrawerService);
+  private readonly subjectService = inject(SubjectService);
+
+  edit(currentName: string): void {
+    const saving = signal(false);
+    const drawer = this.drawerService.open(SubjectFormComponent, {
+      inputs: { name: currentName, saving },
+      outputs: {
+        save: (name) => {
+          saving.set(true);
+          this.subjectService.rename(name).subscribe({
+            next: () => {
+              saving.set(false);
+              drawer.close();
+            },
+            error: () => saving.set(false),
+          });
+        },
+        cancel: () => drawer.close(),
+      },
+    });
+    drawer.preventCloseWhile(saving);
+  }
+}`,
+      },
+    },
+  },
+  render: () => ({
+    template: `<mnv-drawer-inputs-outputs-preview />`,
   }),
 };
 

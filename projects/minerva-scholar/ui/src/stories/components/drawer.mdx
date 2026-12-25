@@ -15,6 +15,17 @@ Injete `MnvDrawerService` e chame `open(content, config)` passando um componente
 
 Para o conteúdo usar serviços fornecidos na página ou na rota, informe também `viewContainerRef` ou `injector`. A configuração (`MnvOverlayConfig`) e a referência devolvida (`MnvOverlayRef`) são as mesmas do **Dialog**.
 
+## Inputs e outputs
+
+Passe `inputs` e `outputs` em `open()` para abrir um componente que não conhece o **Drawer**. O mesmo componente continua servindo para uma página, sem injetar `MNV_DRAWER_DATA` nem `MNV_DRAWER_REF`.
+
+- **`inputs`:** cada um aceita um valor fixo ou um signal. Com um signal, o componente aberto acompanha as mudanças. Para usar o valor padrão de um input, não o informe: `undefined` é passado como valor.
+- **`outputs`:** cada função recebe o valor emitido. Para fechar o painel, use a referência devolvida por `open()`.
+- **Tipos:** os nomes e os valores são conferidos na compilação. A compilação não acusa um `input.required()` esquecido, que gera erro ao abrir, nem um `undefined` em um input que não o aceita.
+- **Não funciona com:** `TemplateRef`, que já recebe os valores da página, e inputs ou outputs com `alias`.
+
+<Canvas of={DrawerStories.InputsAndOutputs} sourceState="shown" />
+
 ## Lados e tamanhos
 
 Escolha a largura com `size` (`sm`, `md`, `lg` ou `xl`, padrão `md`) na configuração de `open()`, e o lado com `side` (`left` ou `right`, padrão `right`) no terceiro argumento, que guarda as opções próprias do **Drawer**: `open(content, { size: 'lg' }, { side: 'left' })`. Em telas estreitas, o painel ocupa até 90% da largura da viewport; em desktop, segue a proporção configurada e mantém cabeçalho e rodapé fixos enquanto `mnvBody` rola de forma independente.

@@ -15,6 +15,45 @@ Injete `MnvDialogService` de `@minerva-scholar/ui`, chame `open()` passando um c
 
 Para o conteúdo usar serviços fornecidos na página ou na rota, informe também `viewContainerRef` ou `injector`. A configuração (`MnvOverlayConfig`) e a referência devolvida (`MnvOverlayRef`) são as mesmas do **Drawer**.
 
+## Inputs e outputs
+
+Passe `inputs` e `outputs` em `open()` para abrir um componente que não conhece o **Dialog**, sem injetar `MNV_DIALOG_DATA` nem `MNV_DIALOG_REF`.
+
+```ts
+import { Component, inject, signal } from '@angular/core';
+import { MnvButtonComponent, MnvDialogService } from '@minerva-scholar/ui';
+import { SubjectFormComponent } from './subject-form.component';
+
+@Component({
+  selector: 'app-subject-details',
+  imports: [MnvButtonComponent],
+  template: `<button mnvButton (click)="edit()">Editar {{ name() }}</button>`,
+})
+export class SubjectDetailsComponent {
+  private readonly dialogService = inject(MnvDialogService);
+
+  readonly name = signal('Cálculo I');
+
+  edit(): void {
+    const dialog = this.dialogService.open(SubjectFormComponent, {
+      inputs: { name: this.name() },
+      outputs: {
+        save: (name) => {
+          this.name.set(name);
+          dialog.close();
+        },
+        cancel: () => dialog.close(),
+      },
+    });
+  }
+}
+```
+
+- **`inputs`:** cada um aceita um valor fixo ou um signal. Com um signal, o componente aberto acompanha as mudanças. Para usar o valor padrão de um input, não o informe: `undefined` é passado como valor.
+- **`outputs`:** cada função recebe o valor emitido. Para fechar o diálogo, use a referência devolvida por `open()`.
+- **Tipos:** os nomes e os valores são conferidos na compilação. A compilação não acusa um `input.required()` esquecido, que gera erro ao abrir, nem um `undefined` em um input que não o aceita.
+- **Não funciona com:** `TemplateRef`, que já recebe os valores da página, e inputs ou outputs com `alias`.
+
 ## Tamanhos
 
 `size` aceita `sm`, `md` (padrão), `lg` e `xl`. O corpo (`mnvBody`) assume rolagem vertical discreta automaticamente quando o conteúdo excede a altura máxima da janela.
