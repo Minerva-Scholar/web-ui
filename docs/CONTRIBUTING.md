@@ -38,6 +38,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
   - Delegar comportamento interativo, navegação por teclado, gestão de foco e atributos WAI-ARIA ao **`ng-primitives`** compondo via `hostDirectives` (ex.: `NgpButton`, `NgpCheckbox`, `NgpSwitch`).
   - Nunca reimplementar manualmente overlays, *focus trap* ou máquinas de estado já cobertos por `ng-primitives`.
 - **Overlays:** `Tooltip`, `Select` e `MultiSelect` são renderizados em Portal no `document.body` (`ng-primitives/portal` com posicionamento do `@floating-ui/dom`, `strategy: 'fixed'`, `flip` e `shift`).
+- **Busca e filtro de texto:** todo filtro feito no navegador ignora acentos, maiúsculas e espaços repetidos, porque quem busca raramente digita os acentos (`calculo` encontra `Cálculo I`). Usar `normalizeForSearch`, exportada pela biblioteca, no termo e no texto comparado, nunca só `toLowerCase()`. Os exemplos das stories seguem a mesma regra, porque servem de modelo para as aplicações.
 - **Formulários:** controles implementam `ControlValueAccessor` + `MNV_FORM_FIELD_CONTROL` + o helper `createFormControlSync`. As mensagens de validação globais vêm de `MNV_VALIDATION_MESSAGES` / `provideMnvValidationMessages`.
 
 ---

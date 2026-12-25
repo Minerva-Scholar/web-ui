@@ -19,6 +19,39 @@ Importe `MnvSearchInputComponent` de `@minerva-scholar/ui` e utilize `<mnv-searc
 
 <Canvas of={SearchInputStories.SizesAndStates} />
 
+## Filtrar uma lista
+
+Ao filtrar itens já carregados, ignore acentos e maiúsculas: quem digita `calculo` espera encontrar **Cálculo I**. Passe o termo e o texto de cada item por `normalizeForSearch` antes de comparar. A função remove acentos, converte para minúsculas e reduz os espaços repetidos.
+
+```ts
+import { Component, computed, signal } from '@angular/core';
+import { MnvSearchInputComponent, normalizeForSearch } from '@minerva-scholar/ui';
+
+@Component({
+  selector: 'app-subject-filter',
+  imports: [MnvSearchInputComponent],
+  template: `
+    <mnv-search-input [(value)]="query" aria-label="Filtrar disciplinas" />
+    <ul>
+      @for (subject of filteredSubjects(); track subject) {
+        <li>{{ subject }}</li>
+      }
+    </ul>
+  `,
+})
+export class SubjectFilterComponent {
+  readonly subjects = ['Cálculo I', 'Física I', 'Álgebra Linear'];
+
+  readonly query = signal('');
+  readonly filteredSubjects = computed(() => {
+    const term = normalizeForSearch(this.query());
+    return this.subjects.filter((subject) => normalizeForSearch(subject).includes(term));
+  });
+}
+```
+
+O **Select**, o **Multi Select** e o **Data Table** já usam essa regra. Quando a busca é feita pela API, a regra fica a cargo dela.
+
 ## Propriedades
 
 <Canvas of={SearchInputStories.Playground} />
