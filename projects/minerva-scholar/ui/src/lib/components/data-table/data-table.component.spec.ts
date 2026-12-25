@@ -476,6 +476,25 @@ describe('MnvDataTableComponent', () => {
     );
   });
 
+  it('disables sorting when only the pagination is manual, since it would sort a single page', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set(SERVER_PAGE_COURSES);
+    fixture.componentInstance.manualPagination.set(true);
+    fixture.componentInstance.totalItems.set(SERVER_TOTAL_ITEMS);
+    fixture.componentInstance.sorting.set([{ id: 'code', desc: false }]);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+
+    expect(tableHost.querySelector('thead button')).toBeNull();
+    expect(tableHost.querySelector('thead [aria-sort]')).toBeNull();
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual([
+      'ZZZ999',
+      'Tópicos Avançados',
+      '2',
+    ]);
+  });
+
   it('renders loading skeleton with aria-busy="true" and empty state when data is empty', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.componentInstance.loading.set(true);

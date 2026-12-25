@@ -139,12 +139,17 @@ export class MnvDataTableComponent<TData extends RowData> {
     pageSize: Math.max(1, Math.trunc(this.pageSize())),
   }));
 
+  private readonly canSortAllRows = computed(
+    () => this.manualSorting() || !this.paginated() || !this.manualPagination(),
+  );
+
   readonly table = injectTable<MnvDataTableFeatures, TData>(() => ({
     features: MNV_DATA_TABLE_FEATURES,
     data: this.tableData(),
     columns: this.tableColumns(),
     getRowId: this.getRowId(),
-    manualSorting: this.manualSorting(),
+    enableSorting: this.canSortAllRows(),
+    manualSorting: this.manualSorting() || !this.canSortAllRows(),
     manualFiltering: this.manualFiltering(),
     manualPagination: !this.paginated() || this.manualPagination(),
     rowCount: this.manualPagination() ? this.totalItems() : undefined,
