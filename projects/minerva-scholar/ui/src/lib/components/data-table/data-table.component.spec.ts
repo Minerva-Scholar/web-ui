@@ -40,11 +40,19 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseRecord>[] = COLUMN_HE
   COLUMN_HELPER.accessor('credits', { header: 'Créditos' }),
 ]);
 
+const COLUMNS_WITHOUT_CREDITS_SEARCH: readonly MnvDataTableColumnDef<CourseRecord>[] =
+  COLUMN_HELPER.columns([
+    COLUMN_HELPER.accessor('code', { header: 'Código' }),
+    COLUMN_HELPER.accessor('name', { header: 'Disciplina' }),
+    COLUMN_HELPER.accessor('credits', { header: 'Créditos', enableGlobalFilter: false }),
+  ]);
+
 const CUSTOM_ARIA_LABEL = 'Lista de disciplinas';
 const SEARCH_PLACEHOLDER = 'Buscar disciplina...';
 const SERVER_SEARCH_TERM = 'Física';
 const PARTIAL_SEARCH_TERM = 'Fís';
 const EQUIVALENT_SEARCH_TERMS = ['fisica', 'FÍSICA', '  fisica   geral '];
+const CREDITS_ONLY_SEARCH_TERM = '6';
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 const NO_SEARCH_DEBOUNCE_MS = 0;
 const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
@@ -351,6 +359,25 @@ describe('MnvDataTableComponent', () => {
       expect(getRowTextCells(rows[0])).toEqual(['FIS103', 'Física Geral', '5']);
     },
   );
+
+  it('searches numeric columns by default', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.search.set(CREDITS_ONLY_SEARCH_TERM);
+    fixture.detectChanges();
+
+    const rows = getBodyRows(fixture.nativeElement);
+    expect(rows.length).toBe(1);
+    expect(getRowTextCells(rows[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+  });
+
+  it('leaves a column out of the search when it disables enableGlobalFilter', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.columns.set(COLUMNS_WITHOUT_CREDITS_SEARCH);
+    fixture.componentInstance.search.set(CREDITS_ONLY_SEARCH_TERM);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('tbody').textContent).toContain(CUSTOM_EMPTY_TITLE);
+  });
 
   it('supports row selection, select-all, indeterminate header checkbox, counter and selectedRowsChange', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
