@@ -259,7 +259,7 @@ import {
         <span class="font-mono text-xs text-muted">mnvIconButton + mnvSubmenuTrigger</span>
         <div class="flex w-full max-w-md items-center justify-between gap-default rounded-default border border-default bg-surface px-4 py-3">
           <div class="flex flex-col">
-            <span class="text-base font-medium text-foreground">Cálculo I — Turma A</span>
+            <span class="text-base font-medium text-foreground">Cálculo I (Turma A)</span>
             <span class="text-sm text-muted">42 alunos matriculados</span>
           </div>
 
@@ -326,7 +326,7 @@ export class MenuSubmenuAndTriggersComponent {
           <span class="font-mono text-xs text-muted">mnvIconButton + mnvSubmenuTrigger</span>
           <div class="flex w-full max-w-md items-center justify-between gap-default rounded-default border border-default bg-surface px-4 py-3">
             <div class="flex flex-col">
-              <span class="text-base font-medium text-foreground">Cálculo I — Turma A</span>
+              <span class="text-base font-medium text-foreground">Cálculo I (Turma A)</span>
               <span class="text-sm text-muted">42 alunos matriculados</span>
             </div>
 

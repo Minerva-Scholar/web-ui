@@ -1,5 +1,5 @@
 /* ==========================================================================
- * @minerva-scholar/ui — Design Tokens
+ * @minerva-scholar/ui: Design Tokens
  * Base monocromática neutra (:root) + overrides por [data-brand] e [data-theme]
  * ========================================================================== */
 
@@ -9,12 +9,12 @@
   --mnv-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
   /* Escala tipográfica */
-  --mnv-text-xs: 0.625rem;   /* 10px — etiquetas, badges, cabeçalhos técnicos */
-  --mnv-text-sm: 0.75rem;    /* 12px — rótulos, metadados, textos auxiliares */
-  --mnv-text-md: 0.875rem;   /* 14px — corpo padrão de UI */
-  --mnv-text-lg: 1rem;       /* 16px — subtítulos e cabeçalhos de card */
-  --mnv-text-xl: 1.25rem;    /* 20px — seções de destaque */
-  --mnv-text-2xl: 1.5rem;    /* 24px — título principal de página */
+  --mnv-text-xs: 0.625rem;   /* 10px: etiquetas, badges, cabeçalhos técnicos */
+  --mnv-text-sm: 0.75rem;    /* 12px: rótulos, metadados, textos auxiliares */
+  --mnv-text-md: 0.875rem;   /* 14px: corpo padrão de UI */
+  --mnv-text-lg: 1rem;       /* 16px: subtítulos e cabeçalhos de card */
+  --mnv-text-xl: 1.25rem;    /* 20px: seções de destaque */
+  --mnv-text-2xl: 1.5rem;    /* 24px: título principal de página */
 
   /* Raios de borda (design reto e técnico) */
   --mnv-radius-none: 0px;
@@ -38,16 +38,16 @@
 
   /* Breakpoints responsivos (alinhados aos prefixos sm/md/lg/xl do Tailwind) */
   --mnv-breakpoint-sm: 40rem;  /* 640px */
-  --mnv-breakpoint-md: 48rem;  /* 768px — tablet */
-  --mnv-breakpoint-lg: 64rem;  /* 1024px — desktop */
+  --mnv-breakpoint-md: 48rem;  /* 768px: tablet */
+  --mnv-breakpoint-lg: 64rem;  /* 1024px: desktop */
   --mnv-breakpoint-xl: 80rem;  /* 1280px */
 
   /* Larguras máximas de página */
-  --mnv-container-narrow: 48rem;   /* 768px — formulários, configurações e leitura */
-  --mnv-container-default: 72rem;  /* 1152px — páginas padrão, home e listagens comuns */
-  --mnv-container-wide: 90rem;     /* 1440px — tabelas densas e dashboards amplos */
+  --mnv-container-narrow: 48rem;   /* 768px: formulários, configurações e leitura */
+  --mnv-container-default: 72rem;  /* 1152px: páginas padrão, home e listagens comuns */
+  --mnv-container-wide: 90rem;     /* 1440px: tabelas densas e dashboards amplos */
 
-  /* Base Monocromática Cinza — Light */
+  /* Base Monocromática Cinza: Light */
   --mnv-bg: #fafafa;
   --mnv-surface: #ffffff;
   --mnv-surface-muted: #f4f4f5;
@@ -134,7 +134,7 @@
   --mnv-palette-cyan-fg: #155e75;
 }
 
-/* Base Monocromática — Dark (preto sólido neutro) */
+/* Base Monocromática: Dark (preto sólido neutro) */
 [data-theme='dark'] {
   --mnv-bg: #000000;
   --mnv-surface: #0c0c0e;
@@ -203,7 +203,7 @@
   --mnv-palette-cyan-fg: #67e8f9;
 }
 
-/* Brand Minerva (Turquesa Primário + Índigo Estrutural) — Light */
+/* Brand Minerva (Turquesa Primário + Índigo Estrutural): Light */
 [data-brand='minerva'] {
   --mnv-bg: #f4f7f9;
   --mnv-surface: #ffffff;
@@ -236,7 +236,7 @@
   --mnv-accent-soft-fg: #3730a3;
 }
 
-/* Brand Minerva — Dark (preto sólido neutro com destaques Turquesa + Índigo) */
+/* Brand Minerva: Dark (preto sólido neutro com destaques Turquesa + Índigo) */
 [data-brand='minerva'][data-theme='dark'] {
   --mnv-bg: #000000;
   --mnv-surface: #0c0c0e;
