@@ -8,6 +8,12 @@ export {
 } from './lib/utils/breakpoints';
 export type { MnvBreakpoint } from './lib/utils/breakpoints';
 
+export type {
+  MnvComponentBindings,
+  MnvComponentInputs,
+  MnvComponentOutputs,
+} from './lib/utils/component-bindings';
+
 export { MNV_THEME_CONFIG, MnvThemeService, provideMnvTheme } from './lib/utils/theme';
 export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/theme';
 

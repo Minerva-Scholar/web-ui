@@ -1,5 +1,6 @@
-import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  Binding,
   ChangeDetectionStrategy,
   Component,
   inject,
@@ -10,6 +11,7 @@ import {
 } from '@angular/core';
 import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
+import { MnvComponentOutletDirective } from '../../utils/component-outlet.directive';
 import { MnvOverlaySize } from '../overlay';
 import {
   createOverlayContext,
@@ -38,7 +40,7 @@ const DIALOG_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
 
 @Component({
   selector: 'mnv-dialog-shell',
-  imports: [NgComponentOutlet, NgTemplateOutlet, NgpDialogOverlay, NgpDialog],
+  imports: [MnvComponentOutletDirective, NgTemplateOutlet, NgpDialogOverlay, NgpDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div ngpDialogOverlay [ngpDialogOverlayCloseOnClick]="closeOnBackdrop" [class]="overlayClass">
@@ -51,8 +53,9 @@ const DIALOG_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
           />
         } @else if (componentContent; as component) {
           <ng-container
-            [ngComponentOutlet]="component"
-            [ngComponentOutletInjector]="contentInjector"
+            [mnvComponentOutlet]="component"
+            [mnvComponentOutletInjector]="contentInjector"
+            [mnvComponentOutletBindings]="componentBindings"
           />
         }
       </div>
@@ -70,6 +73,7 @@ export class MnvDialogShellComponent {
   protected readonly ariaLabel: string | undefined;
   protected readonly templateContent: TemplateRef<unknown> | null;
   protected readonly componentContent: Type<unknown> | null;
+  protected readonly componentBindings: Binding[];
   protected readonly templateContext: MnvDialogTemplateContext<unknown, unknown>;
   protected readonly contentInjector: Injector;
 
@@ -81,6 +85,7 @@ export class MnvDialogShellComponent {
     this.ariaLabel = shellData.ariaLabel;
     this.templateContent = shellData.content instanceof TemplateRef ? shellData.content : null;
     this.componentContent = shellData.content instanceof TemplateRef ? null : shellData.content;
+    this.componentBindings = shellData.bindings;
     this.panelClass = cn(
       DIALOG_PANEL_BASE_CLASSES,
       SECTION_WRAPPER_CLASSES,

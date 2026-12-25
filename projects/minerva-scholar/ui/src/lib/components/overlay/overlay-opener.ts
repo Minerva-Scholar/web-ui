@@ -1,5 +1,6 @@
 import {
   ApplicationRef,
+  Binding,
   inject,
   Injectable,
   Injector,
@@ -8,6 +9,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { NgpDialogManager, NgpDialogRef } from 'ng-primitives/dialog';
+import { createComponentBindings, UntypedComponentBindings } from '../../utils/component-bindings';
 import { OverlayRef } from './overlay-ref';
 import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from './overlay.types';
 
@@ -21,6 +23,7 @@ export interface OverlayShell<TOptions> {
 
 export interface OverlayShellData<TOptions = undefined> {
   readonly content: OverlayContent;
+  readonly bindings: Binding[];
   readonly data: unknown;
   readonly size: MnvOverlaySize;
   readonly closeOnBackdrop: boolean;
@@ -39,7 +42,7 @@ export class OverlayOpener {
   open<TResult, TOptions>(
     shell: OverlayShell<TOptions>,
     content: OverlayContent,
-    config: MnvOverlayConfig | undefined,
+    config: (MnvOverlayConfig & UntypedComponentBindings) | undefined,
   ): MnvOverlayRef<TResult> {
     const closeOnBackdrop = config?.closeOnBackdrop ?? true;
     const closeOnEscape = config?.closeOnEscape ?? true;
@@ -49,6 +52,7 @@ export class OverlayOpener {
 
     const shellData: OverlayShellData<TOptions> = {
       content,
+      bindings: createComponentBindings(config),
       data: config?.data,
       size: config?.size ?? 'md',
       closeOnBackdrop,

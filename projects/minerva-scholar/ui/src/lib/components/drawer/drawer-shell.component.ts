@@ -1,4 +1,4 @@
-import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
+import { MnvComponentOutletDirective } from '../../utils/component-outlet.directive';
 import { MnvOverlaySize } from '../overlay';
 import {
   createOverlayContext,
@@ -49,7 +50,7 @@ const PANEL_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
 
 @Component({
   selector: 'mnv-drawer-shell',
-  imports: [NgComponentOutlet, NgTemplateOutlet, NgpDialogOverlay, NgpDialog],
+  imports: [MnvComponentOutletDirective, NgTemplateOutlet, NgpDialogOverlay, NgpDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block',
@@ -74,8 +75,9 @@ const PANEL_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
         >
           @if (componentContent(); as componentType) {
             <ng-container
-              [ngComponentOutlet]="componentType"
-              [ngComponentOutletInjector]="contentInjector"
+              [mnvComponentOutlet]="componentType"
+              [mnvComponentOutletInjector]="contentInjector"
+              [mnvComponentOutletBindings]="shellData.bindings"
             />
           } @else if (templateContent(); as templateRef) {
             <ng-container

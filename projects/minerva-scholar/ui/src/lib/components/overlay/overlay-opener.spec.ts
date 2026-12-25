@@ -5,6 +5,8 @@ import {
   inject,
   InjectionToken,
   Injector,
+  OnInit,
+  output,
   signal,
   Type,
   ViewContainerRef,
@@ -15,6 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MNV_DIALOG_REF, MnvDialogService } from '../dialog';
 import { MNV_DRAWER_REF, MnvDrawerService } from '../drawer';
 import { MnvHeaderComponent } from '../section';
+import { MnvComponentBindings } from '../../utils/component-bindings';
 import { MnvOverlayConfig, MnvOverlayRef } from './index';
 
 const PAGE_CONTEXT = new InjectionToken<string>('PAGE_CONTEXT');
@@ -24,6 +27,7 @@ const CONTENT_SELECTOR = '[data-testid="page-context"]';
 const SHELL_SELECTOR = 'mnv-drawer-shell, mnv-dialog-shell';
 const CLOSE_BUTTON_SELECTOR = '[mnvHeader] button';
 const OTHER_ROUTE = 'other';
+const READY_VALUE = 'pronto';
 
 @Component({
   template: `<p data-testid="page-context">{{ value }}</p>`,
@@ -39,6 +43,15 @@ class PageAwareComponent {
 class PageComponent {
   readonly injector = inject(Injector);
   readonly viewContainerRef = inject(ViewContainerRef);
+}
+
+@Component({ template: '' })
+class EagerComponent implements OnInit {
+  readonly ready = output<string>();
+
+  ngOnInit(): void {
+    this.ready.emit(READY_VALUE);
+  }
 }
 
 const uploading = signal(true);
@@ -66,7 +79,10 @@ class WizardComponent {
 }
 
 interface PanelService {
-  open(content: Type<unknown>, config?: MnvOverlayConfig): MnvOverlayRef;
+  open<TContent, TResult = unknown>(
+    content: Type<TContent>,
+    config?: MnvOverlayConfig & MnvComponentBindings<TContent>,
+  ): MnvOverlayRef<TResult>;
 }
 
 const PANELS: { name: string; getService: () => PanelService }[] = [
@@ -104,6 +120,21 @@ describe.each(PANELS)('services available to the content of a $name', ({ getServ
     getService().open(PageAwareComponent, { injector });
 
     expect(getContent()).toBe(PAGE_VALUE);
+  });
+});
+
+describe.each(PANELS)('content lifecycle in a $name', ({ getService }) => {
+  afterEach(() => {
+    document.body.querySelectorAll(SHELL_SELECTOR).forEach((shell) => shell.remove());
+  });
+
+  it('lets an output emitted on creation close the panel through the returned reference', async () => {
+    const ref: MnvOverlayRef<string> = getService().open<EagerComponent, string>(EagerComponent, {
+      outputs: { ready: (value) => ref.close(value) },
+    });
+    TestBed.tick();
+
+    expect(await ref.afterClosed()).toBe(READY_VALUE);
   });
 });
 
