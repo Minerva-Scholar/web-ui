@@ -54,35 +54,38 @@ const PANEL_SIZE_CLASSES: Record<MnvDrawerSize, string> = {
     class: 'block',
   },
   template: `
-    <div
-      [class]="backdropClass()"
-      ngpDialogOverlay
-      [ngpDialogOverlayCloseOnClick]="shellData.closeOnBackdrop"
-      (pointerdown)="onBackdropPointerDown()"
-      (pointercancel)="onBackdropPointerCancel()"
-      (click)="onBackdropClick($event)"
-    >
+    <!-- Dentro do @if, os elementos entram na página já com as classes, e a animação de entrada acontece. -->
+    @if (shellData) {
       <div
-        [class]="panelClass()"
-        ngpDialog
-        ngpDialogRole="dialog"
-        [ngpDialogModal]="true"
-        [attr.aria-label]="shellData.ariaLabel || null"
+        [class]="backdropClass()"
+        ngpDialogOverlay
+        [ngpDialogOverlayCloseOnClick]="shellData.closeOnBackdrop"
+        (pointerdown)="onBackdropPointerDown()"
+        (pointercancel)="onBackdropPointerCancel()"
+        (click)="onBackdropClick($event)"
       >
-        @if (componentContent(); as componentType) {
-          <ng-container
-            [ngComponentOutlet]="componentType"
-            [ngComponentOutletInjector]="contentInjector"
-          />
-        } @else if (templateContent(); as templateRef) {
-          <ng-container
-            [ngTemplateOutlet]="templateRef"
-            [ngTemplateOutletContext]="templateContext"
-            [ngTemplateOutletInjector]="contentInjector"
-          />
-        }
+        <div
+          [class]="panelClass()"
+          ngpDialog
+          ngpDialogRole="dialog"
+          [ngpDialogModal]="true"
+          [attr.aria-label]="shellData.ariaLabel || null"
+        >
+          @if (componentContent(); as componentType) {
+            <ng-container
+              [ngComponentOutlet]="componentType"
+              [ngComponentOutletInjector]="contentInjector"
+            />
+          } @else if (templateContent(); as templateRef) {
+            <ng-container
+              [ngTemplateOutlet]="templateRef"
+              [ngTemplateOutletContext]="templateContext"
+              [ngTemplateOutletInjector]="contentInjector"
+            />
+          }
+        </div>
       </div>
-    </div>
+    }
   `,
 })
 export class MnvDrawerShellComponent {

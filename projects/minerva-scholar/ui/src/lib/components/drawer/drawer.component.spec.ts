@@ -269,6 +269,16 @@ describe('MnvDrawer', () => {
     expect(getPanel()).toBeNull();
   });
 
+  it('adds the panel to the page already styled, so that it animates in', () => {
+    TestBed.inject(MnvDrawerService).open(FilterDrawerContentComponent, { data: INITIAL_DATA });
+    expect(getBackdrop()).toBeNull();
+
+    TestBed.tick();
+
+    expect(getBackdrop()?.className).toContain('starting:opacity-0');
+    expect(getPanel()?.className).toContain('starting:translate-x-full');
+  });
+
   it('applies left/right side positioning, border direction and sm/md/lg/xl width classes', async () => {
     const fixture = TestBed.createComponent(DrawerHostComponent);
     fixture.detectChanges();
