@@ -76,6 +76,9 @@ const TOOLBAR_ACTION_TEXT = 'Nova disciplina';
 const DEFAULT_PAGE_SIZE = 10;
 const PAGINATED_PAGE_SIZE = 2;
 const SERVER_TOTAL_ITEMS = 25;
+const PAGE_BEYOND_TOTAL = 3;
+const SHRUNK_TOTAL_ITEMS = 4;
+const LAST_PAGE_OF_SHRUNK_TOTAL = 2;
 const META_HEADER_CLASS = 'text-right w-32';
 const META_CELL_CLASS = 'font-mono text-right';
 
@@ -493,6 +496,63 @@ describe('MnvDataTableComponent', () => {
       'Tópicos Avançados',
       '2',
     ]);
+  });
+
+  it('moves to the last valid page when the local data shrinks', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.page.set(PAGE_BEYOND_TOTAL);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(PAGE_BEYOND_TOTAL);
+
+    fixture.componentInstance.data.set(SAMPLE_COURSES.slice(0, SHRUNK_TOTAL_ITEMS));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(LAST_PAGE_OF_SHRUNK_TOTAL);
+    expect(getBodyRows(fixture.nativeElement).length).toBe(PAGINATED_PAGE_SIZE);
+  });
+
+  it('moves to the last valid page of the server only after the response settles', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.manualPagination.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.page.set(PAGE_BEYOND_TOTAL);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.totalItems.set(SHRUNK_TOTAL_ITEMS);
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(PAGE_BEYOND_TOTAL);
+
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(LAST_PAGE_OF_SHRUNK_TOTAL);
+  });
+
+  it.each([
+    { situation: 'the load failed', error: {}, totalItems: SHRUNK_TOTAL_ITEMS, paginated: true },
+    { situation: 'the total is unknown', error: null, totalItems: undefined, paginated: true },
+    { situation: 'the total is zero', error: null, totalItems: 0, paginated: true },
+    {
+      situation: 'the pagination is off',
+      error: null,
+      totalItems: SHRUNK_TOTAL_ITEMS,
+      paginated: false,
+    },
+  ])('keeps the current page when $situation', ({ error, totalItems, paginated }) => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.manualPagination.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.page.set(PAGE_BEYOND_TOTAL);
+    fixture.componentInstance.data.set(SERVER_PAGE_COURSES);
+    fixture.componentInstance.error.set(error);
+    fixture.componentInstance.totalItems.set(totalItems);
+    fixture.componentInstance.paginated.set(paginated);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(PAGE_BEYOND_TOTAL);
   });
 
   it('renders loading skeleton with aria-busy="true" and empty state when data is empty', () => {

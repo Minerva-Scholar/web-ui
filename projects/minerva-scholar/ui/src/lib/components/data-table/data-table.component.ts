@@ -245,6 +245,15 @@ export class MnvDataTableComponent<TData extends RowData> {
     return this.table.getFilteredRowModel().rows.length;
   });
 
+  private readonly lastPage = computed(() => {
+    const isTotalUnknown = this.manualPagination() && this.totalItems() === undefined;
+    const total = this.resolvedTotalItems();
+    if (!this.paginated() || this.loading() || this.hasError() || isTotalUnknown || total <= 0) {
+      return null;
+    }
+    return Math.ceil(total / this.paginationState().pageSize);
+  });
+
   protected readonly emptyIcon = computed(() => this.empty().icon?.trim() || DEFAULT_EMPTY_ICON);
 
   protected readonly retryLabel = computed(() => {
@@ -269,6 +278,13 @@ export class MnvDataTableComponent<TData extends RowData> {
       }
       if (untracked(() => this.page()) !== 1) {
         this.page.set(1);
+      }
+    });
+
+    effect(() => {
+      const lastPage = this.lastPage();
+      if (lastPage !== null && this.page() > lastPage) {
+        this.page.set(lastPage);
       }
     });
   }
