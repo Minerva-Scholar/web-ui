@@ -110,6 +110,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly manualPagination = input(false, { transform: booleanAttribute });
 
   readonly loading = input(false, { transform: booleanAttribute });
+  readonly reloading = input(false, { transform: booleanAttribute });
   readonly empty = input<MnvEmptyState>({});
   readonly error = input<MnvErrorState | null>(null);
   readonly retry = output<void>();
@@ -211,8 +212,12 @@ export class MnvDataTableComponent<TData extends RowData> {
     return `${count} ${count === 1 ? 'selecionado' : 'selecionados'}`;
   });
 
+  protected readonly isBusy = computed(() => this.loading() || this.reloading());
+
+  protected readonly showSkeleton = computed(() => this.loading() && !this.reloading());
+
   private readonly hasShownRows = linkedSignal<boolean, boolean>({
-    source: () => !this.loading() && !this.hasError() && this.rows().length > 0,
+    source: () => !this.showSkeleton() && !this.hasError() && this.rows().length > 0,
     computation: (isShowingRows, previous) => isShowingRows || (previous?.value ?? false),
   });
 
@@ -248,7 +253,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   private readonly lastPage = computed(() => {
     const isTotalUnknown = this.manualPagination() && this.totalItems() === undefined;
     const total = this.resolvedTotalItems();
-    if (!this.paginated() || this.loading() || this.hasError() || isTotalUnknown || total <= 0) {
+    if (!this.paginated() || this.isBusy() || this.hasError() || isTotalUnknown || total <= 0) {
       return null;
     }
     return Math.ceil(total / this.paginationState().pageSize);

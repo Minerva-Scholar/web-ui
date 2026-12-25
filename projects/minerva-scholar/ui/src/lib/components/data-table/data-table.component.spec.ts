@@ -104,6 +104,7 @@ const META_CELL_CLASS = 'font-mono text-right';
       [totalItems]="totalItems()"
       [manualPagination]="manualPagination()"
       [loading]="loading()"
+      [reloading]="reloading()"
       [empty]="empty()"
       [error]="error()"
       (retry)="onRetry()"
@@ -138,6 +139,7 @@ class DataTableHostComponent {
   readonly totalItems = signal<number | undefined>(undefined);
   readonly manualPagination = signal(false);
   readonly loading = signal(false);
+  readonly reloading = signal(false);
   readonly empty = signal<MnvEmptyState>(CUSTOM_EMPTY_STATE);
   readonly error = signal<MnvErrorState | null>(null);
   readonly stickyHeader = signal(false);
@@ -705,6 +707,65 @@ describe('MnvDataTableComponent', () => {
 
     expect(getErrorAlert(tableHost)).not.toBeNull();
     expect(tableHost.textContent).not.toContain(CUSTOM_EMPTY_TITLE);
+  });
+
+  it('keeps the rows, search and pagination usable while reloading, even with loading active', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.loading.set(true);
+    fixture.componentInstance.reloading.set(true);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const tableEl = tableHost.querySelector('table') as HTMLTableElement;
+    const page2Button = tableHost.querySelector(
+      'button[aria-label="Página 2"]',
+    ) as HTMLButtonElement;
+
+    expect(tableEl.getAttribute('aria-busy')).toBe('true');
+    expect(tableHost.querySelector('tbody mnv-skeleton')).toBeNull();
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+    expect(getSearchInput(tableHost)?.disabled).toBe(false);
+    expect(page2Button.disabled).toBe(false);
+
+    fixture.componentInstance.loading.set(false);
+    fixture.componentInstance.reloading.set(false);
+    fixture.detectChanges();
+
+    expect(tableEl.getAttribute('aria-busy')).toBeNull();
+  });
+
+  it('keeps the empty state while reloading', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.reloading.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('tbody mnv-skeleton')).toBeNull();
+    expect(fixture.nativeElement.querySelector('tbody').textContent).toContain(CUSTOM_EMPTY_TITLE);
+  });
+
+  it('keeps the error with the retry action in progress while reloading', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.error.set({ title: CUSTOM_ERROR_TITLE, retryable: true });
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const retryButton = getErrorAlert(tableHost)?.querySelector('button') as HTMLButtonElement;
+
+    expect(retryButton.getAttribute('aria-busy')).not.toBe('true');
+
+    fixture.componentInstance.loading.set(true);
+    fixture.componentInstance.reloading.set(true);
+    fixture.detectChanges();
+    retryButton.click();
+
+    expect(getErrorAlert(tableHost)?.textContent).toContain(CUSTOM_ERROR_TITLE);
+    expect(getErrorAlert(tableHost)?.querySelector('button')).toBe(retryButton);
+    expect(retryButton.getAttribute('aria-busy')).toBe('true');
+    expect(fixture.componentInstance.retryCount).toBe(0);
   });
 
   it('applies columnDef meta headerClass and cellClass to th and td via cn()', () => {
