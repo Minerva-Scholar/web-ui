@@ -14,6 +14,8 @@ export type {
   MnvComponentOutputs,
 } from './lib/utils/component-bindings';
 
+export { normalizeForSearch } from './lib/utils/text-search';
+
 export { MNV_THEME_CONFIG, MnvThemeService, provideMnvTheme } from './lib/utils/theme';
 export type { MnvResolvedTheme, MnvTheme, MnvThemeConfig } from './lib/utils/theme';
 
