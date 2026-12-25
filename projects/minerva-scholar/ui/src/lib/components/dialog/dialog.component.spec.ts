@@ -5,14 +5,12 @@ import { MnvButtonComponent } from '../button/button.component';
 import {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
-  MnvDialogBodyComponent,
   MnvDialogConfig,
-  MnvDialogFooterComponent,
-  MnvDialogHeaderComponent,
   MnvDialogRef,
   MnvDialogService,
   MnvDialogSize,
 } from './index';
+import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from '../section';
 
 interface ConfirmDialogData {
   title: string;
@@ -47,26 +45,26 @@ const EXPECTED_SIZE_CLASSES: Record<MnvDialogSize, string> = {
 
 @Component({
   imports: [
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
     MnvButtonComponent,
   ],
   template: `
-    <mnv-dialog-header [showClose]="showClose()" [closeLabel]="closeLabel()">
+    <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
       <h2 class="text-base font-semibold">{{ data.title }}</h2>
-    </mnv-dialog-header>
-    <mnv-dialog-body>
+    </header>
+    <div mnvBody>
       <p>{{ data.message }}</p>
-    </mnv-dialog-body>
-    <mnv-dialog-footer>
+    </div>
+    <footer mnvFooter>
       <button mnvButton variant="secondary" size="sm" (click)="cancel()">
         ${CANCEL_LABEL}
       </button>
       <button mnvButton size="sm" (click)="confirm()">
         ${CONFIRM_LABEL}
       </button>
-    </mnv-dialog-footer>
+    </footer>
   `,
 })
 class ConfirmDialogContentComponent {
@@ -87,24 +85,24 @@ class ConfirmDialogContentComponent {
 
 @Component({
   imports: [
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
     MnvButtonComponent,
   ],
   template: `
     <ng-template #dialogTemplate let-data let-dialogRef="dialogRef">
-      <mnv-dialog-header [showClose]="showClose()" [closeLabel]="closeLabel()">
+      <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
         <h2 class="text-base font-semibold">{{ data.title }}</h2>
-      </mnv-dialog-header>
-      <mnv-dialog-body>
+      </header>
+      <div mnvBody>
         <p>{{ data.message }}</p>
-      </mnv-dialog-body>
-      <mnv-dialog-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton size="sm" (click)="dialogRef.close(templateResult)">
           ${TEMPLATE_FOOTER_ACTION}
         </button>
-      </mnv-dialog-footer>
+      </footer>
     </ng-template>
   `,
 })
@@ -186,7 +184,7 @@ describe('MnvDialog', () => {
     expect(dialogEl.textContent).toContain(DIALOG_MESSAGE);
     expect(ref.closed()).toBe(false);
 
-    const buttons = Array.from(dialogEl.querySelectorAll('mnv-dialog-footer button'));
+    const buttons = Array.from(dialogEl.querySelectorAll('[mnvFooter] button'));
     const confirmButton = buttons.find((button) => button.textContent?.trim() === CONFIRM_LABEL) as
       | HTMLButtonElement
       | undefined;
@@ -212,9 +210,9 @@ describe('MnvDialog', () => {
     const dialogEl = getDialogElement() as HTMLElement;
     expect(dialogEl).not.toBeNull();
 
-    const headerEl = dialogEl.querySelector('mnv-dialog-header') as HTMLElement;
-    const bodyEl = dialogEl.querySelector('mnv-dialog-body') as HTMLElement;
-    const footerEl = dialogEl.querySelector('mnv-dialog-footer') as HTMLElement;
+    const headerEl = dialogEl.querySelector('[mnvHeader]') as HTMLElement;
+    const bodyEl = dialogEl.querySelector('[mnvBody]') as HTMLElement;
+    const footerEl = dialogEl.querySelector('[mnvFooter]') as HTMLElement;
 
     expect(headerEl).not.toBeNull();
     expect(bodyEl).not.toBeNull();
@@ -245,7 +243,7 @@ describe('MnvDialog', () => {
     flushViews();
 
     const closeButton = getDialogElement()?.querySelector(
-      `mnv-dialog-header button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+      `[mnvHeader] button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
     ) as HTMLButtonElement | null;
     expect(closeButton).not.toBeNull();
     closeButton?.click();
@@ -259,7 +257,7 @@ describe('MnvDialog', () => {
     openRefs.push(refWithoutClose);
     flushViews();
 
-    const hiddenCloseButton = getDialogElement()?.querySelector('mnv-dialog-header button');
+    const hiddenCloseButton = getDialogElement()?.querySelector('[mnvHeader] button');
     expect(hiddenCloseButton).toBeNull();
   });
 

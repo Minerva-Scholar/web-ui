@@ -4,15 +4,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   MNV_DRAWER_DATA,
   MNV_DRAWER_REF,
-  MnvDrawerBodyComponent,
   MnvDrawerConfig,
-  MnvDrawerFooterComponent,
-  MnvDrawerHeaderComponent,
   MnvDrawerRef,
   MnvDrawerService,
   MnvDrawerSide,
   MnvDrawerSize,
 } from './index';
+import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from '../section';
 
 interface FilterDrawerData {
   title: string;
@@ -53,17 +51,17 @@ const EXPECTED_SIZE_CLASSES: Record<MnvDrawerSize, readonly string[]> = {
 };
 
 @Component({
-  imports: [MnvDrawerHeaderComponent, MnvDrawerBodyComponent, MnvDrawerFooterComponent],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
-    <mnv-drawer-header [showClose]="showClose()" [closeLabel]="closeLabel()" [class]="headerClass()">
+    <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()" [class]="headerClass()">
       <h2>{{ data.title }}</h2>
-    </mnv-drawer-header>
-    <mnv-drawer-body [class]="bodyClass()">
+    </header>
+    <div mnvBody [class]="bodyClass()">
       <p data-testid="drawer-semester">{{ data.selectedSemester }}</p>
-    </mnv-drawer-body>
-    <mnv-drawer-footer [class]="footerClass()">
+    </div>
+    <footer mnvFooter [class]="footerClass()">
       <button type="button" data-testid="apply-btn" (click)="apply()">Aplicar</button>
-    </mnv-drawer-footer>
+    </footer>
   `,
 })
 class FilterDrawerContentComponent {
@@ -82,7 +80,7 @@ class FilterDrawerContentComponent {
 }
 
 @Component({
-  imports: [MnvDrawerHeaderComponent, MnvDrawerBodyComponent, MnvDrawerFooterComponent],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
     <button type="button" data-testid="open-component-btn" (click)="openComponentDrawer()">
       Abrir componente
@@ -92,17 +90,17 @@ class FilterDrawerContentComponent {
     </button>
 
     <ng-template #drawerTemplate>
-      <mnv-drawer-header [showClose]="showClose()" [closeLabel]="closeLabel()">
+      <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
         <h2>{{ templateTitle }}</h2>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <p>{{ templateBody }}</p>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button type="button" data-testid="template-close-btn" (click)="closeFromTemplate()">
           {{ templateActionLabel }}
         </button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   `,
 })
@@ -178,11 +176,11 @@ function getBackdrop(): HTMLElement | null {
 }
 
 @Component({
-  imports: [MnvDrawerHeaderComponent, MnvDrawerBodyComponent, MnvDrawerFooterComponent],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
-    <mnv-drawer-header [class]="customClass">Cabeçalho</mnv-drawer-header>
-    <mnv-drawer-body [class]="customClass">Corpo</mnv-drawer-body>
-    <mnv-drawer-footer [class]="customClass">Rodapé</mnv-drawer-footer>
+    <header mnvHeader [class]="customClass">Cabeçalho</header>
+    <div mnvBody [class]="customClass">Corpo</div>
+    <footer mnvFooter [class]="customClass">Rodapé</footer>
   `,
 })
 class DrawerSectionsHostComponent {
@@ -236,9 +234,9 @@ describe('MnvDrawer', () => {
     fixture.detectChanges();
 
     const panel = getPanel();
-    const header = panel?.querySelector('mnv-drawer-header') as HTMLElement;
-    const body = panel?.querySelector('mnv-drawer-body') as HTMLElement;
-    const footer = panel?.querySelector('mnv-drawer-footer') as HTMLElement;
+    const header = panel?.querySelector('[mnvHeader]') as HTMLElement;
+    const body = panel?.querySelector('[mnvBody]') as HTMLElement;
+    const footer = panel?.querySelector('[mnvFooter]') as HTMLElement;
 
     expect(header).not.toBeNull();
     expect(header.className).toContain('border-b');
@@ -259,7 +257,9 @@ describe('MnvDrawer', () => {
     expect(footer.className).toContain('justify-end');
     expect(footer.textContent).toContain(TEMPLATE_ACTION_LABEL);
 
-    const closeBtn = header.querySelector(`button[aria-label="${DEFAULT_CLOSE_LABEL}"]`) as HTMLButtonElement;
+    const closeBtn = header.querySelector(
+      `button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+    ) as HTMLButtonElement;
     expect(closeBtn).not.toBeNull();
 
     closeBtn.click();
@@ -400,7 +400,7 @@ describe('MnvDrawer', () => {
     fixture.detectChanges();
 
     expect(
-      getPanel()?.querySelector(`mnv-drawer-header button[aria-label="${DEFAULT_CLOSE_LABEL}"]`),
+      getPanel()?.querySelector(`[mnvHeader] button[aria-label="${DEFAULT_CLOSE_LABEL}"]`),
     ).toBeNull();
     hiddenCloseRef.close();
     await hiddenCloseRef.afterClosed();
@@ -412,7 +412,7 @@ describe('MnvDrawer', () => {
     const customLabelRef = fixture.componentInstance.openTemplateDrawer();
     fixture.detectChanges();
     expect(
-      getPanel()?.querySelector(`mnv-drawer-header button[aria-label="${CUSTOM_CLOSE_LABEL}"]`),
+      getPanel()?.querySelector(`[mnvHeader] button[aria-label="${CUSTOM_CLOSE_LABEL}"]`),
     ).not.toBeNull();
     customLabelRef.close();
     await customLabelRef.afterClosed();
@@ -420,13 +420,13 @@ describe('MnvDrawer', () => {
     const sectionFixture = TestBed.createComponent(DrawerSectionsHostComponent);
     sectionFixture.detectChanges();
 
-    expect(sectionFixture.nativeElement.querySelector('mnv-drawer-header').className).toContain(
+    expect(sectionFixture.nativeElement.querySelector('[mnvHeader]').className).toContain(
       CUSTOM_SECTION_CLASS,
     );
-    expect(sectionFixture.nativeElement.querySelector('mnv-drawer-body').className).toContain(
+    expect(sectionFixture.nativeElement.querySelector('[mnvBody]').className).toContain(
       CUSTOM_SECTION_CLASS,
     );
-    expect(sectionFixture.nativeElement.querySelector('mnv-drawer-footer').className).toContain(
+    expect(sectionFixture.nativeElement.querySelector('[mnvFooter]').className).toContain(
       CUSTOM_SECTION_CLASS,
     );
   });

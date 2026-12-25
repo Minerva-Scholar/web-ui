@@ -2,7 +2,6 @@ import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
-  effect,
   inject,
   Injector,
   TemplateRef,
@@ -11,15 +10,16 @@ import {
 } from '@angular/core';
 import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
+import { createOverlayContext, OVERLAY_CONTEXT } from '../overlay/overlay-context';
 import {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
-  MNV_DIALOG_SHELL_BRIDGE,
-  MnvDialogShellBridge,
   MnvDialogShellData,
   MnvDialogSize,
   MnvDialogTemplateContext,
 } from './dialog.tokens';
+
+const DEFAULT_CLOSE_LABEL = 'Fechar diálogo';
 
 const DIALOG_OVERLAY_CLASSES =
   'fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40';
@@ -72,9 +72,6 @@ export class MnvDialogShellComponent {
   private readonly injector = inject(Injector);
   private readonly ngpDialog = viewChild(NgpDialog);
 
-  private readonly pendingTitleIds = new Set<string>();
-  private readonly registeredTitleIds = new Set<string>();
-
   protected readonly overlayClass = DIALOG_OVERLAY_CLASSES;
   protected readonly panelClass: string;
   protected readonly closeOnBackdrop: boolean;
@@ -103,57 +100,21 @@ export class MnvDialogShellComponent {
       dialogRef,
     };
 
-    const shellBridge: MnvDialogShellBridge = {
-      registerTitleId: (id) => this.registerTitleId(id),
-      unregisterTitleId: (id) => this.unregisterTitleId(id),
-    };
-
     this.contentInjector = Injector.create({
       parent: this.injector,
       providers: [
         { provide: MNV_DIALOG_DATA, useValue: shellData.data },
         { provide: MNV_DIALOG_REF, useValue: dialogRef },
-        { provide: MNV_DIALOG_SHELL_BRIDGE, useValue: shellBridge },
+        {
+          provide: OVERLAY_CONTEXT,
+          useValue: createOverlayContext({
+            dialog: this.ngpDialog,
+            ref: dialogRef,
+            closeLabel: DEFAULT_CLOSE_LABEL,
+            ariaLabel: this.ariaLabel,
+          }),
+        },
       ],
     });
-
-    effect(() => {
-      const dialog = this.ngpDialog();
-      if (!dialog || this.ariaLabel) {
-        return;
-      }
-
-      for (const id of this.pendingTitleIds) {
-        if (!this.registeredTitleIds.has(id)) {
-          this.registeredTitleIds.add(id);
-          dialog.setLabelledBy(id);
-        }
-      }
-      this.pendingTitleIds.clear();
-    });
-  }
-
-  private registerTitleId(id: string): void {
-    if (this.ariaLabel) {
-      return;
-    }
-
-    const dialog = this.ngpDialog();
-    if (dialog) {
-      if (!this.registeredTitleIds.has(id)) {
-        this.registeredTitleIds.add(id);
-        dialog.setLabelledBy(id);
-      }
-      return;
-    }
-
-    this.pendingTitleIds.add(id);
-  }
-
-  private unregisterTitleId(id: string): void {
-    this.pendingTitleIds.delete(id);
-    if (this.registeredTitleIds.delete(id)) {
-      this.ngpDialog()?.removeLabelledBy(id);
-    }
   }
 }

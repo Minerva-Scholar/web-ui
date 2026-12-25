@@ -200,9 +200,6 @@ export type { MnvSidebarMode, MnvSidebarState } from './lib/components/sidebar';
 export {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
-  MnvDialogBodyComponent,
-  MnvDialogFooterComponent,
-  MnvDialogHeaderComponent,
   MnvDialogRef,
   MnvDialogService,
 } from './lib/components/dialog';
@@ -215,9 +212,6 @@ export type {
 export {
   MNV_DRAWER_DATA,
   MNV_DRAWER_REF,
-  MnvDrawerBodyComponent,
-  MnvDrawerFooterComponent,
-  MnvDrawerHeaderComponent,
   MnvDrawerService,
 } from './lib/components/drawer';
 export type {
@@ -226,6 +220,8 @@ export type {
   MnvDrawerSide,
   MnvDrawerSize,
 } from './lib/components/drawer';
+
+export { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from './lib/components/section';
 
 export {
   MnvMenuComponent,

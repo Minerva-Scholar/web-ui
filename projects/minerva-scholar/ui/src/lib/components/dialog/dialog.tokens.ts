@@ -59,12 +59,3 @@ export interface MnvDialogShellData<TData = unknown, TResult = unknown> {
     ngpDialogRef: NgpDialogRef<unknown, TResult>,
   ) => MnvDialogRef<TResult>;
 }
-
-export interface MnvDialogShellBridge {
-  readonly registerTitleId: (id: string) => void;
-  readonly unregisterTitleId: (id: string) => void;
-}
-
-export const MNV_DIALOG_SHELL_BRIDGE = new InjectionToken<MnvDialogShellBridge>(
-  'MNV_DIALOG_SHELL_BRIDGE',
-);

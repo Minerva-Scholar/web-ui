@@ -11,14 +11,16 @@ import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vit
 import { MnvButtonComponent } from '../../lib/components/button';
 import { MnvCheckboxComponent } from '../../lib/components/checkbox/checkbox.component';
 import {
-  MnvDrawerBodyComponent,
-  MnvDrawerFooterComponent,
-  MnvDrawerHeaderComponent,
   MnvDrawerRef,
   MnvDrawerService,
   MnvDrawerSide,
   MnvDrawerSize,
 } from '../../lib/components/drawer';
+import {
+  MnvBodyDirective,
+  MnvFooterDirective,
+  MnvHeaderComponent,
+} from '../../lib/components/section';
 import { MnvInputDirective } from '../../lib/components/input';
 
 @Component({
@@ -28,9 +30,9 @@ import { MnvInputDirective } from '../../lib/components/input';
     MnvButtonComponent,
     MnvCheckboxComponent,
     MnvInputDirective,
-    MnvDrawerHeaderComponent,
-    MnvDrawerBodyComponent,
-    MnvDrawerFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: `
     <div class="flex flex-wrap items-center gap-default">
@@ -44,11 +46,11 @@ import { MnvInputDirective } from '../../lib/components/input';
     </div>
 
     <ng-template #filtersTemplate>
-      <mnv-drawer-header>
+      <header mnvHeader>
         <h2 class="text-base font-semibold text-foreground">Filtros de disciplinas</h2>
         <p class="text-sm text-muted">Refine a listagem por termo e situação.</p>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <div class="flex flex-col gap-default">
           <div class="flex flex-col gap-tight">
             <label for="drawer-basic-search" class="text-sm font-medium text-foreground">
@@ -68,11 +70,11 @@ import { MnvInputDirective } from '../../lib/components/input';
             Exibir apenas disciplinas ativas
           </mnv-checkbox>
         </div>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton variant="ghost" size="sm" (click)="clearFilters()">Limpar</button>
         <button mnvButton size="sm" (click)="applyFilters()">Aplicar filtros</button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   `,
 })
@@ -117,9 +119,9 @@ class DrawerBasicPreviewComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MnvButtonComponent,
-    MnvDrawerHeaderComponent,
-    MnvDrawerBodyComponent,
-    MnvDrawerFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: `
     <div class="flex flex-col gap-default">
@@ -149,24 +151,24 @@ class DrawerBasicPreviewComponent {
     </div>
 
     <ng-template #sampleTemplate>
-      <mnv-drawer-header>
+      <header mnvHeader>
         <h2 class="text-base font-semibold text-foreground">
           Painel {{ currentSide() === 'left' ? 'à esquerda' : 'à direita' }} · {{ currentSize() }}
         </h2>
         <p class="text-sm text-muted">
           Demonstração de posicionamento lateral e largura configurável.
         </p>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <p class="text-sm text-muted">
           Painel configurado com o tamanho
           <code class="font-mono text-xs">{{ currentSize() }}</code> e abertura
           {{ currentSide() === 'left' ? 'à esquerda' : 'à direita' }}.
         </p>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton variant="secondary" size="sm" (click)="close()">Fechar</button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   `,
 })
@@ -199,9 +201,9 @@ class DrawerSidesSizesPreviewComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MnvButtonComponent,
-    MnvDrawerHeaderComponent,
-    MnvDrawerBodyComponent,
-    MnvDrawerFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: `
     <div class="flex flex-wrap items-center gap-default">
@@ -213,11 +215,11 @@ class DrawerSidesSizesPreviewComponent {
     </div>
 
     <ng-template #playgroundTemplate>
-      <mnv-drawer-header [showClose]="showClose()">
+      <header mnvHeader [showClose]="showClose()">
         <h2 class="text-base font-semibold text-foreground">Detalhes da matrícula</h2>
         <p class="text-sm text-muted">Configuração interativa do painel lateral.</p>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <div class="flex flex-col gap-default">
           <div class="rounded-default border border-default bg-surface-muted p-default">
             <p class="text-xs font-mono text-muted">Disciplina</p>
@@ -230,10 +232,10 @@ class DrawerSidesSizesPreviewComponent {
             regras de fechamento pelo backdrop, tecla Escape ou botão de fechar.
           </p>
         </div>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton variant="secondary" size="sm" (click)="closeDrawer()">Fechar</button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   `,
 })
@@ -304,7 +306,7 @@ const meta: Meta<DrawerStoryArgs> = {
       control: 'boolean',
     },
     showClose: {
-      description: 'Exibe o botão de fechar no `mnv-drawer-header` (padrão `true`).',
+      description: 'Exibe o botão de fechar no `mnvHeader` (padrão `true`).',
       control: 'boolean',
     },
   },
@@ -320,13 +322,13 @@ export const BasicUsage: Story = {
       source: {
         code: `import { Component, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import {
+  MnvBodyDirective,
   MnvButtonComponent,
   MnvCheckboxComponent,
-  MnvDrawerBodyComponent,
-  MnvDrawerFooterComponent,
-  MnvDrawerHeaderComponent,
   MnvDrawerRef,
   MnvDrawerService,
+  MnvFooterDirective,
+  MnvHeaderComponent,
   MnvInputDirective,
 } from '@minerva-scholar/ui';
 
@@ -336,28 +338,28 @@ import {
     MnvButtonComponent,
     MnvCheckboxComponent,
     MnvInputDirective,
-    MnvDrawerHeaderComponent,
-    MnvDrawerBodyComponent,
-    MnvDrawerFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: \`
     <button mnvButton leadingIcon="funnel" (click)="openFilters()">Filtrar disciplinas</button>
 
     <ng-template #filtersTemplate>
-      <mnv-drawer-header>
+      <header mnvHeader>
         <h2 class="text-base font-semibold text-foreground">Filtros de disciplinas</h2>
         <p class="text-sm text-muted">Refine a listagem por termo e situação.</p>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <div class="flex flex-col gap-default">
           <input mnvInput type="search" placeholder="Código ou nome" />
           <mnv-checkbox [(checked)]="activeOnly">Exibir apenas disciplinas ativas</mnv-checkbox>
         </div>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton variant="ghost" size="sm" (click)="close(false)">Cancelar</button>
         <button mnvButton size="sm" (click)="close(true)">Aplicar filtros</button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   \`,
 })
@@ -396,23 +398,23 @@ export const SidesAndSizes: Story = {
       source: {
         code: `import { Component, TemplateRef, inject, viewChild } from '@angular/core';
 import {
+  MnvBodyDirective,
   MnvButtonComponent,
-  MnvDrawerBodyComponent,
-  MnvDrawerFooterComponent,
-  MnvDrawerHeaderComponent,
   MnvDrawerRef,
   MnvDrawerService,
   MnvDrawerSide,
   MnvDrawerSize,
+  MnvFooterDirective,
+  MnvHeaderComponent,
 } from '@minerva-scholar/ui';
 
 @Component({
   selector: 'app-drawer-sides-and-sizes',
   imports: [
     MnvButtonComponent,
-    MnvDrawerHeaderComponent,
-    MnvDrawerBodyComponent,
-    MnvDrawerFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: \`
     <div class="flex flex-wrap gap-tight">
@@ -424,15 +426,15 @@ import {
     </div>
 
     <ng-template #panelTemplate>
-      <mnv-drawer-header>
+      <header mnvHeader>
         <h2 class="text-base font-semibold text-foreground">Painel lateral</h2>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <p class="text-sm text-muted">Conteúdo estruturado no corpo do painel.</p>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton variant="secondary" size="sm" (click)="close()">Fechar</button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   \`,
 })
@@ -477,35 +479,35 @@ export const Playground: Story = {
       source: {
         code: `import { Component, TemplateRef, inject, viewChild } from '@angular/core';
 import {
+  MnvBodyDirective,
   MnvButtonComponent,
-  MnvDrawerBodyComponent,
-  MnvDrawerFooterComponent,
-  MnvDrawerHeaderComponent,
   MnvDrawerRef,
   MnvDrawerService,
+  MnvFooterDirective,
+  MnvHeaderComponent,
 } from '@minerva-scholar/ui';
 
 @Component({
   selector: 'app-drawer-playground',
   imports: [
     MnvButtonComponent,
-    MnvDrawerHeaderComponent,
-    MnvDrawerBodyComponent,
-    MnvDrawerFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: \`
     <button mnvButton (click)="openDrawer()">Abrir painel</button>
 
     <ng-template #drawerTemplate>
-      <mnv-drawer-header [showClose]="true">
+      <header mnvHeader [showClose]="true">
         <h2 class="text-base font-semibold text-foreground">Detalhes da matrícula</h2>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <p class="text-sm text-muted">Conteúdo principal com rolagem independente.</p>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton variant="secondary" size="sm" (click)="closeDrawer()">Fechar</button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   \`,
 })

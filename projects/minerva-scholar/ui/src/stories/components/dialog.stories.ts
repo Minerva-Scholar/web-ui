@@ -4,13 +4,15 @@ import { MnvButtonComponent } from '../../lib/components/button/button.component
 import {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
-  MnvDialogBodyComponent,
-  MnvDialogFooterComponent,
-  MnvDialogHeaderComponent,
   MnvDialogRef,
   MnvDialogService,
   MnvDialogSize,
 } from '../../lib/components/dialog';
+import {
+  MnvBodyDirective,
+  MnvFooterDirective,
+  MnvHeaderComponent,
+} from '../../lib/components/section';
 
 interface DialogDemoData {
   title: string;
@@ -22,27 +24,27 @@ interface DialogDemoData {
 @Component({
   selector: 'app-story-dialog-content',
   imports: [
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
     MnvButtonComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <mnv-dialog-header [showClose]="data.showClose ?? true">
+    <header mnvHeader [showClose]="data.showClose ?? true">
       <h2 class="text-base font-semibold text-foreground">{{ data.title }}</h2>
-    </mnv-dialog-header>
-    <mnv-dialog-body>
+    </header>
+    <div mnvBody>
       <p class="text-sm text-muted">{{ data.description }}</p>
-    </mnv-dialog-body>
-    <mnv-dialog-footer>
+    </div>
+    <footer mnvFooter>
       <button mnvButton variant="secondary" size="sm" (click)="dialogRef.close(false)">
         Cancelar
       </button>
       <button mnvButton size="sm" (click)="dialogRef.close(true)">
         {{ data.confirmLabel ?? 'Confirmar' }}
       </button>
-    </mnv-dialog-footer>
+    </footer>
   `,
 })
 class StoryDialogContentComponent {
@@ -189,7 +191,7 @@ const meta: Meta<DialogStoryArgs> = {
       control: 'boolean',
     },
     showClose: {
-      description: 'Exibe o botão de fechar (`x`) em `mnv-dialog-header`.',
+      description: 'Exibe o botão de fechar (`x`) em `mnvHeader`.',
       control: 'boolean',
     },
   },
@@ -207,12 +209,12 @@ export const BasicUsage: Story = {
 import {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
+  MnvBodyDirective,
   MnvButtonComponent,
-  MnvDialogBodyComponent,
-  MnvDialogFooterComponent,
-  MnvDialogHeaderComponent,
   MnvDialogRef,
   MnvDialogService,
+  MnvFooterDirective,
+  MnvHeaderComponent,
 } from '@minerva-scholar/ui';
 
 interface ConfirmDialogData {
@@ -223,24 +225,24 @@ interface ConfirmDialogData {
 @Component({
   selector: 'app-confirm-dialog-content',
   imports: [
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
     MnvButtonComponent,
   ],
   template: \`
-    <mnv-dialog-header>
+    <header mnvHeader>
       <h2 class="text-base font-semibold text-foreground">{{ data.title }}</h2>
-    </mnv-dialog-header>
-    <mnv-dialog-body>
+    </header>
+    <div mnvBody>
       <p class="text-sm text-muted">{{ data.description }}</p>
-    </mnv-dialog-body>
-    <mnv-dialog-footer>
+    </div>
+    <footer mnvFooter>
       <button mnvButton variant="secondary" size="sm" (click)="dialogRef.close(false)">
         Cancelar
       </button>
       <button mnvButton size="sm" (click)="dialogRef.close(true)">Confirmar</button>
-    </mnv-dialog-footer>
+    </footer>
   \`,
 })
 export class ConfirmDialogContentComponent {
@@ -291,21 +293,21 @@ export const Sizes: Story = {
       source: {
         code: `import { Component, TemplateRef, inject, viewChild } from '@angular/core';
 import {
+  MnvBodyDirective,
   MnvButtonComponent,
-  MnvDialogBodyComponent,
-  MnvDialogFooterComponent,
-  MnvDialogHeaderComponent,
   MnvDialogService,
   MnvDialogSize,
+  MnvFooterDirective,
+  MnvHeaderComponent,
 } from '@minerva-scholar/ui';
 
 @Component({
   selector: 'app-dialog-sizes',
   imports: [
     MnvButtonComponent,
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: \`
     <div class="flex flex-wrap items-center gap-default">
@@ -315,17 +317,17 @@ import {
     </div>
 
     <ng-template #sizeDialog let-data let-dialogRef="dialogRef">
-      <mnv-dialog-header>
+      <header mnvHeader>
         <h2 class="text-base font-semibold text-foreground">Diálogo ({{ data.size }})</h2>
-      </mnv-dialog-header>
-      <mnv-dialog-body>
+      </header>
+      <div mnvBody>
         <p class="text-sm text-muted">
           Exemplo de diálogo aberto com largura configurada para a variante "{{ data.size }}".
         </p>
-      </mnv-dialog-body>
-      <mnv-dialog-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton size="sm" (click)="dialogRef.close()">Entendi</button>
-      </mnv-dialog-footer>
+      </footer>
     </ng-template>
   \`,
 })
@@ -364,37 +366,37 @@ export const Playground: Story = {
       source: {
         code: `import { Component, TemplateRef, inject, viewChild } from '@angular/core';
 import {
+  MnvBodyDirective,
   MnvButtonComponent,
-  MnvDialogBodyComponent,
-  MnvDialogFooterComponent,
-  MnvDialogHeaderComponent,
   MnvDialogService,
+  MnvFooterDirective,
+  MnvHeaderComponent,
 } from '@minerva-scholar/ui';
 
 @Component({
   selector: 'app-dialog-playground',
   imports: [
     MnvButtonComponent,
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
   ],
   template: \`
     <button mnvButton (click)="openDialog()">Abrir diálogo</button>
 
     <ng-template #playgroundDialog let-dialogRef="dialogRef">
-      <mnv-dialog-header [showClose]="true">
+      <header mnvHeader [showClose]="true">
         <h2 class="text-base font-semibold text-foreground">Configurar avaliação</h2>
-      </mnv-dialog-header>
-      <mnv-dialog-body>
+      </header>
+      <div mnvBody>
         <p class="text-sm text-muted">Conteúdo interativo do diálogo.</p>
-      </mnv-dialog-body>
-      <mnv-dialog-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton variant="secondary" size="sm" (click)="dialogRef.close(false)">
           Cancelar
         </button>
         <button mnvButton size="sm" (click)="dialogRef.close(true)">Confirmar</button>
-      </mnv-dialog-footer>
+      </footer>
     </ng-template>
   \`,
 })

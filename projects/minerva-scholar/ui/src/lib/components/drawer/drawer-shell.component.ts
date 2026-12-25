@@ -7,9 +7,11 @@ import {
   Injector,
   TemplateRef,
   Type,
+  viewChild,
 } from '@angular/core';
 import { NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
+import { createOverlayContext, OVERLAY_CONTEXT } from '../overlay/overlay-context';
 import {
   MNV_DRAWER_REF,
   MNV_DRAWER_SHELL_CONFIG,
@@ -17,6 +19,8 @@ import {
   MnvDrawerSide,
   MnvDrawerSize,
 } from './drawer.tokens';
+
+const DEFAULT_CLOSE_LABEL = 'Fechar painel';
 
 const BACKDROP_BASE_CLASSES =
   'fixed inset-0 z-50 flex bg-foreground/40 transition-opacity duration-200 starting:opacity-0 data-[exit]:opacity-0';
@@ -86,7 +90,21 @@ const PANEL_SIZE_CLASSES: Record<MnvDrawerSize, string> = {
 export class MnvDrawerShellComponent {
   protected readonly shellConfig = inject(MNV_DRAWER_SHELL_CONFIG);
   private readonly drawerRef = inject(MNV_DRAWER_REF) as MnvDrawerRef<unknown>;
-  protected readonly contentInjector = inject(Injector);
+  private readonly ngpDialog = viewChild(NgpDialog);
+  protected readonly contentInjector = Injector.create({
+    parent: inject(Injector),
+    providers: [
+      {
+        provide: OVERLAY_CONTEXT,
+        useValue: createOverlayContext({
+          dialog: this.ngpDialog,
+          ref: this.drawerRef,
+          closeLabel: DEFAULT_CLOSE_LABEL,
+          ariaLabel: this.shellConfig.ariaLabel,
+        }),
+      },
+    ],
+  });
 
   private sawPointerDown = false;
 

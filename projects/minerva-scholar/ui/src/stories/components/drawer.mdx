@@ -5,17 +5,17 @@ import * as DrawerStories from './drawer.stories';
 
 # Drawer
 
-Painel lateral modal aberto programaticamente via `MnvDrawerService`, composto por `mnv-drawer-header`, `mnv-drawer-body` e `mnv-drawer-footer`, com suporte a componente standalone ou `TemplateRef`, passagem de dados tipados (`MNV_DRAWER_DATA`) e retorno de resultado assíncrono (`afterClosed()`).
+Painel lateral modal aberto programaticamente via `MnvDrawerService`, composto por `mnvHeader`, `mnvBody` e `mnvFooter`, com suporte a componente standalone ou `TemplateRef`, passagem de dados tipados (`MNV_DRAWER_DATA`) e retorno de resultado assíncrono (`afterClosed()`).
 
 ## Uso básico
 
-Injete `MnvDrawerService` e chame `open(content, config)` passando um componente standalone ou um `TemplateRef`. O conteúdo pode receber dados via `MNV_DRAWER_DATA` e encerrar o painel pela referência `MNV_DRAWER_REF` (ou pelo botão fechar padrão de `mnv-drawer-header`).
+Injete `MnvDrawerService` e chame `open(content, config)` passando um componente standalone ou um `TemplateRef`. O conteúdo pode receber dados via `MNV_DRAWER_DATA` e encerrar o painel pela referência `MNV_DRAWER_REF` (ou pelo botão fechar padrão de `mnvHeader`).
 
 <Canvas of={DrawerStories.BasicUsage} sourceState="shown" />
 
 ## Lados e tamanhos
 
-Configure `side` (`left` ou `right`, padrão `right`) e `size` (`sm`, `md`, `lg` ou `xl`, padrão `md`) na chamada de `open()`. Em telas estreitas, o painel ocupa até 90% da largura da viewport; em desktop, segue a proporção configurada e mantém cabeçalho e rodapé fixos enquanto `mnv-drawer-body` rola de forma independente.
+Configure `side` (`left` ou `right`, padrão `right`) e `size` (`sm`, `md`, `lg` ou `xl`, padrão `md`) na chamada de `open()`. Em telas estreitas, o painel ocupa até 90% da largura da viewport; em desktop, segue a proporção configurada e mantém cabeçalho e rodapé fixos enquanto `mnvBody` rola de forma independente.
 
 - **`sm` (1/4 da largura):** filtros rápidos, seleções simples e listas compactas.
 - **`md` *(padrão)* (1/3 da largura):** formulários comuns, edição rápida e detalhes de registro.
@@ -26,12 +26,12 @@ Configure `side` (`left` ou `right`, padrão `right`) e `size` (`sm`, `md`, `lg`
 
 ## Estrutura (Header, Body e Footer)
 
-- **Header (`mnv-drawer-header`):** já organiza título e subtítulo verticalmente sem exigir uma `<div>` extra.
+- **Header (`mnvHeader`):** já organiza título e subtítulo verticalmente sem exigir uma `<div>` extra.
   - **Recomendado:** título curto e, opcionalmente, subtítulo conciso para contextualizar o painel.
   - **Pode:** badge de status ou ícone discreto junto ao título e controle do botão de fechar via `showClose` e `closeLabel`.
   - **Não pode:** formulários, textos longos ou múltiplas ações primárias.
-- **Body (`mnv-drawer-body`):** concentra o conteúdo principal (filtros, formulários, detalhes ou listagens) com rolagem vertical independente.
-- **Footer (`mnv-drawer-footer`):** reúne as ações finais do painel.
+- **Body (`mnvBody`):** concentra o conteúdo principal (filtros, formulários, detalhes ou listagens) com rolagem vertical independente.
+- **Footer (`mnvFooter`):** reúne as ações finais do painel.
   - **Recomendado:** ação principal à direita e ação secundária/cancelar à esquerda, mantendo até 2 a 3 botões.
   - **Pode:** ação terciária discreta de apoio (como limpar filtros).
   - **Não pode:** blocos descritivos extensos ou excesso de botões concorrentes.
