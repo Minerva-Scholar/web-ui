@@ -1,4 +1,12 @@
-import { ApplicationRef, Component, inject, signal, TemplateRef, viewChild } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  inject,
+  signal,
+  TemplateRef,
+  Type,
+  viewChild,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MnvDialogService } from '../dialog';
@@ -68,20 +76,32 @@ class PageWithSectionsComponent {
   readonly pageTitle = signal('');
 }
 
+@Component({
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
+  template: `
+    <div data-testid="header-wrapper"><header mnvHeader title="Título"></header></div>
+    <form data-testid="body-wrapper">
+      <div mnvBody>Corpo</div>
+      <div data-testid="footer-wrapper"><footer mnvFooter>Rodapé</footer></div>
+    </form>
+  `,
+})
+class WrappedSectionsComponent {}
+
 const OVERLAYS = [
   {
     name: 'Drawer',
     closeLabel: 'Fechar painel',
     selector: DRAWER_PANEL_SELECTOR,
-    open: (ariaLabel?: string) =>
-      TestBed.inject(MnvDrawerService).open(SectionsComponent, { ariaLabel }),
+    open: (ariaLabel?: string, content: Type<unknown> = SectionsComponent) =>
+      TestBed.inject(MnvDrawerService).open(content, { ariaLabel }),
   },
   {
     name: 'Dialog',
     closeLabel: 'Fechar diálogo',
     selector: DIALOG_PANEL_SELECTOR,
-    open: (ariaLabel?: string) =>
-      TestBed.inject(MnvDialogService).open(SectionsComponent, { ariaLabel }),
+    open: (ariaLabel?: string, content: Type<unknown> = SectionsComponent) =>
+      TestBed.inject(MnvDialogService).open(content, { ariaLabel }),
   },
 ];
 
@@ -117,6 +137,19 @@ describe('MnvHeader, MnvBody and MnvFooter', () => {
   });
 
   describe.each(OVERLAYS)('inside a $name', ({ open, selector, closeLabel }) => {
+    it('stretches only the wrappers that contain the body', () => {
+      open(undefined, WrappedSectionsComponent);
+      flushViews();
+      const panel = getPanel(selector);
+      const stretched = panel?.className.match(/\[&_(:has\([^)]+\))\]:flex-1/)?.[1] ?? '';
+      const isStretched = (name: string): boolean | undefined =>
+        panel?.querySelector(`[data-testid="${name}-wrapper"]`)?.matches(stretched);
+
+      expect(isStretched('body')).toBe(true);
+      expect(isStretched('header')).toBe(false);
+      expect(isStretched('footer')).toBe(false);
+    });
+
     const openPanel = (ariaLabel?: string): HTMLElement => {
       open(ariaLabel);
       flushViews();

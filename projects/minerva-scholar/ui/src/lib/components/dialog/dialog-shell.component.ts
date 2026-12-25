@@ -10,7 +10,11 @@ import {
 } from '@angular/core';
 import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
-import { createOverlayContext, OVERLAY_CONTEXT } from '../overlay/overlay-context';
+import {
+  createOverlayContext,
+  OVERLAY_CONTEXT,
+  SECTION_WRAPPER_CLASSES,
+} from '../overlay/overlay-context';
 import {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
@@ -91,6 +95,7 @@ export class MnvDialogShellComponent {
     this.componentContent = shellData.content instanceof TemplateRef ? null : shellData.content;
     this.panelClass = cn(
       DIALOG_PANEL_BASE_CLASSES,
+      SECTION_WRAPPER_CLASSES,
       DIALOG_SIZE_CLASSES[shellData.size],
       this.componentContent ? DIALOG_COMPONENT_HOST_CLASSES : '',
       shellData.panelClass,

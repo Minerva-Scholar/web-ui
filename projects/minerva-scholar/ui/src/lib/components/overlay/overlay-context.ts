@@ -2,6 +2,9 @@ import { DestroyRef, effect, inject, InjectionToken, Signal } from '@angular/cor
 import type { NgpDialog } from 'ng-primitives/dialog';
 import { uniqueId } from 'ng-primitives/utils';
 
+export const SECTION_WRAPPER_CLASSES =
+  '[&_:has([data-mnv-section=body])]:flex [&_:has([data-mnv-section=body])]:flex-col [&_:has([data-mnv-section=body])]:flex-1 [&_:has([data-mnv-section=body])]:min-h-0';
+
 export interface OverlayContext {
   readonly closeLabel: string;
   readonly close: () => void;

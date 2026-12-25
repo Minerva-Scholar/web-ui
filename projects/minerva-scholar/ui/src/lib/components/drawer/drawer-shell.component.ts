@@ -11,7 +11,11 @@ import {
 } from '@angular/core';
 import { NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
-import { createOverlayContext, OVERLAY_CONTEXT } from '../overlay/overlay-context';
+import {
+  createOverlayContext,
+  OVERLAY_CONTEXT,
+  SECTION_WRAPPER_CLASSES,
+} from '../overlay/overlay-context';
 import {
   MNV_DRAWER_REF,
   MNV_DRAWER_SHELL_CONFIG,
@@ -33,8 +37,7 @@ const BACKDROP_SIDE_CLASSES: Record<MnvDrawerSide, string> = {
 const PANEL_BASE_CLASSES =
   'h-full w-full max-w-[90vw] flex flex-col bg-surface text-foreground shadow-lg overflow-hidden transition-transform duration-200 ease-out';
 
-const COMPONENT_HOST_CLASSES =
-  '[&>*]:flex [&>*]:flex-col [&>*]:flex-1 [&>*]:min-h-0 [&>*]:h-full';
+const COMPONENT_HOST_CLASSES = '[&>*]:flex [&>*]:flex-col [&>*]:flex-1 [&>*]:min-h-0 [&>*]:h-full';
 
 const PANEL_SIDE_CLASSES: Record<MnvDrawerSide, string> = {
   left: 'border-r border-default starting:-translate-x-full data-[exit]:-translate-x-full',
@@ -129,6 +132,7 @@ export class MnvDrawerShellComponent {
   protected readonly panelClass = computed(() =>
     cn(
       PANEL_BASE_CLASSES,
+      SECTION_WRAPPER_CLASSES,
       PANEL_SIDE_CLASSES[this.shellConfig.side],
       PANEL_SIZE_CLASSES[this.shellConfig.size],
       this.componentContent() ? COMPONENT_HOST_CLASSES : '',

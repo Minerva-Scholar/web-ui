@@ -8,6 +8,7 @@ const OVERLAY_CLASSES = 'flex-1 overflow-y-auto scrollbar-subtle px-5 py-4';
 @Directive({
   selector: '[mnvBody]',
   host: {
+    'data-mnv-section': 'body',
     '[class]': 'hostClass()',
   },
 })
