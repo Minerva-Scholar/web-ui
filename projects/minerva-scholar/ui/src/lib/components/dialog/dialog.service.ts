@@ -1,7 +1,7 @@
 import { inject, Injectable, TemplateRef, Type } from '@angular/core';
+import { MnvOverlayConfig, MnvOverlayRef } from '../overlay';
 import { OverlayOpener } from '../overlay/overlay-opener';
 import { MnvDialogShellComponent } from './dialog-shell.component';
-import { MnvDialogConfig, MnvDialogRef } from './dialog.tokens';
 
 @Injectable({ providedIn: 'root' })
 export class MnvDialogService {
@@ -9,8 +9,8 @@ export class MnvDialogService {
 
   open<TData = unknown, TResult = unknown>(
     content: Type<unknown> | TemplateRef<unknown>,
-    config?: MnvDialogConfig<TData>,
-  ): MnvDialogRef<TResult> {
+    config?: MnvOverlayConfig<TData>,
+  ): MnvOverlayRef<TResult> {
     return this.opener.open(
       {
         component: MnvDialogShellComponent,

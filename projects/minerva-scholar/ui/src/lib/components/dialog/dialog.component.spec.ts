@@ -2,14 +2,8 @@ import { ApplicationRef, Component, inject, signal, TemplateRef, viewChild } fro
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MnvButtonComponent } from '../button/button.component';
-import {
-  MNV_DIALOG_DATA,
-  MNV_DIALOG_REF,
-  MnvDialogConfig,
-  MnvDialogRef,
-  MnvDialogService,
-  MnvDialogSize,
-} from './index';
+import { MNV_DIALOG_DATA, MNV_DIALOG_REF, MnvDialogService } from './index';
+import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from '../overlay';
 import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from '../section';
 
 interface ConfirmDialogData {
@@ -36,7 +30,7 @@ const CUSTOM_CLOSE_LABEL = 'Encerrar janela';
 const CUSTOM_ARIA_LABEL = 'Janela de confirmação';
 const CUSTOM_PANEL_CLASS = 'ring-1';
 
-const EXPECTED_SIZE_CLASSES: Record<MnvDialogSize, string> = {
+const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',
@@ -69,7 +63,7 @@ const EXPECTED_SIZE_CLASSES: Record<MnvDialogSize, string> = {
 })
 class ConfirmDialogContentComponent {
   readonly data = inject<ConfirmDialogData>(MNV_DIALOG_DATA);
-  private readonly dialogRef = inject<MnvDialogRef<ConfirmDialogResult>>(MNV_DIALOG_REF);
+  private readonly dialogRef = inject<MnvOverlayRef<ConfirmDialogResult>>(MNV_DIALOG_REF);
 
   readonly showClose = signal(true);
   readonly closeLabel = signal(DEFAULT_CLOSE_LABEL);
@@ -115,8 +109,8 @@ class DialogHostComponent {
   readonly templateResult = TEMPLATE_RESULT;
 
   openComponent(
-    config: MnvDialogConfig<ConfirmDialogData> = {},
-  ): MnvDialogRef<ConfirmDialogResult> {
+    config: MnvOverlayConfig<ConfirmDialogData> = {},
+  ): MnvOverlayRef<ConfirmDialogResult> {
     return this.dialogService.open<ConfirmDialogData, ConfirmDialogResult>(
       ConfirmDialogContentComponent,
       {
@@ -126,7 +120,7 @@ class DialogHostComponent {
     );
   }
 
-  openTemplate(config: MnvDialogConfig<ConfirmDialogData> = {}): MnvDialogRef<string> {
+  openTemplate(config: MnvOverlayConfig<ConfirmDialogData> = {}): MnvOverlayRef<string> {
     return this.dialogService.open<ConfirmDialogData, string>(this.dialogTemplate(), {
       data: { title: TEMPLATE_TITLE, message: TEMPLATE_BODY },
       ...config,
@@ -315,7 +309,7 @@ describe('MnvDialog', () => {
     fixture.detectChanges();
 
     for (const [size, expectedClass] of Object.entries(EXPECTED_SIZE_CLASSES) as [
-      MnvDialogSize,
+      MnvOverlaySize,
       string,
     ][]) {
       const ref = fixture.componentInstance.openComponent({

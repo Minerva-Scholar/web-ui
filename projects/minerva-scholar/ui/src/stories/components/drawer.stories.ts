@@ -10,12 +10,8 @@ import {
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { MnvButtonComponent, MnvIconButtonComponent } from '../../lib/components/button';
 import { MnvCheckboxComponent } from '../../lib/components/checkbox/checkbox.component';
-import {
-  MnvDrawerRef,
-  MnvDrawerService,
-  MnvDrawerSide,
-  MnvDrawerSize,
-} from '../../lib/components/drawer';
+import { MnvDrawerService, MnvDrawerSide } from '../../lib/components/drawer';
+import { MnvOverlayRef, MnvOverlaySize } from '../../lib/components/overlay';
 import {
   MnvBodyDirective,
   MnvFooterDirective,
@@ -86,7 +82,7 @@ class DrawerBasicPreviewComponent {
   readonly draftSearch = signal('');
   readonly draftActiveOnly = signal(true);
 
-  private activeRef: MnvDrawerRef<boolean> | null = null;
+  private activeRef: MnvOverlayRef<boolean> | null = null;
 
   openFilters(): void {
     this.draftSearch.set(this.searchTerm());
@@ -169,14 +165,14 @@ class DrawerSidesSizesPreviewComponent {
   readonly sampleTemplate = viewChild.required<TemplateRef<unknown>>('sampleTemplate');
 
   readonly currentSide = signal<MnvDrawerSide>('right');
-  readonly currentSize = signal<MnvDrawerSize>('md');
+  readonly currentSize = signal<MnvOverlaySize>('md');
 
-  private activeRef: MnvDrawerRef | null = null;
+  private activeRef: MnvOverlayRef | null = null;
 
-  open(side: MnvDrawerSide, size: MnvDrawerSize): void {
+  open(side: MnvDrawerSide, size: MnvOverlaySize): void {
     this.currentSide.set(side);
     this.currentSize.set(size);
-    this.activeRef = this.drawerService.open(this.sampleTemplate(), { side, size });
+    this.activeRef = this.drawerService.open(this.sampleTemplate(), { size }, { side });
   }
 
   close(): void {
@@ -276,20 +272,23 @@ class DrawerPlaygroundPreviewComponent {
   readonly playgroundTemplate = viewChild.required<TemplateRef<unknown>>('playgroundTemplate');
 
   readonly side = input<MnvDrawerSide>('right');
-  readonly size = input<MnvDrawerSize>('md');
+  readonly size = input<MnvOverlaySize>('md');
   readonly closeOnBackdrop = input(true);
   readonly closeOnEscape = input(true);
   readonly showClose = input(true);
 
-  private activeRef: MnvDrawerRef | null = null;
+  private activeRef: MnvOverlayRef | null = null;
 
   openDrawer(): void {
-    this.activeRef = this.drawerService.open(this.playgroundTemplate(), {
-      side: this.side(),
-      size: this.size(),
-      closeOnBackdrop: this.closeOnBackdrop(),
-      closeOnEscape: this.closeOnEscape(),
-    });
+    this.activeRef = this.drawerService.open(
+      this.playgroundTemplate(),
+      {
+        size: this.size(),
+        closeOnBackdrop: this.closeOnBackdrop(),
+        closeOnEscape: this.closeOnEscape(),
+      },
+      { side: this.side() },
+    );
   }
 
   closeDrawer(): void {
@@ -299,7 +298,7 @@ class DrawerPlaygroundPreviewComponent {
 
 interface DrawerStoryArgs {
   side: MnvDrawerSide;
-  size: MnvDrawerSize;
+  size: MnvOverlaySize;
   closeOnBackdrop: boolean;
   closeOnEscape: boolean;
   showClose: boolean;
@@ -320,7 +319,7 @@ const meta: Meta<DrawerStoryArgs> = {
   ],
   argTypes: {
     side: {
-      description: 'Lado de abertura do painel lateral: `right` (padrão) ou `left`.',
+      description: 'Lado de abertura, no terceiro argumento de `open()`: `right` (padrão) ou `left`.',
       control: 'select',
       options: ['left', 'right'],
     },
@@ -357,11 +356,11 @@ import {
   MnvBodyDirective,
   MnvButtonComponent,
   MnvCheckboxComponent,
-  MnvDrawerRef,
   MnvDrawerService,
   MnvFooterDirective,
   MnvHeaderComponent,
   MnvInputDirective,
+  MnvOverlayRef,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -398,7 +397,7 @@ export class DrawerBasicUsageComponent {
   private readonly drawerService = inject(MnvDrawerService);
   readonly filtersTemplate = viewChild.required<TemplateRef<unknown>>('filtersTemplate');
   readonly activeOnly = signal(true);
-  private drawerRef: MnvDrawerRef<boolean> | null = null;
+  private drawerRef: MnvOverlayRef<boolean> | null = null;
 
   openFilters(): void {
     this.drawerRef = this.drawerService.open<unknown, boolean>(this.filtersTemplate());
@@ -429,12 +428,12 @@ export const SidesAndSizes: Story = {
 import {
   MnvBodyDirective,
   MnvButtonComponent,
-  MnvDrawerRef,
   MnvDrawerService,
   MnvDrawerSide,
-  MnvDrawerSize,
   MnvFooterDirective,
   MnvHeaderComponent,
+  MnvOverlayRef,
+  MnvOverlaySize,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -468,10 +467,10 @@ import {
 export class DrawerSidesAndSizesComponent {
   private readonly drawerService = inject(MnvDrawerService);
   readonly panelTemplate = viewChild.required<TemplateRef<unknown>>('panelTemplate');
-  private drawerRef: MnvDrawerRef | null = null;
+  private drawerRef: MnvOverlayRef | null = null;
 
-  open(side: MnvDrawerSide, size: MnvDrawerSize): void {
-    this.drawerRef = this.drawerService.open(this.panelTemplate(), { side, size });
+  open(side: MnvDrawerSide, size: MnvOverlaySize): void {
+    this.drawerRef = this.drawerService.open(this.panelTemplate(), { size }, { side });
   }
 
   close(): void {
@@ -536,10 +535,10 @@ export const Playground: Story = {
 import {
   MnvBodyDirective,
   MnvButtonComponent,
-  MnvDrawerRef,
   MnvDrawerService,
   MnvFooterDirective,
   MnvHeaderComponent,
+  MnvOverlayRef,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -567,15 +566,14 @@ import {
 export class DrawerPlaygroundComponent {
   private readonly drawerService = inject(MnvDrawerService);
   readonly drawerTemplate = viewChild.required<TemplateRef<unknown>>('drawerTemplate');
-  private drawerRef: MnvDrawerRef | null = null;
+  private drawerRef: MnvOverlayRef | null = null;
 
   openDrawer(): void {
-    this.drawerRef = this.drawerService.open(this.drawerTemplate(), {
-      side: 'right',
-      size: 'md',
-      closeOnBackdrop: true,
-      closeOnEscape: true,
-    });
+    this.drawerRef = this.drawerService.open(
+      this.drawerTemplate(),
+      { size: 'md', closeOnBackdrop: true, closeOnEscape: true },
+      { side: 'right' },
+    );
   }
 
   closeDrawer(): void {

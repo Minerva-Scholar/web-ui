@@ -5,7 +5,7 @@ import * as DialogStories from './dialog.stories';
 
 # Dialog
 
-Diálogo modal programático (`MnvDialogService`) com seções estruturais compostas (`mnvHeader`, `mnvBody` e `mnvFooter`) e suporte à abertura de componentes standalone ou `TemplateRef`, com retorno tipado via `MnvDialogRef`.
+Diálogo modal programático (`MnvDialogService`) com seções estruturais compostas (`mnvHeader`, `mnvBody` e `mnvFooter`) e suporte à abertura de componentes standalone ou `TemplateRef`, com retorno tipado via `MnvOverlayRef`.
 
 ## Uso básico
 
@@ -13,7 +13,7 @@ Injete `MnvDialogService` de `@minerva-scholar/ui`, chame `open()` passando um c
 
 <Canvas of={DialogStories.BasicUsage} sourceState="shown" />
 
-Para o conteúdo usar serviços fornecidos na página ou na rota, informe também `viewContainerRef` ou `injector`.
+Para o conteúdo usar serviços fornecidos na página ou na rota, informe também `viewContainerRef` ou `injector`. A configuração (`MnvOverlayConfig`) e a referência devolvida (`MnvOverlayRef`) são as mesmas do **Drawer**.
 
 ## Tamanhos
 

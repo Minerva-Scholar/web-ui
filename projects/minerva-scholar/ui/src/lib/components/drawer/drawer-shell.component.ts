@@ -11,13 +11,14 @@ import {
 } from '@angular/core';
 import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
+import { MnvOverlaySize } from '../overlay';
 import {
   createOverlayContext,
   OVERLAY_CONTEXT,
   SECTION_WRAPPER_CLASSES,
 } from '../overlay/overlay-context';
 import { OverlayShellData } from '../overlay/overlay-opener';
-import { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerSide, MnvDrawerSize } from './drawer.tokens';
+import { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerOptions, MnvDrawerSide } from './drawer.tokens';
 
 const DEFAULT_CLOSE_LABEL = 'Fechar painel';
 
@@ -39,7 +40,7 @@ const PANEL_SIDE_CLASSES: Record<MnvDrawerSide, string> = {
   right: 'border-l border-default starting:translate-x-full data-[exit]:translate-x-full',
 };
 
-const PANEL_SIZE_CLASSES: Record<MnvDrawerSize, string> = {
+const PANEL_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
   sm: 'sm:w-1/4 sm:min-w-72',
   md: 'sm:w-1/3 sm:min-w-80',
   lg: 'sm:w-1/2',
@@ -89,7 +90,7 @@ const PANEL_SIZE_CLASSES: Record<MnvDrawerSize, string> = {
   `,
 })
 export class MnvDrawerShellComponent {
-  private readonly ngpDialogRef = injectDialogRef<OverlayShellData<{ side: MnvDrawerSide }>>();
+  private readonly ngpDialogRef = injectDialogRef<OverlayShellData<Required<MnvDrawerOptions>>>();
   protected readonly shellData = this.ngpDialogRef.data;
   private readonly drawerRef = this.shellData.resolveRef(this.ngpDialogRef);
   private readonly ngpDialog = viewChild(NgpDialog);

@@ -1,13 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { MnvButtonComponent } from '../../lib/components/button/button.component';
-import {
-  MNV_DIALOG_DATA,
-  MNV_DIALOG_REF,
-  MnvDialogRef,
-  MnvDialogService,
-  MnvDialogSize,
-} from '../../lib/components/dialog';
+import { MNV_DIALOG_DATA, MNV_DIALOG_REF, MnvDialogService } from '../../lib/components/dialog';
+import { MnvOverlayRef, MnvOverlaySize } from '../../lib/components/overlay';
 import {
   MnvBodyDirective,
   MnvFooterDirective,
@@ -47,7 +42,7 @@ interface DialogDemoData {
 })
 class StoryDialogContentComponent {
   readonly data = inject<DialogDemoData>(MNV_DIALOG_DATA);
-  readonly dialogRef = inject<MnvDialogRef<boolean>>(MNV_DIALOG_REF);
+  readonly dialogRef = inject<MnvOverlayRef<boolean>>(MNV_DIALOG_REF);
 }
 
 @Component({
@@ -99,9 +94,9 @@ class StoryDialogBasicDemoComponent {
 })
 class StoryDialogSizesDemoComponent {
   private readonly dialog = inject(MnvDialogService);
-  readonly sizes: readonly MnvDialogSize[] = ['sm', 'md', 'lg', 'xl'];
+  readonly sizes: readonly MnvOverlaySize[] = ['sm', 'md', 'lg', 'xl'];
 
-  openSize(size: MnvDialogSize): void {
+  openSize(size: MnvOverlaySize): void {
     this.dialog.open<DialogDemoData, boolean>(StoryDialogContentComponent, {
       size,
       data: {
@@ -131,7 +126,7 @@ class StoryDialogSizesDemoComponent {
 class StoryDialogPlaygroundDemoComponent {
   private readonly dialog = inject(MnvDialogService);
 
-  readonly size = input<MnvDialogSize>('md');
+  readonly size = input<MnvOverlaySize>('md');
   readonly closeOnBackdrop = input(true);
   readonly closeOnEscape = input(true);
   readonly showClose = input(true);
@@ -157,7 +152,7 @@ class StoryDialogPlaygroundDemoComponent {
 }
 
 interface DialogStoryArgs {
-  size: MnvDialogSize;
+  size: MnvOverlaySize;
   closeOnBackdrop: boolean;
   closeOnEscape: boolean;
   showClose: boolean;
@@ -209,10 +204,10 @@ import {
   MNV_DIALOG_REF,
   MnvBodyDirective,
   MnvButtonComponent,
-  MnvDialogRef,
   MnvDialogService,
   MnvFooterDirective,
   MnvHeaderComponent,
+  MnvOverlayRef,
 } from '@minerva-scholar/ui';
 
 interface ConfirmDialogData {
@@ -243,7 +238,7 @@ interface ConfirmDialogData {
 })
 export class ConfirmDialogContentComponent {
   readonly data = inject<ConfirmDialogData>(MNV_DIALOG_DATA);
-  readonly dialogRef = inject<MnvDialogRef<boolean>>(MNV_DIALOG_REF);
+  readonly dialogRef = inject<MnvOverlayRef<boolean>>(MNV_DIALOG_REF);
 }
 
 @Component({
@@ -292,9 +287,9 @@ import {
   MnvBodyDirective,
   MnvButtonComponent,
   MnvDialogService,
-  MnvDialogSize,
   MnvFooterDirective,
   MnvHeaderComponent,
+  MnvOverlaySize,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -328,9 +323,9 @@ import {
 export class DialogSizesComponent {
   private readonly dialog = inject(MnvDialogService);
   readonly sizeDialog = viewChild.required<TemplateRef<unknown>>('sizeDialog');
-  readonly sizes: readonly MnvDialogSize[] = ['sm', 'md', 'lg', 'xl'];
+  readonly sizes: readonly MnvOverlaySize[] = ['sm', 'md', 'lg', 'xl'];
 
-  openSize(size: MnvDialogSize): void {
+  openSize(size: MnvOverlaySize): void {
     this.dialog.open(this.sizeDialog(), {
       size,
       data: { size },

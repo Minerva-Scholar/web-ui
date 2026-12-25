@@ -11,7 +11,7 @@ import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { MnvDialogService } from '../dialog';
 import { MnvDrawerService } from '../drawer';
-import { OverlayConfig } from './overlay-opener';
+import { MnvOverlayConfig, MnvOverlayRef } from './index';
 
 const PAGE_CONTEXT = new InjectionToken<string>('PAGE_CONTEXT');
 const PAGE_VALUE = 'Campus Paulista';
@@ -36,7 +36,7 @@ class PageComponent {
 }
 
 interface PanelService {
-  open(content: Type<unknown>, config?: OverlayConfig): unknown;
+  open(content: Type<unknown>, config?: MnvOverlayConfig): MnvOverlayRef;
 }
 
 const PANELS: { name: string; getService: () => PanelService }[] = [

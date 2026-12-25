@@ -10,18 +10,14 @@ import {
 } from '@angular/core';
 import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
+import { MnvOverlaySize } from '../overlay';
 import {
   createOverlayContext,
   OVERLAY_CONTEXT,
   SECTION_WRAPPER_CLASSES,
 } from '../overlay/overlay-context';
 import { OverlayShellData } from '../overlay/overlay-opener';
-import {
-  MNV_DIALOG_DATA,
-  MNV_DIALOG_REF,
-  MnvDialogSize,
-  MnvDialogTemplateContext,
-} from './dialog.tokens';
+import { MNV_DIALOG_DATA, MNV_DIALOG_REF, MnvDialogTemplateContext } from './dialog.tokens';
 
 const DEFAULT_CLOSE_LABEL = 'Fechar diálogo';
 
@@ -33,7 +29,7 @@ const DIALOG_PANEL_BASE_CLASSES =
 
 const DIALOG_COMPONENT_HOST_CLASSES = '[&>*]:flex [&>*]:flex-col [&>*]:flex-1 [&>*]:min-h-0';
 
-const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
+const DIALOG_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',

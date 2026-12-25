@@ -197,29 +197,21 @@ export {
 } from './lib/components/sidebar';
 export type { MnvSidebarMode, MnvSidebarState } from './lib/components/sidebar';
 
+export type { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from './lib/components/overlay';
+
 export {
   MNV_DIALOG_DATA,
   MNV_DIALOG_REF,
-  MnvDialogRef,
   MnvDialogService,
 } from './lib/components/dialog';
-export type {
-  MnvDialogConfig,
-  MnvDialogSize,
-  MnvDialogTemplateContext,
-} from './lib/components/dialog';
+export type { MnvDialogTemplateContext } from './lib/components/dialog';
 
 export {
   MNV_DRAWER_DATA,
   MNV_DRAWER_REF,
   MnvDrawerService,
 } from './lib/components/drawer';
-export type {
-  MnvDrawerConfig,
-  MnvDrawerRef,
-  MnvDrawerSide,
-  MnvDrawerSize,
-} from './lib/components/drawer';
+export type { MnvDrawerOptions, MnvDrawerSide } from './lib/components/drawer';
 
 export { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from './lib/components/section';
 

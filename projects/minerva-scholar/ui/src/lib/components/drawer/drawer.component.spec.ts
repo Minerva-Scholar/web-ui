@@ -1,15 +1,8 @@
 import { Component, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  MNV_DRAWER_DATA,
-  MNV_DRAWER_REF,
-  MnvDrawerConfig,
-  MnvDrawerRef,
-  MnvDrawerService,
-  MnvDrawerSide,
-  MnvDrawerSize,
-} from './index';
+import { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerService, MnvDrawerSide } from './index';
+import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from '../overlay';
 import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from '../section';
 
 interface FilterDrawerData {
@@ -43,7 +36,7 @@ const CUSTOM_SECTION_CLASS = 'px-6';
 const PANEL_SELECTOR = 'mnv-drawer-shell [role="dialog"]';
 const BACKDROP_SELECTOR = 'mnv-drawer-shell > div';
 
-const EXPECTED_SIZE_CLASSES: Record<MnvDrawerSize, readonly string[]> = {
+const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, readonly string[]> = {
   sm: ['sm:w-1/4', 'sm:min-w-72'],
   md: ['sm:w-1/3', 'sm:min-w-80'],
   lg: ['sm:w-1/2'],
@@ -66,7 +59,7 @@ const EXPECTED_SIZE_CLASSES: Record<MnvDrawerSize, readonly string[]> = {
 })
 class FilterDrawerContentComponent {
   readonly data = inject<FilterDrawerData>(MNV_DRAWER_DATA);
-  private readonly drawerRef = inject<MnvDrawerRef<FilterDrawerResult>>(MNV_DRAWER_REF);
+  private readonly drawerRef = inject<MnvOverlayRef<FilterDrawerResult>>(MNV_DRAWER_REF);
 
   readonly showClose = signal(true);
   readonly closeLabel = signal(DEFAULT_CLOSE_LABEL);
@@ -109,7 +102,7 @@ class DrawerHostComponent {
   readonly drawerTemplate = viewChild.required<TemplateRef<unknown>>('drawerTemplate');
 
   readonly side = signal<MnvDrawerSide>('right');
-  readonly size = signal<MnvDrawerSize>('md');
+  readonly size = signal<MnvOverlaySize>('md');
   readonly closeOnBackdrop = signal(true);
   readonly closeOnEscape = signal(true);
   readonly ariaLabel = signal<string | undefined>(CUSTOM_ARIA_LABEL);
@@ -121,15 +114,17 @@ class DrawerHostComponent {
   readonly templateBody = TEMPLATE_BODY_TEXT;
   readonly templateActionLabel = TEMPLATE_ACTION_LABEL;
 
-  activeRef: MnvDrawerRef<FilterDrawerResult | string> | null = null;
+  activeRef: MnvOverlayRef<FilterDrawerResult | string> | null = null;
   lastResult: FilterDrawerResult | string | undefined;
 
-  openComponentDrawer(overrides?: Partial<MnvDrawerConfig<FilterDrawerData>>): MnvDrawerRef<FilterDrawerResult> {
+  openComponentDrawer(
+    overrides?: MnvOverlayConfig<FilterDrawerData>,
+    side: MnvDrawerSide = this.side(),
+  ): MnvOverlayRef<FilterDrawerResult> {
     const ref = this.drawerService.open<FilterDrawerData, FilterDrawerResult>(
       FilterDrawerContentComponent,
       {
         data: INITIAL_DATA,
-        side: this.side(),
         size: this.size(),
         closeOnBackdrop: this.closeOnBackdrop(),
         closeOnEscape: this.closeOnEscape(),
@@ -137,6 +132,7 @@ class DrawerHostComponent {
         class: this.extraClass(),
         ...overrides,
       },
+      { side },
     );
     this.activeRef = ref;
     void ref.afterClosed().then((result) => {
@@ -145,16 +141,19 @@ class DrawerHostComponent {
     return ref;
   }
 
-  openTemplateDrawer(overrides?: Partial<MnvDrawerConfig<unknown>>): MnvDrawerRef<string> {
-    const ref = this.drawerService.open<unknown, string>(this.drawerTemplate(), {
-      side: this.side(),
-      size: this.size(),
-      closeOnBackdrop: this.closeOnBackdrop(),
-      closeOnEscape: this.closeOnEscape(),
-      ariaLabel: this.ariaLabel(),
-      class: this.extraClass(),
-      ...overrides,
-    });
+  openTemplateDrawer(overrides?: MnvOverlayConfig): MnvOverlayRef<string> {
+    const ref = this.drawerService.open<unknown, string>(
+      this.drawerTemplate(),
+      {
+        size: this.size(),
+        closeOnBackdrop: this.closeOnBackdrop(),
+        closeOnEscape: this.closeOnEscape(),
+        ariaLabel: this.ariaLabel(),
+        class: this.extraClass(),
+        ...overrides,
+      },
+      { side: this.side() },
+    );
     this.activeRef = ref;
     void ref.afterClosed().then((result) => {
       this.lastResult = result;
@@ -283,7 +282,7 @@ describe('MnvDrawer', () => {
     const fixture = TestBed.createComponent(DrawerHostComponent);
     fixture.detectChanges();
 
-    const leftSmRef = fixture.componentInstance.openComponentDrawer({ side: 'left', size: 'sm' });
+    const leftSmRef = fixture.componentInstance.openComponentDrawer({ size: 'sm' }, 'left');
     fixture.detectChanges();
 
     expect(getBackdrop()?.className).toContain('justify-start');
@@ -295,7 +294,7 @@ describe('MnvDrawer', () => {
     leftSmRef.close();
     await leftSmRef.afterClosed();
 
-    const rightMdRef = fixture.componentInstance.openComponentDrawer({ side: 'right', size: 'md' });
+    const rightMdRef = fixture.componentInstance.openComponentDrawer({ size: 'md' }, 'right');
     fixture.detectChanges();
 
     expect(getBackdrop()?.className).toContain('justify-end');
@@ -307,7 +306,7 @@ describe('MnvDrawer', () => {
     rightMdRef.close();
     await rightMdRef.afterClosed();
 
-    const rightLgRef = fixture.componentInstance.openComponentDrawer({ side: 'right', size: 'lg' });
+    const rightLgRef = fixture.componentInstance.openComponentDrawer({ size: 'lg' }, 'right');
     fixture.detectChanges();
 
     for (const expectedClass of EXPECTED_SIZE_CLASSES.lg) {
@@ -317,11 +316,10 @@ describe('MnvDrawer', () => {
     rightLgRef.close();
     await rightLgRef.afterClosed();
 
-    const rightXlRef = fixture.componentInstance.openComponentDrawer({
-      side: 'right',
-      size: 'xl',
-      class: CUSTOM_PANEL_CLASS,
-    });
+    const rightXlRef = fixture.componentInstance.openComponentDrawer(
+      { size: 'xl', class: CUSTOM_PANEL_CLASS },
+      'right',
+    );
     fixture.detectChanges();
 
     for (const expectedClass of EXPECTED_SIZE_CLASSES.xl) {

@@ -1,7 +1,8 @@
 import { inject, Injectable, TemplateRef, Type } from '@angular/core';
+import { MnvOverlayConfig, MnvOverlayRef } from '../overlay';
 import { OverlayOpener } from '../overlay/overlay-opener';
 import { MnvDrawerShellComponent } from './drawer-shell.component';
-import { MnvDrawerConfig, MnvDrawerRef } from './drawer.tokens';
+import { MnvDrawerOptions } from './drawer.tokens';
 
 @Injectable({ providedIn: 'root' })
 export class MnvDrawerService {
@@ -9,12 +10,13 @@ export class MnvDrawerService {
 
   open<TData = unknown, TResult = unknown>(
     content: Type<unknown> | TemplateRef<unknown>,
-    config?: MnvDrawerConfig<TData>,
-  ): MnvDrawerRef<TResult> {
+    config?: MnvOverlayConfig<TData>,
+    options?: MnvDrawerOptions,
+  ): MnvOverlayRef<TResult> {
     return this.opener.open(
       {
         component: MnvDrawerShellComponent,
-        options: { side: config?.side ?? 'right' },
+        options: { side: options?.side ?? 'right' },
       },
       content,
       config,

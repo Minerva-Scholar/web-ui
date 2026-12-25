@@ -9,21 +9,9 @@ import {
 } from '@angular/core';
 import { NgpDialogManager, NgpDialogRef } from 'ng-primitives/dialog';
 import { OverlayRef } from './overlay-ref';
-
-type OverlaySize = 'sm' | 'md' | 'lg' | 'xl';
+import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from './overlay.types';
 
 export type OverlayContent = Type<unknown> | TemplateRef<unknown>;
-
-export interface OverlayConfig {
-  readonly data?: unknown;
-  readonly size?: OverlaySize;
-  readonly closeOnBackdrop?: boolean;
-  readonly closeOnEscape?: boolean;
-  readonly ariaLabel?: string;
-  readonly class?: string;
-  readonly injector?: Injector;
-  readonly viewContainerRef?: ViewContainerRef;
-}
 
 export interface OverlayShell<TOptions> {
   readonly component: Type<unknown>;
@@ -33,12 +21,12 @@ export interface OverlayShell<TOptions> {
 export interface OverlayShellData<TOptions = undefined> {
   readonly content: OverlayContent;
   readonly data: unknown;
-  readonly size: OverlaySize;
+  readonly size: MnvOverlaySize;
   readonly closeOnBackdrop: boolean;
   readonly ariaLabel: string | undefined;
   readonly panelClass: string;
   readonly options: TOptions;
-  readonly resolveRef: (ngpDialogRef: NgpDialogRef) => OverlayRef;
+  readonly resolveRef: (ngpDialogRef: NgpDialogRef) => MnvOverlayRef;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -50,12 +38,12 @@ export class OverlayOpener {
   open<TResult, TOptions>(
     shell: OverlayShell<TOptions>,
     content: OverlayContent,
-    config: OverlayConfig | undefined,
-  ): OverlayRef<TResult> {
+    config: MnvOverlayConfig | undefined,
+  ): MnvOverlayRef<TResult> {
     const closeOnBackdrop = config?.closeOnBackdrop ?? true;
     const closeOnEscape = config?.closeOnEscape ?? true;
 
-    let overlayRef: OverlayRef | undefined;
+    let overlayRef: MnvOverlayRef | undefined;
 
     const shellData: OverlayShellData<TOptions> = {
       content,
@@ -78,10 +66,10 @@ export class OverlayOpener {
       ...this.resolveHost(config),
     });
 
-    return shellData.resolveRef(ngpDialogRef as NgpDialogRef) as OverlayRef<TResult>;
+    return shellData.resolveRef(ngpDialogRef as NgpDialogRef) as MnvOverlayRef<TResult>;
   }
 
-  private resolveHost(config: OverlayConfig | undefined): {
+  private resolveHost(config: MnvOverlayConfig | undefined): {
     injector: Injector;
     viewContainerRef?: ViewContainerRef;
   } {
