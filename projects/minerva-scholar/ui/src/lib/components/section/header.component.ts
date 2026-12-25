@@ -51,6 +51,7 @@ const INLINE_CLASSES = 'pb-section';
         size="sm"
         class="shrink-0"
         [attr.aria-label]="closeLabel() || overlay.closeLabel"
+        [disabled]="overlay.closePrevented()"
         (click)="overlay.close()"
       ></button>
     }

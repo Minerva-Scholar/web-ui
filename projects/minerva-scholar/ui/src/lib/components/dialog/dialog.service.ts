@@ -13,6 +13,7 @@ export class MnvDialogService {
   ): MnvOverlayRef<TResult> {
     return this.opener.open(
       {
+        name: 'MnvDialog',
         component: MnvDialogShellComponent,
         options: undefined,
       },

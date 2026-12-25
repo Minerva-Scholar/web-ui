@@ -1,6 +1,6 @@
 import { Component, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerService, MnvDrawerSide } from './index';
 import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from '../overlay';
 import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from '../section';
@@ -35,6 +35,8 @@ const CUSTOM_PANEL_CLASS = 'bg-surface-muted';
 const CUSTOM_SECTION_CLASS = 'px-6';
 const PANEL_SELECTOR = 'mnv-drawer-shell [role="dialog"]';
 const BACKDROP_SELECTOR = 'mnv-drawer-shell > div';
+const TEMPLATE_CLOSE_SELECTOR = '[data-testid="template-close-btn"]';
+const FINISH_SAVING_SELECTOR = '[data-testid="finish-saving-btn"]';
 
 const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, readonly string[]> = {
   sm: ['sm:w-1/4', 'sm:min-w-72'],
@@ -172,6 +174,61 @@ function getPanel(): HTMLElement | null {
 
 function getBackdrop(): HTMLElement | null {
   return document.body.querySelector(BACKDROP_SELECTOR);
+}
+
+function getCloseButton(): HTMLButtonElement {
+  return getPanel()?.querySelector(
+    `button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+  ) as HTMLButtonElement;
+}
+
+const CLOSE_ATTEMPTS: readonly { path: string; attempt: () => void }[] = [
+  { path: 'the header close button', attempt: () => getCloseButton().click() },
+  {
+    path: 'the Escape key',
+    attempt: () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+  },
+  {
+    path: 'a pointer press on the backdrop',
+    attempt: () => {
+      getBackdrop()?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      getBackdrop()?.click();
+    },
+  },
+  { path: 'a click on the backdrop', attempt: () => getBackdrop()?.click() },
+  {
+    path: 'a footer action calling close()',
+    attempt: () => getPanel()?.querySelector<HTMLButtonElement>(TEMPLATE_CLOSE_SELECTOR)?.click(),
+  },
+];
+
+@Component({
+  imports: [MnvHeaderComponent, MnvFooterDirective],
+  template: `
+    <header mnvHeader>{{ title }}</header>
+    <footer mnvFooter>
+      <button type="button" data-testid="finish-saving-btn" (click)="finishSaving()">
+        {{ actionLabel }}
+      </button>
+    </footer>
+  `,
+})
+class SavingDrawerContentComponent {
+  private readonly drawerRef = inject<MnvOverlayRef>(MNV_DRAWER_REF);
+  private readonly saving = signal(true);
+
+  readonly title = TEMPLATE_TITLE;
+  readonly actionLabel = TEMPLATE_ACTION_LABEL;
+
+  constructor() {
+    this.drawerRef.preventCloseWhile(this.saving);
+  }
+
+  finishSaving(): void {
+    this.saving.set(false);
+    this.drawerRef.close();
+  }
 }
 
 @Component({
@@ -437,5 +494,83 @@ describe('MnvDrawer', () => {
     expect(sectionFixture.nativeElement.querySelector('[mnvFooter]').className).toContain(
       CUSTOM_SECTION_CLASS,
     );
+  });
+
+  describe('preventCloseWhile', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.each(CLOSE_ATTEMPTS)('ignores $path while the condition is true', async ({ attempt }) => {
+      const fixture = TestBed.createComponent(DrawerHostComponent);
+      fixture.detectChanges();
+      const saving = signal(false);
+      const ref = fixture.componentInstance.openTemplateDrawer();
+      ref.preventCloseWhile(saving);
+
+      saving.set(true);
+      TestBed.tick();
+      attempt();
+
+      expect(ref.closed()).toBe(false);
+      expect(getPanel()).not.toBeNull();
+
+      saving.set(false);
+      TestBed.tick();
+      attempt();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+      expect(getPanel()).toBeNull();
+    });
+
+    it('disables the header close button only while the condition is true', async () => {
+      const fixture = TestBed.createComponent(DrawerHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openTemplateDrawer();
+      ref.preventCloseWhile(saving);
+      TestBed.tick();
+
+      expect(getCloseButton().disabled).toBe(true);
+
+      saving.set(false);
+      TestBed.tick();
+
+      expect(getCloseButton().disabled).toBe(false);
+      ref.close();
+      await ref.afterClosed();
+    });
+
+    it('closes with the result in the same cycle that releases the condition', async () => {
+      const fixture = TestBed.createComponent(DrawerHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openComponentDrawer();
+      ref.preventCloseWhile(saving);
+      TestBed.tick();
+
+      saving.set(false);
+      ref.close(UPDATED_RESULT);
+
+      expect(await ref.afterClosed()).toEqual(UPDATED_RESULT);
+    });
+
+    it('lets the content component prevent its own drawer from closing', async () => {
+      const ref = TestBed.inject(MnvDrawerService).open(SavingDrawerContentComponent);
+      TestBed.tick();
+
+      expect(ref.closePrevented()).toBe(true);
+      expect(getCloseButton().disabled).toBe(true);
+
+      getPanel()?.querySelector<HTMLButtonElement>(FINISH_SAVING_SELECTOR)?.click();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+    });
   });
 });

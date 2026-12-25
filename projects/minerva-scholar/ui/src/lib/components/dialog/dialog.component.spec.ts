@@ -1,6 +1,6 @@
 import { ApplicationRef, Component, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MnvButtonComponent } from '../button/button.component';
 import { MNV_DIALOG_DATA, MNV_DIALOG_REF, MnvDialogService } from './index';
 import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from '../overlay';
@@ -29,6 +29,7 @@ const DEFAULT_CLOSE_LABEL = 'Fechar diálogo';
 const CUSTOM_CLOSE_LABEL = 'Encerrar janela';
 const CUSTOM_ARIA_LABEL = 'Janela de confirmação';
 const CUSTOM_PANEL_CLASS = 'ring-1';
+const FOOTER_BUTTON_SELECTOR = '[mnvFooter] button';
 
 const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
   sm: 'max-w-sm',
@@ -143,6 +144,56 @@ function getBackdropElement(): HTMLElement | null {
 function clickBackdrop(backdrop: HTMLElement): void {
   backdrop.dispatchEvent(new Event('pointerdown', { bubbles: true }));
   backdrop.click();
+}
+
+function getCloseButton(): HTMLButtonElement {
+  return getDialogElement()?.querySelector(
+    `button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+  ) as HTMLButtonElement;
+}
+
+const CLOSE_ATTEMPTS: readonly { path: string; attempt: () => void }[] = [
+  { path: 'the header close button', attempt: () => getCloseButton().click() },
+  {
+    path: 'the Escape key',
+    attempt: () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+  },
+  {
+    path: 'a pointer press on the backdrop',
+    attempt: () => clickBackdrop(getBackdropElement() as HTMLElement),
+  },
+  {
+    path: 'a footer action calling close()',
+    attempt: () =>
+      getDialogElement()?.querySelector<HTMLButtonElement>(FOOTER_BUTTON_SELECTOR)?.click(),
+  },
+];
+
+@Component({
+  imports: [MnvHeaderComponent, MnvFooterDirective],
+  template: `
+    <header mnvHeader>{{ title }}</header>
+    <footer mnvFooter>
+      <button type="button" (click)="finishSaving()">{{ actionLabel }}</button>
+    </footer>
+  `,
+})
+class SavingDialogContentComponent {
+  private readonly dialogRef = inject<MnvOverlayRef>(MNV_DIALOG_REF);
+  private readonly saving = signal(true);
+
+  readonly title = TEMPLATE_TITLE;
+  readonly actionLabel = TEMPLATE_FOOTER_ACTION;
+
+  constructor() {
+    this.dialogRef.preventCloseWhile(this.saving);
+  }
+
+  finishSaving(): void {
+    this.saving.set(false);
+    this.dialogRef.close();
+  }
 }
 
 describe('MnvDialog', () => {
@@ -332,5 +383,84 @@ describe('MnvDialog', () => {
       await ref.afterClosed();
       flushViews();
     }
+  });
+
+  describe('preventCloseWhile', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.each(CLOSE_ATTEMPTS)('ignores $path while the condition is true', async ({ attempt }) => {
+      const fixture = TestBed.createComponent(DialogHostComponent);
+      fixture.detectChanges();
+      const saving = signal(false);
+      const ref = fixture.componentInstance.openTemplate();
+      openRefs.push(ref);
+      ref.preventCloseWhile(saving);
+
+      saving.set(true);
+      flushViews();
+      attempt();
+      const closedWhileSaving = ref.closed();
+
+      saving.set(false);
+      flushViews();
+      expect(closedWhileSaving).toBe(false);
+      expect(getDialogElement()).not.toBeNull();
+
+      attempt();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+    });
+
+    it('disables the header close button only while the condition is true', () => {
+      const fixture = TestBed.createComponent(DialogHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openTemplate();
+      openRefs.push(ref);
+      ref.preventCloseWhile(saving);
+      flushViews();
+      const disabledWhileSaving = getCloseButton().disabled;
+
+      saving.set(false);
+      flushViews();
+
+      expect(disabledWhileSaving).toBe(true);
+      expect(getCloseButton().disabled).toBe(false);
+    });
+
+    it('closes with the result in the same cycle that releases the condition', async () => {
+      const fixture = TestBed.createComponent(DialogHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openTemplate();
+      openRefs.push(ref);
+      ref.preventCloseWhile(saving);
+      flushViews();
+
+      saving.set(false);
+      ref.close(TEMPLATE_RESULT);
+
+      expect(await ref.afterClosed()).toBe(TEMPLATE_RESULT);
+    });
+
+    it('lets the content component prevent its own dialog from closing', async () => {
+      const ref = TestBed.inject(MnvDialogService).open(SavingDialogContentComponent);
+      flushViews();
+
+      expect(ref.closePrevented()).toBe(true);
+      expect(getCloseButton().disabled).toBe(true);
+
+      getDialogElement()?.querySelector<HTMLButtonElement>(FOOTER_BUTTON_SELECTOR)?.click();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+    });
   });
 });

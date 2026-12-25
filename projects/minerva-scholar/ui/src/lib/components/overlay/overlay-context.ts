@@ -7,6 +7,7 @@ export const SECTION_WRAPPER_CLASSES =
 
 export interface OverlayContext {
   readonly closeLabel: string;
+  readonly closePrevented: Signal<boolean>;
   readonly close: () => void;
   readonly registerTitleId: (id: string) => void;
   readonly unregisterTitleId: (id: string) => void;
@@ -14,7 +15,7 @@ export interface OverlayContext {
 
 export interface OverlayContextOptions {
   readonly dialog: Signal<NgpDialog | undefined>;
-  readonly ref: { close(): void };
+  readonly ref: { readonly closePrevented: Signal<boolean>; close(): void };
   readonly closeLabel: string;
   readonly ariaLabel: string | undefined;
 }
@@ -48,6 +49,7 @@ export function createOverlayContext({
 
   return {
     closeLabel,
+    closePrevented: ref.closePrevented,
     close: () => ref.close(),
     registerTitleId: (id) => {
       if (ariaLabel) {

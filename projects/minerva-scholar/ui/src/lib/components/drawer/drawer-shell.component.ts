@@ -156,6 +156,7 @@ export class MnvDrawerShellComponent {
     if (
       !hadPointerDown &&
       this.shellData.closeOnBackdrop &&
+      !this.drawerRef.closePrevented() &&
       event.target === event.currentTarget
     ) {
       this.drawerRef.close();

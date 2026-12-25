@@ -14,6 +14,7 @@ import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from './overlay.types
 export type OverlayContent = Type<unknown> | TemplateRef<unknown>;
 
 export interface OverlayShell<TOptions> {
+  readonly name: string;
   readonly component: Type<unknown>;
   readonly options: TOptions;
 }
@@ -44,6 +45,7 @@ export class OverlayOpener {
     const closeOnEscape = config?.closeOnEscape ?? true;
 
     let overlayRef: MnvOverlayRef | undefined;
+    const allowsDismiss = (): boolean => !overlayRef?.closePrevented();
 
     const shellData: OverlayShellData<TOptions> = {
       content,
@@ -53,13 +55,13 @@ export class OverlayOpener {
       ariaLabel: config?.ariaLabel,
       panelClass: config?.class ?? '',
       options: shell.options,
-      resolveRef: (ngpDialogRef) => (overlayRef ??= new OverlayRef(ngpDialogRef)),
+      resolveRef: (ngpDialogRef) => (overlayRef ??= new OverlayRef(ngpDialogRef, shell.name)),
     };
 
     const ngpDialogRef = this.dialogManager.open(shell.component, {
       data: shellData,
-      closeOnEscape,
-      closeOnOutsideClick: closeOnBackdrop,
+      closeOnEscape: closeOnEscape && allowsDismiss,
+      closeOnOutsideClick: closeOnBackdrop && allowsDismiss,
       closeOnClick: closeOnBackdrop,
       role: 'dialog',
       modal: true,

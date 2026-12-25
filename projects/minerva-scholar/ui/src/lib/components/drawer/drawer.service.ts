@@ -15,6 +15,7 @@ export class MnvDrawerService {
   ): MnvOverlayRef<TResult> {
     return this.opener.open(
       {
+        name: 'MnvDrawer',
         component: MnvDrawerShellComponent,
         options: { side: options?.side ?? 'right' },
       },

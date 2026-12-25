@@ -1,16 +1,20 @@
 import {
   ApplicationRef,
   Component,
+  effect,
   inject,
   InjectionToken,
   Injector,
+  signal,
   Type,
   ViewContainerRef,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
-import { MnvDialogService } from '../dialog';
-import { MnvDrawerService } from '../drawer';
+import { provideRouter, Router } from '@angular/router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MNV_DIALOG_REF, MnvDialogService } from '../dialog';
+import { MNV_DRAWER_REF, MnvDrawerService } from '../drawer';
+import { MnvHeaderComponent } from '../section';
 import { MnvOverlayConfig, MnvOverlayRef } from './index';
 
 const PAGE_CONTEXT = new InjectionToken<string>('PAGE_CONTEXT');
@@ -18,6 +22,8 @@ const PAGE_VALUE = 'Campus Paulista';
 const MISSING_VALUE = 'sem página';
 const CONTENT_SELECTOR = '[data-testid="page-context"]';
 const SHELL_SELECTOR = 'mnv-drawer-shell, mnv-dialog-shell';
+const CLOSE_BUTTON_SELECTOR = '[mnvHeader] button';
+const OTHER_ROUTE = 'other';
 
 @Component({
   template: `<p data-testid="page-context">{{ value }}</p>`,
@@ -33,6 +39,30 @@ class PageAwareComponent {
 class PageComponent {
   readonly injector = inject(Injector);
   readonly viewContainerRef = inject(ViewContainerRef);
+}
+
+const uploading = signal(true);
+const stepVisible = signal(true);
+
+@Component({ selector: 'mnv-test-upload-step', template: 'Envio' })
+class UploadStepComponent {
+  constructor() {
+    const ref = inject(MNV_DRAWER_REF, { optional: true }) ?? inject<MnvOverlayRef>(MNV_DIALOG_REF);
+    ref.preventCloseWhile(uploading);
+  }
+}
+
+@Component({
+  imports: [MnvHeaderComponent, UploadStepComponent],
+  template: `
+    <header mnvHeader title="Anexos"></header>
+    @if (stepVisible()) {
+      <mnv-test-upload-step />
+    }
+  `,
+})
+class WizardComponent {
+  readonly stepVisible = stepVisible;
 }
 
 interface PanelService {
@@ -74,5 +104,66 @@ describe.each(PANELS)('services available to the content of a $name', ({ getServ
     getService().open(PageAwareComponent, { injector });
 
     expect(getContent()).toBe(PAGE_VALUE);
+  });
+});
+
+describe.each(PANELS)('preventing a $name from closing', ({ getService }) => {
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: OTHER_ROUTE, component: PageComponent }])],
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.querySelectorAll(SHELL_SELECTOR).forEach((shell) => shell.remove());
+  });
+
+  it('does not repeat an ignored close() called from an effect', () => {
+    const saving = signal(true);
+    const done = signal(false);
+    const ref = getService().open(PageAwareComponent);
+    ref.preventCloseWhile(saving);
+    TestBed.runInInjectionContext(() =>
+      effect(() => {
+        if (done()) {
+          ref.close();
+        }
+      }),
+    );
+
+    done.set(true);
+    TestBed.tick();
+    saving.set(false);
+    TestBed.tick();
+
+    expect(ref.closed()).toBe(false);
+  });
+
+  it('releases the condition when the component that registered it is destroyed', () => {
+    stepVisible.set(true);
+    const ref = getService().open(WizardComponent);
+    TestBed.tick();
+    const closeButton = document.body.querySelector<HTMLButtonElement>(CLOSE_BUTTON_SELECTOR);
+    expect(closeButton?.disabled).toBe(true);
+
+    stepVisible.set(false);
+    TestBed.tick();
+
+    expect(closeButton?.disabled).toBe(false);
+    ref.close();
+    expect(ref.closed()).toBe(true);
+  });
+
+  it('still closes when the user navigates to another route', async () => {
+    const ref = getService().open(PageAwareComponent);
+    ref.preventCloseWhile(signal(true));
+    TestBed.tick();
+
+    await TestBed.inject(Router).navigateByUrl(`/${OTHER_ROUTE}`);
+    await ref.afterClosed();
+
+    expect(ref.closed()).toBe(true);
   });
 });

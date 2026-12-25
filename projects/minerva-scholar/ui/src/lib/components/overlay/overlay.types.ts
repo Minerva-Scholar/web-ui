@@ -16,5 +16,7 @@ export interface MnvOverlayConfig<TData = unknown> {
 export interface MnvOverlayRef<TResult = unknown> {
   close(result?: TResult): void;
   afterClosed(): Promise<TResult | undefined>;
+  preventCloseWhile(condition: Signal<boolean>): void;
   readonly closed: Signal<boolean>;
+  readonly closePrevented: Signal<boolean>;
 }
