@@ -54,7 +54,11 @@ export class MnvTabsComponent {
       return currentValue;
     }
 
-    return this.tabs().find((tab) => !tab.disabled())?.value() ?? null;
+    return (
+      this.tabs()
+        .find((tab) => !tab.disabled())
+        ?.value() ?? null
+    );
   });
 
   readonly tabsState: MnvTabsState = {

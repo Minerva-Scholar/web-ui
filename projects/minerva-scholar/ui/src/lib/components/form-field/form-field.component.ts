@@ -60,7 +60,10 @@ function optionalNumberAttribute(value: number | string | null | undefined): num
     @if (label() || hasCounter()) {
       <div class="flex items-end justify-between gap-tight">
         @if (label(); as labelText) {
-          <label [attr.for]="controlId()" class="text-base font-medium text-foreground leading-snug">
+          <label
+            [attr.for]="controlId()"
+            class="text-base font-medium text-foreground leading-snug"
+          >
             {{ labelText }}
             @if (isRequired()) {
               <span class="text-destructive" aria-hidden="true">*</span>

@@ -11,11 +11,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { uniqueId } from 'ng-primitives/utils';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import {
   MNV_CHECKBOX_GROUP,
@@ -134,9 +130,7 @@ export class MnvCheckboxGroupDirective<T = unknown>
     const compare = this.compareWith();
     const current = this.value();
     const exists = current.some((entry) => compare(entry, item));
-    const next = exists
-      ? current.filter((entry) => !compare(entry, item))
-      : [...current, item];
+    const next = exists ? current.filter((entry) => !compare(entry, item)) : [...current, item];
     this.value.set(next);
     this.onChangeFn?.(next);
     this.controlSync.sync();

@@ -6,7 +6,11 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
   template: `
     <div class="min-h-screen bg-background text-foreground p-section max-w-4xl space-y-6">
       <p class="text-sm text-muted">
-        Hierarquia de elevação contida para preservar a estética técnica: superfícies em repouso usam apenas <code class="font-mono text-xs">border-default</code> (<code class="font-mono text-xs">shadow-none</code>), reservando sombras para elementos flutuantes e camadas sobrepostas.
+        Hierarquia de elevação contida para preservar a estética técnica: superfícies em repouso
+        usam apenas <code class="font-mono text-xs">border-default</code> (<code
+          class="font-mono text-xs"
+          >shadow-none</code
+        >), reservando sombras para elementos flutuantes e camadas sobrepostas.
       </p>
 
       @for (item of elevations; track item.cls; let last = $last) {
@@ -29,7 +33,9 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
               class="w-48 h-24 bg-surface border border-default rounded-lg p-default flex flex-col justify-between"
               [class]="item.cls"
             >
-              <span class="font-mono text-xs font-semibold text-foreground">{{ item.level }} (overlay)</span>
+              <span class="font-mono text-xs font-semibold text-foreground"
+                >{{ item.level }} (overlay)</span
+              >
               <span class="font-mono text-xs text-muted">rounded-lg</span>
             </div>
           </div>

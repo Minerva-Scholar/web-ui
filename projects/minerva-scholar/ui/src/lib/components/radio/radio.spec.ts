@@ -63,11 +63,7 @@ const PLAN_PRO_CLONE: PlanOption = { id: 'pro', label: 'Plano Pro' };
       >
         {{ presencialLabel }}
       </mnv-radio>
-      <mnv-radio
-        [value]="hibridoValue"
-        [size]="size()"
-        [disabled]="secondDisabled()"
-      >
+      <mnv-radio [value]="hibridoValue" [size]="size()" [disabled]="secondDisabled()">
         {{ hibridoLabel }}
       </mnv-radio>
       <mnv-radio [value]="eadValue" [size]="size()">
@@ -310,7 +306,9 @@ describe('MnvRadioGroupComponent & MnvRadioComponent', () => {
 
     const labelledFixture = TestBed.createComponent(AriaLabelledByRadioHostComponent);
     labelledFixture.detectChanges();
-    const labelledGroup = labelledFixture.nativeElement.querySelector('mnv-radio-group') as HTMLElement;
+    const labelledGroup = labelledFixture.nativeElement.querySelector(
+      'mnv-radio-group',
+    ) as HTMLElement;
     expect(labelledGroup.getAttribute('aria-labelledby')).toBe(GROUP_LABELLED_BY_ID);
     expect(labelledGroup.getAttribute('aria-describedby')).toBe(GROUP_DESCRIBED_BY_ID);
   });

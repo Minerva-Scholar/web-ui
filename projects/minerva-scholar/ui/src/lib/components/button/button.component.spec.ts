@@ -153,7 +153,12 @@ describe('MnvButtonComponent', () => {
   it('applies classes for every variant including soft and destructive focus ring', () => {
     const fixture = TestBed.createComponent(ButtonHostComponent);
     const expectedByVariant: Record<MnvButtonVariant, string[]> = {
-      primary: ['bg-primary', 'text-primary-fg', 'hover:bg-primary-hover', 'focus-visible:focus-ring'],
+      primary: [
+        'bg-primary',
+        'text-primary-fg',
+        'hover:bg-primary-hover',
+        'focus-visible:focus-ring',
+      ],
       secondary: [
         'bg-surface',
         'text-foreground',
@@ -414,7 +419,9 @@ describe('MnvIconButtonComponent', () => {
     const submitFixture = TestBed.createComponent(SubmitOverrideHostComponent);
     submitFixture.detectChanges();
 
-    const submitButtonEl = submitFixture.nativeElement.querySelectorAll('button')[1] as HTMLButtonElement;
+    const submitButtonEl = submitFixture.nativeElement.querySelectorAll(
+      'button',
+    )[1] as HTMLButtonElement;
     expect(submitButtonEl.getAttribute('type')).toBe('submit');
   });
 

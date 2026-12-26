@@ -9,12 +9,12 @@
   --mnv-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 
   /* Escala tipográfica */
-  --mnv-text-xs: 0.625rem;   /* 10px: etiquetas, badges, cabeçalhos técnicos */
-  --mnv-text-sm: 0.75rem;    /* 12px: rótulos, metadados, textos auxiliares */
-  --mnv-text-md: 0.875rem;   /* 14px: corpo padrão de UI */
-  --mnv-text-lg: 1rem;       /* 16px: subtítulos e cabeçalhos de card */
-  --mnv-text-xl: 1.25rem;    /* 20px: seções de destaque */
-  --mnv-text-2xl: 1.5rem;    /* 24px: título principal de página */
+  --mnv-text-xs: 0.625rem; /* 10px: etiquetas, badges, cabeçalhos técnicos */
+  --mnv-text-sm: 0.75rem; /* 12px: rótulos, metadados, textos auxiliares */
+  --mnv-text-md: 0.875rem; /* 14px: corpo padrão de UI */
+  --mnv-text-lg: 1rem; /* 16px: subtítulos e cabeçalhos de card */
+  --mnv-text-xl: 1.25rem; /* 20px: seções de destaque */
+  --mnv-text-2xl: 1.5rem; /* 24px: título principal de página */
 
   /* Raios de borda (design reto e técnico) */
   --mnv-radius-none: 0px;
@@ -27,25 +27,25 @@
   --mnv-shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.28);
 
   /* Espaçamento semântico */
-  --mnv-space-tight: 0.5rem;    /* 8px */
-  --mnv-space-default: 1rem;    /* 16px (gutter padrão) */
-  --mnv-space-section: 1.5rem;  /* 24px */
+  --mnv-space-tight: 0.5rem; /* 8px */
+  --mnv-space-default: 1rem; /* 16px (gutter padrão) */
+  --mnv-space-section: 1.5rem; /* 24px */
 
   /* Alturas de controles (padrão = lg 40px) */
-  --mnv-control-sm: 2rem;      /* 32px */
-  --mnv-control-md: 2.25rem;   /* 36px */
-  --mnv-control-lg: 2.5rem;    /* 40px */
+  --mnv-control-sm: 2rem; /* 32px */
+  --mnv-control-md: 2.25rem; /* 36px */
+  --mnv-control-lg: 2.5rem; /* 40px */
 
   /* Breakpoints responsivos (alinhados aos prefixos sm/md/lg/xl do Tailwind) */
-  --mnv-breakpoint-sm: 40rem;  /* 640px */
-  --mnv-breakpoint-md: 48rem;  /* 768px: tablet */
-  --mnv-breakpoint-lg: 64rem;  /* 1024px: desktop */
-  --mnv-breakpoint-xl: 80rem;  /* 1280px */
+  --mnv-breakpoint-sm: 40rem; /* 640px */
+  --mnv-breakpoint-md: 48rem; /* 768px: tablet */
+  --mnv-breakpoint-lg: 64rem; /* 1024px: desktop */
+  --mnv-breakpoint-xl: 80rem; /* 1280px */
 
   /* Larguras máximas de página */
-  --mnv-container-narrow: 48rem;   /* 768px: formulários, configurações e leitura */
-  --mnv-container-default: 72rem;  /* 1152px: páginas padrão, home e listagens comuns */
-  --mnv-container-wide: 90rem;     /* 1440px: tabelas densas e dashboards amplos */
+  --mnv-container-narrow: 48rem; /* 768px: formulários, configurações e leitura */
+  --mnv-container-default: 72rem; /* 1152px: páginas padrão, home e listagens comuns */
+  --mnv-container-wide: 90rem; /* 1440px: tabelas densas e dashboards amplos */
 
   /* Base Monocromática Cinza: Light */
   --mnv-bg: #fafafa;

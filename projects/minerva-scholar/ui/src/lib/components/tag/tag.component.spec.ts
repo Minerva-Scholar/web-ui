@@ -1,12 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
-import {
-  MnvTagAppearance,
-  MnvTagComponent,
-  MnvTagSize,
-  MnvTagVariant,
-} from './tag.component';
+import { MnvTagAppearance, MnvTagComponent, MnvTagSize, MnvTagVariant } from './tag.component';
 
 const DEFAULT_LABEL = 'Matriculado';
 const ICON_NAME = 'check-circle';

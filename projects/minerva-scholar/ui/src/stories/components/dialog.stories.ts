@@ -18,12 +18,7 @@ interface DialogDemoData {
 
 @Component({
   selector: 'app-story-dialog-content',
-  imports: [
-    MnvHeaderComponent,
-    MnvBodyDirective,
-    MnvFooterDirective,
-    MnvButtonComponent,
-  ],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective, MnvButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header mnvHeader [title]="data.title" [showClose]="data.showClose ?? true"></header>
@@ -85,9 +80,7 @@ class StoryDialogBasicDemoComponent {
   template: `
     <div class="flex flex-wrap items-center gap-default">
       @for (size of sizes; track size) {
-        <button mnvButton variant="secondary" (click)="openSize(size)">
-          Abrir {{ size }}
-        </button>
+        <button mnvButton variant="secondary" (click)="openSize(size)">Abrir {{ size }}</button>
       }
     </div>
   `,
@@ -155,12 +148,7 @@ const SIMULATED_SAVE_MS = 3000;
 
 @Component({
   selector: 'app-story-dialog-saving-content',
-  imports: [
-    MnvHeaderComponent,
-    MnvBodyDirective,
-    MnvFooterDirective,
-    MnvButtonComponent,
-  ],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective, MnvButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <header mnvHeader title="Publicar plano de ensino"></header>

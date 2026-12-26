@@ -11,6 +11,4 @@ export interface MnvCheckboxGroupContext<T = unknown> {
   readonly markAsTouched: () => void;
 }
 
-export const MNV_CHECKBOX_GROUP = new InjectionToken<MnvCheckboxGroupContext>(
-  'MNV_CHECKBOX_GROUP',
-);
+export const MNV_CHECKBOX_GROUP = new InjectionToken<MnvCheckboxGroupContext>('MNV_CHECKBOX_GROUP');

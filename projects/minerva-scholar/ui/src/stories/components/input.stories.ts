@@ -320,11 +320,31 @@ interface TextualInputSample {
 }
 
 const TEXTUAL_INPUT_SAMPLES: readonly TextualInputSample[] = [
-  { type: 'text', label: 'Texto', placeholder: 'Digite um texto...', value: 'Cálculo Diferencial I' },
-  { type: 'email', label: 'E-mail', placeholder: 'nome@minerva.edu.br', value: 'ana.souza@minerva.edu.br' },
+  {
+    type: 'text',
+    label: 'Texto',
+    placeholder: 'Digite um texto...',
+    value: 'Cálculo Diferencial I',
+  },
+  {
+    type: 'email',
+    label: 'E-mail',
+    placeholder: 'nome@minerva.edu.br',
+    value: 'ana.souza@minerva.edu.br',
+  },
   { type: 'password', label: 'Senha', placeholder: '••••••••', value: 'minerva-2026' },
-  { type: 'search', label: 'Busca', placeholder: 'Pesquisar disciplinas...', value: 'Engenharia de Software' },
-  { type: 'url', label: 'URL', placeholder: 'https://exemplo.edu.br', value: 'https://minerva.edu.br' },
+  {
+    type: 'search',
+    label: 'Busca',
+    placeholder: 'Pesquisar disciplinas...',
+    value: 'Engenharia de Software',
+  },
+  {
+    type: 'url',
+    label: 'URL',
+    placeholder: 'https://exemplo.edu.br',
+    value: 'https://minerva.edu.br',
+  },
   { type: 'tel', label: 'Telefone', placeholder: '(11) 99999-9999', value: '(11) 98765-4321' },
   { type: 'number', label: 'Número', placeholder: '0', value: '42' },
   { type: 'date', label: 'Data', placeholder: '', value: '2026-08-15' },

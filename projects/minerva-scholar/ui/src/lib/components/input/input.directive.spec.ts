@@ -1,11 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  FormControl,
-  FormsModule,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 import { MNV_FORM_FIELD_CONTROL, MnvFormFieldComponent } from '../form-field';
@@ -324,7 +319,9 @@ describe('MnvInputDirective', () => {
     fixture.detectChanges();
 
     const inputEl = fixture.nativeElement.querySelector('input') as HTMLInputElement;
-    let toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
+    let toggleButton = fixture.nativeElement.querySelector(
+      'button[type="button"]',
+    ) as HTMLButtonElement;
 
     expect(inputEl.getAttribute('type')).toBe('password');
     expect(inputEl.className).toContain(PASSWORD_PADDING_CLASS);
@@ -363,7 +360,9 @@ describe('MnvInputDirective', () => {
     fixture.componentInstance.passwordToggle.set(false);
     fixture.detectChanges();
 
-    toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
+    toggleButton = fixture.nativeElement.querySelector(
+      'button[type="button"]',
+    ) as HTMLButtonElement;
     expect(toggleButton).toBeNull();
     expect(inputEl.className).not.toContain(PASSWORD_PADDING_CLASS);
   });
@@ -424,7 +423,9 @@ describe('MnvInputDirective', () => {
     fixture.componentInstance.inputType.set('password');
     fixture.detectChanges();
     expect(inputEl.getAttribute('type')).toBe('password');
-    toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
+    toggleButton = fixture.nativeElement.querySelector(
+      'button[type="button"]',
+    ) as HTMLButtonElement;
     expect(toggleButton.getAttribute('aria-pressed')).toBe('false');
   });
 });

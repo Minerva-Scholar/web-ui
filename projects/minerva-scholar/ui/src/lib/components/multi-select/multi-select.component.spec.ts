@@ -123,11 +123,7 @@ class MultiSelectHostComponent {
   imports: [ReactiveFormsModule, MnvFormFieldComponent, MnvMultiSelectComponent],
   template: `
     <mnv-form-field [label]="label" [description]="description">
-      <mnv-multi-select
-        [options]="options"
-        [formControl]="control"
-        [placeholder]="placeholder"
-      />
+      <mnv-multi-select [options]="options" [formControl]="control" [placeholder]="placeholder" />
     </mnv-form-field>
   `,
 })
@@ -410,7 +406,9 @@ describe('MnvMultiSelectComponent', () => {
 
     const hostEl = fixture.nativeElement.querySelector('mnv-multi-select') as HTMLElement;
     const triggerEl = hostEl.querySelector('button[role="combobox"]') as HTMLButtonElement;
-    const outsideButton = fixture.nativeElement.querySelector('#outside-target') as HTMLButtonElement;
+    const outsideButton = fixture.nativeElement.querySelector(
+      '#outside-target',
+    ) as HTMLButtonElement;
     const focusSpy = vi.spyOn(triggerEl, 'focus');
 
     triggerEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -525,7 +523,9 @@ describe('MnvMultiSelectComponent', () => {
 
     const panelEl = getBodyPanel() as HTMLElement;
     const firstOption = getBodyOptions()[0];
-    triggerEl.dispatchEvent(new FocusEvent('focusout', { relatedTarget: firstOption, bubbles: true }));
+    triggerEl.dispatchEvent(
+      new FocusEvent('focusout', { relatedTarget: firstOption, bubbles: true }),
+    );
     fixture.detectChanges();
     expect(control.touched).toBe(false);
     expect(getBodyListbox()).not.toBeNull();
@@ -533,7 +533,9 @@ describe('MnvMultiSelectComponent', () => {
     const outsideEl = document.createElement('button');
     document.body.appendChild(outsideEl);
     try {
-      panelEl.dispatchEvent(new FocusEvent('focusout', { relatedTarget: outsideEl, bubbles: true }));
+      panelEl.dispatchEvent(
+        new FocusEvent('focusout', { relatedTarget: outsideEl, bubbles: true }),
+      );
       fixture.detectChanges();
     } finally {
       outsideEl.remove();

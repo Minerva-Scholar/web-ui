@@ -118,17 +118,15 @@ export class MnvSidebarFooterComponent {
           <ng-container [ngTemplateOutlet]="brandBlock" />
         </div>
         @if (isFooterInNavbar()) {
-          <div class="flex items-center justify-end gap-1 min-w-0 max-w-[45%] overflow-hidden shrink-0">
+          <div
+            class="flex items-center justify-end gap-1 min-w-0 max-w-[45%] overflow-hidden shrink-0"
+          >
             <ng-container [ngTemplateOutlet]="footerSlot" />
           </div>
         }
       </header>
 
-      <div
-        [class]="backdropClass()"
-        aria-hidden="true"
-        (click)="closeMobile()"
-      ></div>
+      <div [class]="backdropClass()" aria-hidden="true" (click)="closeMobile()"></div>
     }
 
     <aside
@@ -136,7 +134,7 @@ export class MnvSidebarFooterComponent {
       [class]="asideClass()"
       [attr.role]="isMobileDrawerOpen() ? 'dialog' : null"
       [attr.aria-modal]="isMobileDrawerOpen() ? 'true' : null"
-      [attr.aria-label]="isMobileDrawerOpen() ? (title() || resolvedAriaLabel()) : null"
+      [attr.aria-label]="isMobileDrawerOpen() ? title() || resolvedAriaLabel() : null"
       [attr.aria-hidden]="isMobileHidden() ? 'true' : null"
       [attr.inert]="isMobileHidden() ? '' : null"
       [attr.data-compact]="isCompact() ? '' : null"
@@ -271,9 +269,7 @@ export class MnvSidebarComponent {
   protected readonly isMobileLayout = computed(
     () => this.mode() === 'mobile' || (this.mode() === 'responsive' && !this.isSidebarViewport()),
   );
-  protected readonly isFooterInNavbar = computed(
-    () => this.isMobileLayout() && !this.mobileOpen(),
-  );
+  protected readonly isFooterInNavbar = computed(() => this.isMobileLayout() && !this.mobileOpen());
   protected readonly isCompact = computed(() => !this.isMobileLayout() && this.collapsed());
   protected readonly showDesktopCollapse = computed(
     () => !this.isMobileLayout() && this.collapsible(),
@@ -305,7 +301,9 @@ export class MnvSidebarComponent {
     if (this.isMobileLayout()) {
       return cn(
         ASIDE_MOBILE_CLASSES,
-        this.mobileOpen() ? 'translate-x-0 shadow-lg' : '-translate-x-full pointer-events-none shadow-none',
+        this.mobileOpen()
+          ? 'translate-x-0 shadow-lg'
+          : '-translate-x-full pointer-events-none shadow-none',
       );
     }
 

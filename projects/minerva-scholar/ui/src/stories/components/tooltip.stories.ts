@@ -18,12 +18,7 @@ const meta: Meta<TooltipStoryArgs> = {
   component: MnvTooltipDirective,
   decorators: [
     moduleMetadata({
-      imports: [
-        MnvTooltipDirective,
-        MnvButtonComponent,
-        MnvIconButtonComponent,
-        MnvIconComponent,
-      ],
+      imports: [MnvTooltipDirective, MnvButtonComponent, MnvIconButtonComponent, MnvIconComponent],
     }),
   ],
   argTypes: {

@@ -1,9 +1,5 @@
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
-import {
-  MnvButtonComponent,
-  MnvButtonSize,
-  MnvButtonVariant,
-} from '../../lib/components/button';
+import { MnvButtonComponent, MnvButtonSize, MnvButtonVariant } from '../../lib/components/button';
 import { MnvIconWeight } from '../../lib/components/icon/icon.component';
 
 const BUTTON_VARIANTS: readonly MnvButtonVariant[] = [

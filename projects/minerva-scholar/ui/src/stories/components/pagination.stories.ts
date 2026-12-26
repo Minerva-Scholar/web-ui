@@ -24,7 +24,8 @@ const meta: Meta<PaginationStoryArgs> = {
       control: { type: 'number', min: 1 },
     },
     pageSize: {
-      description: 'Quantidade de itens por página, com suporte a two-way binding via `[(pageSize)]`.',
+      description:
+        'Quantidade de itens por página, com suporte a two-way binding via `[(pageSize)]`.',
       control: { type: 'number', min: 1 },
     },
     totalItems: {

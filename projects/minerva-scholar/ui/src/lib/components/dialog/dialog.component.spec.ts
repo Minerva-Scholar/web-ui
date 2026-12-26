@@ -39,12 +39,7 @@ const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
 };
 
 @Component({
-  imports: [
-    MnvHeaderComponent,
-    MnvBodyDirective,
-    MnvFooterDirective,
-    MnvButtonComponent,
-  ],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective, MnvButtonComponent],
   template: `
     <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
       <h2 class="text-base font-semibold">{{ data.title }}</h2>
@@ -53,12 +48,8 @@ const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
       <p>{{ data.message }}</p>
     </div>
     <footer mnvFooter>
-      <button mnvButton variant="secondary" size="sm" (click)="cancel()">
-        ${CANCEL_LABEL}
-      </button>
-      <button mnvButton size="sm" (click)="confirm()">
-        ${CONFIRM_LABEL}
-      </button>
+      <button mnvButton variant="secondary" size="sm" (click)="cancel()">${CANCEL_LABEL}</button>
+      <button mnvButton size="sm" (click)="confirm()">${CONFIRM_LABEL}</button>
     </footer>
   `,
 })
@@ -79,12 +70,7 @@ class ConfirmDialogContentComponent {
 }
 
 @Component({
-  imports: [
-    MnvHeaderComponent,
-    MnvBodyDirective,
-    MnvFooterDirective,
-    MnvButtonComponent,
-  ],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective, MnvButtonComponent],
   template: `
     <ng-template #dialogTemplate let-data let-dialogRef="dialogRef">
       <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
@@ -231,8 +217,7 @@ describe('MnvDialog', () => {
 
     const buttons = Array.from(dialogEl.querySelectorAll('[mnvFooter] button'));
     const confirmButton = buttons.find((button) => button.textContent?.trim() === CONFIRM_LABEL) as
-      | HTMLButtonElement
-      | undefined;
+      HTMLButtonElement | undefined;
     expect(confirmButton).toBeDefined();
     confirmButton?.click();
 

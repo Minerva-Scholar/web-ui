@@ -47,11 +47,7 @@ const GROUP_DIVIDER_CLASSES = 'border-t border-default mx-2 my-1';
       <div [class]="labelClass">{{ label() }}</div>
     }
 
-    <div
-      [id]="contentId"
-      [class]="contentClass()"
-      [attr.hidden]="!isItemsVisible() ? '' : null"
-    >
+    <div [id]="contentId" [class]="contentClass()" [attr.hidden]="!isItemsVisible() ? '' : null">
       <ng-content />
     </div>
   `,

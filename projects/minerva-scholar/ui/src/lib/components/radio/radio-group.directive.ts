@@ -13,11 +13,7 @@ import {
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { uniqueId } from 'ng-primitives/utils';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import {
   MNV_RADIO_GROUP,

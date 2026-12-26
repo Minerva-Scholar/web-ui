@@ -26,11 +26,7 @@ import { ngpInteractions } from 'ng-primitives/interactions';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
 import { MnvIconButtonComponent } from '../button/button.component';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 
 export type MnvInputSize = 'sm' | 'md' | 'lg';
@@ -48,12 +44,10 @@ const TEXTAREA_SIZE_CLASSES: Record<MnvInputSize, string> = {
 };
 
 const BASE_CLASSES = 'w-full rounded-default border transition-colors placeholder:text-muted';
-const DEFAULT_STATE_CLASSES =
-  'bg-surface text-foreground border-control focus-visible:focus-ring';
+const DEFAULT_STATE_CLASSES = 'bg-surface text-foreground border-control focus-visible:focus-ring';
 const INVALID_STATE_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive focus-visible:focus-ring-destructive';
-const DISABLED_STATE_CLASSES =
-  'bg-disabled text-disabled border-disabled cursor-not-allowed';
+const DISABLED_STATE_CLASSES = 'bg-disabled text-disabled border-disabled cursor-not-allowed';
 
 @Directive({
   selector: 'input[mnvInput], textarea[mnvInput]',
@@ -126,8 +120,12 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly ownMaxLength = signal<number | undefined>(undefined);
   private readonly ownRequired = signal<boolean>(false);
 
-  protected readonly isPasswordField = computed(() => !this.isTextarea && this.type() === 'password');
-  readonly isPasswordToggleEnabled = computed(() => this.isPasswordField() && this.passwordToggle());
+  protected readonly isPasswordField = computed(
+    () => !this.isTextarea && this.type() === 'password',
+  );
+  readonly isPasswordToggleEnabled = computed(
+    () => this.isPasswordField() && this.passwordToggle(),
+  );
   readonly isPasswordVisible = this.passwordVisible.asReadonly();
   protected readonly resolvedType = computed(() =>
     this.isPasswordField() ? (this.passwordVisible() ? 'text' : 'password') : (this.type() ?? null),
@@ -143,7 +141,9 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
 
   readonly isDisabled = computed(() => this.disabled() || this.controlSync.disabled());
 
-  readonly isRequired = computed(() => this.required() || this.ownRequired() || this.controlSync.required());
+  readonly isRequired = computed(
+    () => this.required() || this.ownRequired() || this.controlSync.required(),
+  );
 
   readonly isInvalid = computed(
     () => this.controlSync.invalid() && (this.controlSync.touched() || this.controlSync.dirty()),

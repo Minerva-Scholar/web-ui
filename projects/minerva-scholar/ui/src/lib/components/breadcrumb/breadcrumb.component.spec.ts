@@ -19,11 +19,7 @@ const CUSTOM_ITEM_CLASS = 'tracking-wide';
 @Component({
   imports: [MnvBreadcrumbComponent, MnvBreadcrumbItemComponent],
   template: `
-    <mnv-breadcrumb
-      [separator]="separator()"
-      [aria-label]="ariaLabel()"
-      [class]="extraClass()"
-    >
+    <mnv-breadcrumb [separator]="separator()" [aria-label]="ariaLabel()" [class]="extraClass()">
       <mnv-breadcrumb-item [icon]="homeIcon()">
         <a href="/">{{ homeLabel }}</a>
       </mnv-breadcrumb-item>

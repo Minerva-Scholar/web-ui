@@ -1,4 +1,11 @@
-import { Component, Directive, forwardRef, inject, reflectComponentType, signal } from '@angular/core';
+import {
+  Component,
+  Directive,
+  forwardRef,
+  inject,
+  reflectComponentType,
+  signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ValidationErrors } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -104,12 +111,7 @@ class MinimalAndUncontrolledHostComponent {}
   imports: [MnvFormFieldComponent, MnvInputDirective],
   template: `
     <mnv-form-field [label]="passwordLabel">
-      <input
-        mnvInput
-        type="password"
-        [passwordToggle]="passwordToggle()"
-        [disabled]="disabled()"
-      />
+      <input mnvInput type="password" [passwordToggle]="passwordToggle()" [disabled]="disabled()" />
     </mnv-form-field>
   `,
 })
@@ -131,7 +133,9 @@ describe('MnvFormFieldComponent', () => {
     const fixture = TestBed.createComponent(FormFieldHostComponent);
     fixture.detectChanges();
 
-    const instance = fixture.debugElement.query(By.directive(MnvFormFieldComponent)).componentInstance;
+    const instance = fixture.debugElement.query(
+      By.directive(MnvFormFieldComponent),
+    ).componentInstance;
     expect('showCounter' in instance).toBe(false);
     expect('error' in instance).toBe(false);
     expect('required' in instance).toBe(false);
@@ -339,7 +343,9 @@ describe('MnvFormFieldComponent', () => {
 
     const inputEl = fixture.nativeElement.querySelector('input') as HTMLInputElement;
     const wrapperEl = inputEl.parentElement as HTMLElement;
-    let toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
+    let toggleButton = fixture.nativeElement.querySelector(
+      'button[type="button"]',
+    ) as HTMLButtonElement;
 
     expect(wrapperEl.tagName).toBe('DIV');
     expect(wrapperEl.className).toContain('relative');
@@ -380,7 +386,9 @@ describe('MnvFormFieldComponent', () => {
     fixture.componentInstance.passwordToggle.set(false);
     fixture.detectChanges();
 
-    toggleButton = fixture.nativeElement.querySelector('button[type="button"]') as HTMLButtonElement;
+    toggleButton = fixture.nativeElement.querySelector(
+      'button[type="button"]',
+    ) as HTMLButtonElement;
     expect(toggleButton).toBeNull();
   });
 

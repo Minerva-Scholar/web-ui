@@ -17,11 +17,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { injectCheckboxState, NgpCheckbox } from 'ng-primitives/checkbox';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MNV_CHECKBOX_GROUP } from './checkbox-group.tokens';
@@ -100,9 +96,12 @@ const CHECKBOX_BOX_DISABLED_CLASSES =
         <mnv-icon name="check" weight="bold" size="sm" />
       }
     </span>
-    <span class="flex flex-col empty:hidden"><ng-content />@if (description(); as descriptionText) {
-      <span [id]="descriptionId()" [class]="descriptionClass()">{{ descriptionText }}</span>
-    }</span>
+    <span class="flex flex-col empty:hidden"
+      ><ng-content />
+      @if (description(); as descriptionText) {
+        <span [id]="descriptionId()" [class]="descriptionClass()">{{ descriptionText }}</span>
+      }
+    </span>
   `,
 })
 export class MnvCheckboxComponent implements OnInit, ControlValueAccessor, MnvFormFieldControl {

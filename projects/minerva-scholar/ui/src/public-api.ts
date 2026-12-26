@@ -1,11 +1,7 @@
 export { cn } from './lib/utils/cn';
 export type { ClassValue } from './lib/utils/cn';
 
-export {
-  MNV_BREAKPOINTS,
-  getMnvMinWidthQuery,
-  readMnvBreakpoint,
-} from './lib/utils/breakpoints';
+export { MNV_BREAKPOINTS, getMnvMinWidthQuery, readMnvBreakpoint } from './lib/utils/breakpoints';
 export type { MnvBreakpoint } from './lib/utils/breakpoints';
 
 export type {
@@ -119,7 +115,10 @@ export type {
 } from './lib/components/radio';
 
 export { MnvSwitchComponent } from './lib/components/switch/switch.component';
-export type { MnvSwitchLabelPosition, MnvSwitchSize } from './lib/components/switch/switch.component';
+export type {
+  MnvSwitchLabelPosition,
+  MnvSwitchSize,
+} from './lib/components/switch/switch.component';
 
 export { MnvRangeSliderComponent, MnvSliderComponent } from './lib/components/slider';
 export type { MnvRangeSliderValue, MnvSliderDisplayFn } from './lib/components/slider';
@@ -207,18 +206,10 @@ export type { MnvSidebarMode, MnvSidebarState } from './lib/components/sidebar';
 
 export type { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from './lib/components/overlay';
 
-export {
-  MNV_DIALOG_DATA,
-  MNV_DIALOG_REF,
-  MnvDialogService,
-} from './lib/components/dialog';
+export { MNV_DIALOG_DATA, MNV_DIALOG_REF, MnvDialogService } from './lib/components/dialog';
 export type { MnvDialogTemplateContext } from './lib/components/dialog';
 
-export {
-  MNV_DRAWER_DATA,
-  MNV_DRAWER_REF,
-  MnvDrawerService,
-} from './lib/components/drawer';
+export { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerService } from './lib/components/drawer';
 export type { MnvDrawerOptions, MnvDrawerSide } from './lib/components/drawer';
 
 export { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from './lib/components/section';

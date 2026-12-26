@@ -22,7 +22,11 @@ const EXPECTED_VARIANT_STYLES: Record<MnvCalloutVariant, ExpectedVariantStyle> =
   primary: { borderClass: 'border-l-primary', iconClass: 'text-primary', defaultIcon: undefined },
   accent: { borderClass: 'border-l-accent', iconClass: 'text-accent', defaultIcon: undefined },
   info: { borderClass: 'border-l-info', iconClass: 'text-info', defaultIcon: 'info' },
-  success: { borderClass: 'border-l-success', iconClass: 'text-success', defaultIcon: 'check-circle' },
+  success: {
+    borderClass: 'border-l-success',
+    iconClass: 'text-success',
+    defaultIcon: 'check-circle',
+  },
   warning: { borderClass: 'border-l-warning', iconClass: 'text-warning', defaultIcon: 'warning' },
   destructive: {
     borderClass: 'border-l-destructive',

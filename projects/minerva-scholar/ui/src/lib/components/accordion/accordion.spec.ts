@@ -44,11 +44,7 @@ const DIVIDER_CLASSES = ['divide-y', 'divide-default'];
       [headingLevel]="headingLevel()"
       [class]="accordionClass()"
     >
-      <mnv-accordion-item
-        [value]="syllabusValue"
-        [title]="syllabusTitle"
-        [class]="itemClass()"
-      >
+      <mnv-accordion-item [value]="syllabusValue" [title]="syllabusTitle" [class]="itemClass()">
         {{ syllabusBody }}
       </mnv-accordion-item>
       <mnv-accordion-item

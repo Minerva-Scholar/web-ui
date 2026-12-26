@@ -95,10 +95,9 @@ export const BasicUsage: Story = {
     props: {
       tracks: TRACK_OPTIONS,
       compareById: compareTracksById,
-      selectedTracksControl: new FormControl<readonly TrackCardOption[]>(
-        [TRACK_OPTIONS[0]],
-        { nonNullable: true },
-      ),
+      selectedTracksControl: new FormControl<readonly TrackCardOption[]>([TRACK_OPTIONS[0]], {
+        nonNullable: true,
+      }),
     },
     template: `
       <div class="max-w-2xl flex flex-col gap-default">

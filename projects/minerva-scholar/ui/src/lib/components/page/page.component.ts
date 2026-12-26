@@ -1,4 +1,10 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  booleanAttribute,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { buildMnvPageContainerClasses, MnvPageSize } from './page-container.directive';
 
 @Component({
@@ -28,12 +34,16 @@ import { buildMnvPageContainerClasses, MnvPageSize } from './page-container.dire
             }
           </div>
 
-          <div class="flex flex-wrap items-center gap-tight shrink-0 empty:hidden"><ng-content select="[mnvPageActions]" /></div>
+          <div class="flex flex-wrap items-center gap-tight shrink-0 empty:hidden">
+            <ng-content select="[mnvPageActions]" />
+          </div>
         </div>
       </header>
     } @else {
       <div class="empty:hidden"><ng-content select="[mnvPageBreadcrumb]" /></div>
-      <div class="flex flex-wrap items-center justify-end gap-tight empty:hidden"><ng-content select="[mnvPageActions]" /></div>
+      <div class="flex flex-wrap items-center justify-end gap-tight empty:hidden">
+        <ng-content select="[mnvPageActions]" />
+      </div>
     }
 
     <div class="flex flex-col gap-section min-w-0">

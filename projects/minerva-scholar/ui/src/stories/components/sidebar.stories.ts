@@ -69,8 +69,7 @@ const meta: Meta<SidebarStoryArgs> = {
   ],
   argTypes: {
     mode: {
-      description:
-        'Comportamento da barra lateral: `responsive` (padrão), `desktop` ou `mobile`.',
+      description: 'Comportamento da barra lateral: `responsive` (padrão), `desktop` ou `mobile`.',
       control: 'select',
       options: ['responsive', 'desktop', 'mobile'],
     },

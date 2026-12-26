@@ -64,9 +64,7 @@ export class MnvLoaderComponent {
   readonly decorative = input(false, { transform: booleanAttribute });
   readonly class = input<string>('');
 
-  protected readonly resolvedLabel = computed(
-    () => this.label().trim() || DEFAULT_LOADER_LABEL,
-  );
+  protected readonly resolvedLabel = computed(() => this.label().trim() || DEFAULT_LOADER_LABEL);
 
   protected readonly hostClass = computed(() =>
     cn('inline-flex items-center gap-tight', LOADER_VARIANT_CLASSES[this.variant()], this.class()),

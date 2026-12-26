@@ -14,7 +14,15 @@ const CALLOUT_VARIANTS: readonly MnvCalloutVariant[] = [
   'destructive',
 ];
 
-const ICON_OPTIONS = ['', 'lightbulb', 'book-open', 'graduation-cap', 'push-pin', 'info', 'warning'];
+const ICON_OPTIONS = [
+  '',
+  'lightbulb',
+  'book-open',
+  'graduation-cap',
+  'push-pin',
+  'info',
+  'warning',
+];
 
 interface CalloutStoryArgs {
   content: string;
@@ -38,7 +46,8 @@ const meta: Meta<CalloutStoryArgs> = {
       control: 'text',
     },
     variant: {
-      description: 'Variante semântica que define a cor da borda lateral e o ícone padrão. Padrão: `neutral`.',
+      description:
+        'Variante semântica que define a cor da borda lateral e o ícone padrão. Padrão: `neutral`.',
       control: 'select',
       options: CALLOUT_VARIANTS,
     },

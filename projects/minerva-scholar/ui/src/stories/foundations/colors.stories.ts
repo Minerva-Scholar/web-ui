@@ -31,20 +31,36 @@ interface ColorGroup {
         <div class="space-y-1">
           <h2 class="text-lg font-semibold">Cores semânticas</h2>
           <p class="text-sm text-muted">
-            Adaptam-se à <code class="font-mono text-xs">brand</code> e ao tema (<code class="font-mono text-xs">Light</code>/<code class="font-mono text-xs">Dark</code>), exceto as cores base de estado que permanecem constantes.
+            Adaptam-se à <code class="font-mono text-xs">brand</code> e ao tema (<code
+              class="font-mono text-xs"
+              >Light</code
+            >/<code class="font-mono text-xs">Dark</code>), exceto as cores base de estado que
+            permanecem constantes.
           </p>
         </div>
 
         @for (group of semanticGroups; track group.title; let last = $last) {
           <div class="space-y-3">
             <h3 class="text-sm font-semibold">{{ group.title }}</h3>
-            <div [class]="group.cols === 2 ? 'grid grid-cols-1 sm:grid-cols-2 gap-default' : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-default'">
+            <div
+              [class]="
+                group.cols === 2
+                  ? 'grid grid-cols-1 sm:grid-cols-2 gap-default'
+                  : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-default'
+              "
+            >
               @for (item of group.items; track item.tokens[0].className) {
                 <div class="flex items-start gap-tight">
                   @if (item.kind === 'surface') {
                     <div
                       class="w-12 h-12 shrink-0 rounded-default flex items-center justify-center text-sm font-semibold"
-                      [class]="item.borderVar ? 'border-2' : item.needsFrame ? 'ring-1 ring-inset ring-black/10 dark:ring-white/15' : ''"
+                      [class]="
+                        item.borderVar
+                          ? 'border-2'
+                          : item.needsFrame
+                            ? 'ring-1 ring-inset ring-black/10 dark:ring-white/15'
+                            : ''
+                      "
                       [style.background-color]="item.bgVar ? hexOf(item.bgVar) : null"
                       [style.color]="fgOf(item)"
                       [style.border-color]="item.borderVar ? hexOf(item.borderVar) : null"
@@ -90,7 +106,10 @@ interface ColorGroup {
         <div class="space-y-1">
           <h2 class="text-lg font-semibold">Paleta auxiliar</h2>
           <p class="text-sm text-muted">
-            Independente de <code class="font-mono text-xs">data-brand</code>. Sólido para ícones, bordas e gráficos; <code class="font-mono text-xs">-soft</code> + <code class="font-mono text-xs">-fg</code> para etiquetas, categorias, tipos de sala, turnos e avatares.
+            Independente de <code class="font-mono text-xs">data-brand</code>. Sólido para ícones,
+            bordas e gráficos; <code class="font-mono text-xs">-soft</code> +
+            <code class="font-mono text-xs">-fg</code> para etiquetas, categorias, tipos de sala,
+            turnos e avatares.
           </p>
         </div>
 
@@ -176,7 +195,8 @@ class ColorsFoundationComponent {
         },
         {
           kind: 'border',
-          description: 'Contorno de controles (input, select, checkbox, radio, switch), com contraste mínimo de 3:1',
+          description:
+            'Contorno de controles (input, select, checkbox, radio, switch), com contraste mínimo de 3:1',
           borderVar: '--mnv-border-control',
           tokens: [{ className: 'border-control', cssVar: '--mnv-border-control' }],
         },

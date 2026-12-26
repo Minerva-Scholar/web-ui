@@ -46,9 +46,12 @@ const RADIO_CIRCLE_DISABLED_CLASSES = 'bg-disabled border-disabled cursor-not-al
         <span [class]="dotClass()"></span>
       }
     </span>
-    <span class="flex flex-col empty:hidden"><ng-content />@if (description(); as descriptionText) {
-      <span [class]="descriptionClass()">{{ descriptionText }}</span>
-    }</span>
+    <span class="flex flex-col empty:hidden"
+      ><ng-content />
+      @if (description(); as descriptionText) {
+        <span [class]="descriptionClass()">{{ descriptionText }}</span>
+      }
+    </span>
   `,
 })
 export class MnvRadioComponent<T = unknown> {

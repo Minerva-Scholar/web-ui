@@ -3,13 +3,7 @@ import { cn } from '../../utils/cn';
 import { MnvIconComponent } from '../icon/icon.component';
 
 export type MnvCalloutVariant =
-  | 'neutral'
-  | 'primary'
-  | 'accent'
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'destructive';
+  'neutral' | 'primary' | 'accent' | 'info' | 'success' | 'warning' | 'destructive';
 
 interface CalloutVariantStyle {
   readonly defaultIcon: string | undefined;
@@ -25,7 +19,11 @@ const CALLOUT_VARIANT_STYLES: Record<MnvCalloutVariant, CalloutVariantStyle> = {
   primary: { defaultIcon: undefined, iconClass: 'text-primary', borderClass: 'border-l-primary' },
   accent: { defaultIcon: undefined, iconClass: 'text-accent', borderClass: 'border-l-accent' },
   info: { defaultIcon: 'info', iconClass: 'text-info', borderClass: 'border-l-info' },
-  success: { defaultIcon: 'check-circle', iconClass: 'text-success', borderClass: 'border-l-success' },
+  success: {
+    defaultIcon: 'check-circle',
+    iconClass: 'text-success',
+    borderClass: 'border-l-success',
+  },
   warning: { defaultIcon: 'warning', iconClass: 'text-warning', borderClass: 'border-l-warning' },
   destructive: {
     defaultIcon: 'x-circle',

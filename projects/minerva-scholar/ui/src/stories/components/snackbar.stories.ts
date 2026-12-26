@@ -271,7 +271,8 @@ const meta: Meta<SnackbarStoryArgs> = {
       options: ['bottom-left', 'bottom-center', 'bottom-right'],
     },
     duration: {
-      description: 'Tempo em milissegundos antes do fechamento automático (`null` para persistente).',
+      description:
+        'Tempo em milissegundos antes do fechamento automático (`null` para persistente).',
       control: { type: 'number', min: 500, step: 500 },
     },
   },

@@ -58,9 +58,6 @@ export class MnvBreadcrumbItemComponent {
   protected readonly resolvedIcon = computed(() => this.icon()?.trim() || undefined);
   protected readonly hostClass = computed(() => cn(HOST_BASE_CLASSES, this.class()));
   protected readonly contentClass = computed(() =>
-    cn(
-      CONTENT_BASE_CLASSES,
-      this.current() ? CONTENT_CURRENT_CLASSES : CONTENT_LINK_CLASSES,
-    ),
+    cn(CONTENT_BASE_CLASSES, this.current() ? CONTENT_CURRENT_CLASSES : CONTENT_LINK_CLASSES),
   );
 }

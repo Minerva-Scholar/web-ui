@@ -175,10 +175,7 @@ export class MnvButtonComponent {
   protected readonly loaderClass = computed(() => resolveSpinnerLoaderClass(this.iconSize()));
 
   protected readonly labelClass = computed(() =>
-    cn(
-      LABEL_BASE_CLASSES,
-      this.variant() === 'link' && !this.isDisabled() && LINK_LABEL_CLASSES,
-    ),
+    cn(LABEL_BASE_CLASSES, this.variant() === 'link' && !this.isDisabled() && LINK_LABEL_CLASSES),
   );
 
   protected readonly hostClass = computed(() =>

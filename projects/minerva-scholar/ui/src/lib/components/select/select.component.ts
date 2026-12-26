@@ -31,11 +31,7 @@ import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
 import { normalizeForSearch } from '../../utils/text-search';
 import { MnvIconButtonComponent } from '../button/button.component';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvLoaderComponent } from '../loader/loader.component';
@@ -56,8 +52,7 @@ const DEFAULT_STATE_CLASSES =
 const INVALID_STATE_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive cursor-pointer focus-visible:focus-ring-destructive';
 
-const DISABLED_STATE_CLASSES =
-  'bg-disabled text-disabled border-disabled cursor-not-allowed';
+const DISABLED_STATE_CLASSES = 'bg-disabled text-disabled border-disabled cursor-not-allowed';
 
 const SEARCH_INPUT_CLASSES =
   'w-full h-control-sm pl-8 pr-2.5 rounded-default border border-control bg-surface text-sm text-foreground placeholder:text-muted focus-visible:focus-ring [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none';
@@ -139,7 +134,12 @@ const DROPDOWN_PANEL_CLASSES =
 
           <span [class]="trailingIconClass()" aria-hidden="true">
             @if (loading()) {
-              <mnv-loader decorative variant="current" size="sm" class="shrink-0 [&>svg]:size-3.5" />
+              <mnv-loader
+                decorative
+                variant="current"
+                size="sm"
+                class="shrink-0 [&>svg]:size-3.5"
+              />
             } @else {
               <mnv-icon name="caret-down" size="sm" [class]="chevronClass()" />
             }

@@ -4,7 +4,11 @@ import {
   MnvBreadcrumbItemComponent,
 } from '../../lib/components/breadcrumb';
 import { MnvButtonComponent } from '../../lib/components/button';
-import { MnvPageComponent, MnvPageContainerDirective, MnvPageSize } from '../../lib/components/page';
+import {
+  MnvPageComponent,
+  MnvPageContainerDirective,
+  MnvPageSize,
+} from '../../lib/components/page';
 import { MnvTagComponent } from '../../lib/components/tag/tag.component';
 
 interface PageStoryArgs {
@@ -259,7 +263,8 @@ export const Playground: Story = {
     size: 'default',
     padded: true,
     title: 'Tipos de vínculo',
-    description: 'Configure os tipos de vínculo acadêmico e administrativo disponíveis na instituição.',
+    description:
+      'Configure os tipos de vínculo acadêmico e administrativo disponíveis na instituição.',
     class: '',
   },
   parameters: {

@@ -5,14 +5,8 @@ import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 import { MNV_FORM_FIELD_CONTROL, MnvFormFieldComponent } from '../form-field';
 import { MnvCheckboxComponent } from './checkbox.component';
-import {
-  MnvCheckboxGroupComponent,
-  MnvCheckboxGroupOrientation,
-} from './checkbox-group.component';
-import {
-  MnvCheckboxGroupDirective,
-  MnvCheckboxOptionDirective,
-} from './checkbox-group.directive';
+import { MnvCheckboxGroupComponent, MnvCheckboxGroupOrientation } from './checkbox-group.component';
+import { MnvCheckboxGroupDirective, MnvCheckboxOptionDirective } from './checkbox-group.directive';
 import { MnvCheckboxCompareFn } from './checkbox-group.tokens';
 
 interface CourseItem {
@@ -61,7 +55,12 @@ class CheckboxGroupHostComponent {
 }
 
 @Component({
-  imports: [ReactiveFormsModule, MnvFormFieldComponent, MnvCheckboxGroupComponent, MnvCheckboxComponent],
+  imports: [
+    ReactiveFormsModule,
+    MnvFormFieldComponent,
+    MnvCheckboxGroupComponent,
+    MnvCheckboxComponent,
+  ],
   template: `
     <mnv-form-field [label]="fieldLabel" [description]="fieldDescription">
       <mnv-checkbox-group [formControl]="control">
@@ -97,11 +96,7 @@ class NgModelCheckboxGroupHostComponent {
 @Component({
   imports: [MnvCheckboxGroupComponent, MnvCheckboxComponent],
   template: `
-    <mnv-checkbox-group
-      [(value)]="selected"
-      [compareWith]="compareById"
-      [aria-label]="ariaLabel"
-    >
+    <mnv-checkbox-group [(value)]="selected" [compareWith]="compareById" [aria-label]="ariaLabel">
       @for (course of courses; track course.id) {
         <mnv-checkbox [value]="course">{{ course.label }}</mnv-checkbox>
       }
@@ -147,10 +142,13 @@ class CustomCardsDirectiveHostComponent {
   readonly fieldDescription = FIELD_DESCRIPTION;
   readonly courses = COURSE_ITEMS;
   readonly compareById = compareCoursesById;
-  readonly control = new FormControl<readonly CourseItem[]>([{ id: 'algorithms', label: 'Algoritmos' }], {
-    nonNullable: true,
-    validators: [Validators.required],
-  });
+  readonly control = new FormControl<readonly CourseItem[]>(
+    [{ id: 'algorithms', label: 'Algoritmos' }],
+    {
+      nonNullable: true,
+      validators: [Validators.required],
+    },
+  );
 }
 
 @Component({
@@ -180,9 +178,7 @@ describe('MnvCheckboxGroupComponent and Directives', () => {
     fixture.detectChanges();
 
     const groupEl = fixture.nativeElement.querySelector('mnv-checkbox-group') as HTMLElement;
-    const checkboxes = Array.from(
-      groupEl.querySelectorAll('mnv-checkbox'),
-    ) as HTMLElement[];
+    const checkboxes = Array.from(groupEl.querySelectorAll('mnv-checkbox')) as HTMLElement[];
 
     expect(groupEl.id).toMatch(/^mnv-checkbox-group-\d+$/);
     expect(groupEl.getAttribute('role')).toBe('group');
@@ -225,9 +221,7 @@ describe('MnvCheckboxGroupComponent and Directives', () => {
     fixture.detectChanges();
 
     const groupEl = fixture.nativeElement.querySelector('mnv-checkbox-group') as HTMLElement;
-    const checkboxes = Array.from(
-      groupEl.querySelectorAll('mnv-checkbox'),
-    ) as HTMLElement[];
+    const checkboxes = Array.from(groupEl.querySelectorAll('mnv-checkbox')) as HTMLElement[];
 
     expect(checkboxes[2].getAttribute('aria-disabled')).toBe('true');
     expect(checkboxes[2].getAttribute('tabindex')).toBe('-1');
@@ -260,9 +254,7 @@ describe('MnvCheckboxGroupComponent and Directives', () => {
     const groupDirective = groupDebugEl.injector.get(MnvCheckboxGroupDirective);
     const providedControl = groupDebugEl.injector.get(MNV_FORM_FIELD_CONTROL);
     const groupEl = fixture.nativeElement.querySelector('mnv-checkbox-group') as HTMLElement;
-    const checkboxes = Array.from(
-      groupEl.querySelectorAll('mnv-checkbox'),
-    ) as HTMLElement[];
+    const checkboxes = Array.from(groupEl.querySelectorAll('mnv-checkbox')) as HTMLElement[];
     const firstBoxEl = checkboxes[0].firstElementChild as HTMLElement;
     const labelEl = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
     const control = fixture.componentInstance.control;
@@ -374,9 +366,7 @@ describe('MnvCheckboxGroupComponent and Directives', () => {
     fixture.detectChanges();
 
     const groupEl = fixture.nativeElement.querySelector('[mnvCheckboxGroup]') as HTMLElement;
-    const options = Array.from(
-      groupEl.querySelectorAll('[mnvCheckboxOption]'),
-    ) as HTMLElement[];
+    const options = Array.from(groupEl.querySelectorAll('[mnvCheckboxOption]')) as HTMLElement[];
     const control = fixture.componentInstance.control;
 
     expect(groupEl.getAttribute('role')).toBe('group');
@@ -404,7 +394,11 @@ describe('MnvCheckboxGroupComponent and Directives', () => {
     expect(control.value).toEqual([COURSE_ITEMS[0]]);
     expect(options[1].getAttribute('aria-checked')).toBe('false');
 
-    const enterEvent = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    const enterEvent = new KeyboardEvent('keydown', {
+      key: 'Enter',
+      bubbles: true,
+      cancelable: true,
+    });
     options[1].dispatchEvent(enterEvent);
     fixture.detectChanges();
     expect(enterEvent.defaultPrevented).toBe(true);
@@ -432,17 +426,19 @@ describe('MnvCheckboxGroupComponent and Directives', () => {
     fixture.detectChanges();
 
     const groupEl = fixture.nativeElement.querySelector('[mnvCheckboxGroup]') as HTMLElement;
-    const options = Array.from(
-      groupEl.querySelectorAll('[mnvCheckboxOption]'),
-    ) as HTMLElement[];
+    const options = Array.from(groupEl.querySelectorAll('[mnvCheckboxOption]')) as HTMLElement[];
 
     expect(options[1].getAttribute('tabindex')).toBe('-1');
     expect(options[1].getAttribute('aria-disabled')).toBe('true');
     expect(options[1].hasAttribute('data-disabled')).toBe(true);
 
     options[1].click();
-    options[1].dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
-    options[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    options[1].dispatchEvent(
+      new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }),
+    );
+    options[1].dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
     fixture.detectChanges();
     expect(fixture.componentInstance.selected()).toEqual(['a']);
 

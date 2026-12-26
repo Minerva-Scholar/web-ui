@@ -76,9 +76,7 @@ class AriaLabelledByCheckboxHostComponent {
 
 @Component({
   imports: [ReactiveFormsModule, MnvCheckboxComponent],
-  template: `
-    <mnv-checkbox [formControl]="control">{{ labelText }}</mnv-checkbox>
-  `,
+  template: ` <mnv-checkbox [formControl]="control">{{ labelText }}</mnv-checkbox> `,
 })
 class ReactiveCheckboxHostComponent {
   readonly labelText = LABEL_TEXT;
@@ -108,9 +106,7 @@ class ReactiveFormFieldCheckboxHostComponent {
 
 @Component({
   imports: [FormsModule, MnvCheckboxComponent],
-  template: `
-    <mnv-checkbox [(ngModel)]="accepted">{{ labelText }}</mnv-checkbox>
-  `,
+  template: ` <mnv-checkbox [(ngModel)]="accepted">{{ labelText }}</mnv-checkbox> `,
 })
 class NgModelCheckboxHostComponent {
   readonly labelText = LABEL_TEXT;
@@ -199,7 +195,9 @@ describe('MnvCheckboxComponent', () => {
 
     const labelledByFixture = TestBed.createComponent(AriaLabelledByCheckboxHostComponent);
     labelledByFixture.detectChanges();
-    const labelledHost = labelledByFixture.nativeElement.querySelector('mnv-checkbox') as HTMLElement;
+    const labelledHost = labelledByFixture.nativeElement.querySelector(
+      'mnv-checkbox',
+    ) as HTMLElement;
     expect(labelledHost.getAttribute('aria-labelledby')).toBe(LABELLED_BY_ID);
   });
 
