@@ -152,6 +152,7 @@ interface DataTableStoryArgs {
   selectable: boolean;
   paginated: boolean;
   loading: boolean;
+  reloading: boolean;
   stickyHeader: boolean;
   striped: boolean;
   hoverable: boolean;
@@ -191,6 +192,11 @@ const meta: Meta<DataTableStoryArgs> = {
     },
     loading: {
       description: 'Exibe linhas de carregamento (skeleton) com `aria-busy="true"`.',
+      control: 'boolean',
+    },
+    reloading: {
+      description:
+        'Indica que os mesmos dados estão sendo atualizados: mantém as linhas ou o erro na tela, com `aria-busy="true"`, mesmo com `loading` ativo.',
       control: 'boolean',
     },
     stickyHeader: {
@@ -516,6 +522,7 @@ export const Playground: Story = {
     selectable: true,
     paginated: true,
     loading: false,
+    reloading: false,
     stickyHeader: false,
     striped: false,
     hoverable: true,
@@ -537,6 +544,7 @@ export const Playground: Story = {
         'selectable',
         'paginated',
         'loading',
+        'reloading',
         'stickyHeader',
         'striped',
         'hoverable',
@@ -642,6 +650,7 @@ export class DataTablePlaygroundComponent {
           [(pageSize)]="pageSize"
           [pageSizeOptions]="[5, 10, 25]"
           [loading]="loading"
+          [reloading]="reloading"
           [stickyHeader]="stickyHeader"
           [striped]="striped"
           [hoverable]="hoverable"

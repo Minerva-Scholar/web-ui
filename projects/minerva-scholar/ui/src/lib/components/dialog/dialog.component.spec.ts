@@ -1,18 +1,10 @@
 import { ApplicationRef, Component, inject, signal, TemplateRef, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MnvButtonComponent } from '../button/button.component';
-import {
-  MNV_DIALOG_DATA,
-  MNV_DIALOG_REF,
-  MnvDialogBodyComponent,
-  MnvDialogConfig,
-  MnvDialogFooterComponent,
-  MnvDialogHeaderComponent,
-  MnvDialogRef,
-  MnvDialogService,
-  MnvDialogSize,
-} from './index';
+import { MNV_DIALOG_DATA, MNV_DIALOG_REF, MnvDialogService } from './index';
+import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from '../overlay';
+import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from '../section';
 
 interface ConfirmDialogData {
   title: string;
@@ -37,8 +29,9 @@ const DEFAULT_CLOSE_LABEL = 'Fechar diálogo';
 const CUSTOM_CLOSE_LABEL = 'Encerrar janela';
 const CUSTOM_ARIA_LABEL = 'Janela de confirmação';
 const CUSTOM_PANEL_CLASS = 'ring-1';
+const FOOTER_BUTTON_SELECTOR = '[mnvFooter] button';
 
-const EXPECTED_SIZE_CLASSES: Record<MnvDialogSize, string> = {
+const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',
@@ -47,31 +40,31 @@ const EXPECTED_SIZE_CLASSES: Record<MnvDialogSize, string> = {
 
 @Component({
   imports: [
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
     MnvButtonComponent,
   ],
   template: `
-    <mnv-dialog-header [showClose]="showClose()" [closeLabel]="closeLabel()">
+    <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
       <h2 class="text-base font-semibold">{{ data.title }}</h2>
-    </mnv-dialog-header>
-    <mnv-dialog-body>
+    </header>
+    <div mnvBody>
       <p>{{ data.message }}</p>
-    </mnv-dialog-body>
-    <mnv-dialog-footer>
+    </div>
+    <footer mnvFooter>
       <button mnvButton variant="secondary" size="sm" (click)="cancel()">
         ${CANCEL_LABEL}
       </button>
       <button mnvButton size="sm" (click)="confirm()">
         ${CONFIRM_LABEL}
       </button>
-    </mnv-dialog-footer>
+    </footer>
   `,
 })
 class ConfirmDialogContentComponent {
   readonly data = inject<ConfirmDialogData>(MNV_DIALOG_DATA);
-  private readonly dialogRef = inject<MnvDialogRef<ConfirmDialogResult>>(MNV_DIALOG_REF);
+  private readonly dialogRef = inject<MnvOverlayRef<ConfirmDialogResult>>(MNV_DIALOG_REF);
 
   readonly showClose = signal(true);
   readonly closeLabel = signal(DEFAULT_CLOSE_LABEL);
@@ -87,24 +80,24 @@ class ConfirmDialogContentComponent {
 
 @Component({
   imports: [
-    MnvDialogHeaderComponent,
-    MnvDialogBodyComponent,
-    MnvDialogFooterComponent,
+    MnvHeaderComponent,
+    MnvBodyDirective,
+    MnvFooterDirective,
     MnvButtonComponent,
   ],
   template: `
     <ng-template #dialogTemplate let-data let-dialogRef="dialogRef">
-      <mnv-dialog-header [showClose]="showClose()" [closeLabel]="closeLabel()">
+      <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
         <h2 class="text-base font-semibold">{{ data.title }}</h2>
-      </mnv-dialog-header>
-      <mnv-dialog-body>
+      </header>
+      <div mnvBody>
         <p>{{ data.message }}</p>
-      </mnv-dialog-body>
-      <mnv-dialog-footer>
+      </div>
+      <footer mnvFooter>
         <button mnvButton size="sm" (click)="dialogRef.close(templateResult)">
           ${TEMPLATE_FOOTER_ACTION}
         </button>
-      </mnv-dialog-footer>
+      </footer>
     </ng-template>
   `,
 })
@@ -117,8 +110,8 @@ class DialogHostComponent {
   readonly templateResult = TEMPLATE_RESULT;
 
   openComponent(
-    config: MnvDialogConfig<ConfirmDialogData> = {},
-  ): MnvDialogRef<ConfirmDialogResult> {
+    config: MnvOverlayConfig<ConfirmDialogData> = {},
+  ): MnvOverlayRef<ConfirmDialogResult> {
     return this.dialogService.open<ConfirmDialogData, ConfirmDialogResult>(
       ConfirmDialogContentComponent,
       {
@@ -128,7 +121,7 @@ class DialogHostComponent {
     );
   }
 
-  openTemplate(config: MnvDialogConfig<ConfirmDialogData> = {}): MnvDialogRef<string> {
+  openTemplate(config: MnvOverlayConfig<ConfirmDialogData> = {}): MnvOverlayRef<string> {
     return this.dialogService.open<ConfirmDialogData, string>(this.dialogTemplate(), {
       data: { title: TEMPLATE_TITLE, message: TEMPLATE_BODY },
       ...config,
@@ -151,6 +144,56 @@ function getBackdropElement(): HTMLElement | null {
 function clickBackdrop(backdrop: HTMLElement): void {
   backdrop.dispatchEvent(new Event('pointerdown', { bubbles: true }));
   backdrop.click();
+}
+
+function getCloseButton(): HTMLButtonElement {
+  return getDialogElement()?.querySelector(
+    `button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+  ) as HTMLButtonElement;
+}
+
+const CLOSE_ATTEMPTS: readonly { path: string; attempt: () => void }[] = [
+  { path: 'the header close button', attempt: () => getCloseButton().click() },
+  {
+    path: 'the Escape key',
+    attempt: () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+  },
+  {
+    path: 'a pointer press on the backdrop',
+    attempt: () => clickBackdrop(getBackdropElement() as HTMLElement),
+  },
+  {
+    path: 'a footer action calling close()',
+    attempt: () =>
+      getDialogElement()?.querySelector<HTMLButtonElement>(FOOTER_BUTTON_SELECTOR)?.click(),
+  },
+];
+
+@Component({
+  imports: [MnvHeaderComponent, MnvFooterDirective],
+  template: `
+    <header mnvHeader>{{ title }}</header>
+    <footer mnvFooter>
+      <button type="button" (click)="finishSaving()">{{ actionLabel }}</button>
+    </footer>
+  `,
+})
+class SavingDialogContentComponent {
+  private readonly dialogRef = inject<MnvOverlayRef>(MNV_DIALOG_REF);
+  private readonly saving = signal(true);
+
+  readonly title = TEMPLATE_TITLE;
+  readonly actionLabel = TEMPLATE_FOOTER_ACTION;
+
+  constructor() {
+    this.dialogRef.preventCloseWhile(this.saving);
+  }
+
+  finishSaving(): void {
+    this.saving.set(false);
+    this.dialogRef.close();
+  }
 }
 
 describe('MnvDialog', () => {
@@ -186,7 +229,7 @@ describe('MnvDialog', () => {
     expect(dialogEl.textContent).toContain(DIALOG_MESSAGE);
     expect(ref.closed()).toBe(false);
 
-    const buttons = Array.from(dialogEl.querySelectorAll('mnv-dialog-footer button'));
+    const buttons = Array.from(dialogEl.querySelectorAll('[mnvFooter] button'));
     const confirmButton = buttons.find((button) => button.textContent?.trim() === CONFIRM_LABEL) as
       | HTMLButtonElement
       | undefined;
@@ -212,9 +255,9 @@ describe('MnvDialog', () => {
     const dialogEl = getDialogElement() as HTMLElement;
     expect(dialogEl).not.toBeNull();
 
-    const headerEl = dialogEl.querySelector('mnv-dialog-header') as HTMLElement;
-    const bodyEl = dialogEl.querySelector('mnv-dialog-body') as HTMLElement;
-    const footerEl = dialogEl.querySelector('mnv-dialog-footer') as HTMLElement;
+    const headerEl = dialogEl.querySelector('[mnvHeader]') as HTMLElement;
+    const bodyEl = dialogEl.querySelector('[mnvBody]') as HTMLElement;
+    const footerEl = dialogEl.querySelector('[mnvFooter]') as HTMLElement;
 
     expect(headerEl).not.toBeNull();
     expect(bodyEl).not.toBeNull();
@@ -245,7 +288,7 @@ describe('MnvDialog', () => {
     flushViews();
 
     const closeButton = getDialogElement()?.querySelector(
-      `mnv-dialog-header button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+      `[mnvHeader] button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
     ) as HTMLButtonElement | null;
     expect(closeButton).not.toBeNull();
     closeButton?.click();
@@ -259,7 +302,7 @@ describe('MnvDialog', () => {
     openRefs.push(refWithoutClose);
     flushViews();
 
-    const hiddenCloseButton = getDialogElement()?.querySelector('mnv-dialog-header button');
+    const hiddenCloseButton = getDialogElement()?.querySelector('[mnvHeader] button');
     expect(hiddenCloseButton).toBeNull();
   });
 
@@ -317,7 +360,7 @@ describe('MnvDialog', () => {
     fixture.detectChanges();
 
     for (const [size, expectedClass] of Object.entries(EXPECTED_SIZE_CLASSES) as [
-      MnvDialogSize,
+      MnvOverlaySize,
       string,
     ][]) {
       const ref = fixture.componentInstance.openComponent({
@@ -340,5 +383,84 @@ describe('MnvDialog', () => {
       await ref.afterClosed();
       flushViews();
     }
+  });
+
+  describe('preventCloseWhile', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.each(CLOSE_ATTEMPTS)('ignores $path while the condition is true', async ({ attempt }) => {
+      const fixture = TestBed.createComponent(DialogHostComponent);
+      fixture.detectChanges();
+      const saving = signal(false);
+      const ref = fixture.componentInstance.openTemplate();
+      openRefs.push(ref);
+      ref.preventCloseWhile(saving);
+
+      saving.set(true);
+      flushViews();
+      attempt();
+      const closedWhileSaving = ref.closed();
+
+      saving.set(false);
+      flushViews();
+      expect(closedWhileSaving).toBe(false);
+      expect(getDialogElement()).not.toBeNull();
+
+      attempt();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+    });
+
+    it('disables the header close button only while the condition is true', () => {
+      const fixture = TestBed.createComponent(DialogHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openTemplate();
+      openRefs.push(ref);
+      ref.preventCloseWhile(saving);
+      flushViews();
+      const disabledWhileSaving = getCloseButton().disabled;
+
+      saving.set(false);
+      flushViews();
+
+      expect(disabledWhileSaving).toBe(true);
+      expect(getCloseButton().disabled).toBe(false);
+    });
+
+    it('closes with the result in the same cycle that releases the condition', async () => {
+      const fixture = TestBed.createComponent(DialogHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openTemplate();
+      openRefs.push(ref);
+      ref.preventCloseWhile(saving);
+      flushViews();
+
+      saving.set(false);
+      ref.close(TEMPLATE_RESULT);
+
+      expect(await ref.afterClosed()).toBe(TEMPLATE_RESULT);
+    });
+
+    it('lets the content component prevent its own dialog from closing', async () => {
+      const ref = TestBed.inject(MnvDialogService).open(SavingDialogContentComponent);
+      flushViews();
+
+      expect(ref.closePrevented()).toBe(true);
+      expect(getCloseButton().disabled).toBe(true);
+
+      getDialogElement()?.querySelector<HTMLButtonElement>(FOOTER_BUTTON_SELECTOR)?.click();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+    });
   });
 });

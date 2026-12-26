@@ -35,6 +35,7 @@ import {
   MnvStepperPreviousDirective,
 } from '../../lib/components/stepper';
 import { MnvSwitchComponent } from '../../lib/components/switch/switch.component';
+import { normalizeForSearch } from '../../lib/utils/text-search';
 
 const CAMPUS_OPTIONS: readonly MnvSelectOption<string>[] = [
   { value: 'central', label: 'Campus Central' },
@@ -272,10 +273,8 @@ class FormsOverviewExampleComponent {
   readonly isLastStep = computed(() => this.activeStep() === LAST_STEP_INDEX);
   readonly activityQuery = signal('');
   readonly filteredActivities = computed(() => {
-    const term = this.activityQuery().trim().toLowerCase();
-    return term
-      ? ACTIVITY_OPTIONS.filter((item) => item.label.toLowerCase().includes(term))
-      : ACTIVITY_OPTIONS;
+    const term = normalizeForSearch(this.activityQuery());
+    return ACTIVITY_OPTIONS.filter((item) => normalizeForSearch(item.label).includes(term));
   });
   readonly submittedValue = signal<Record<string, unknown> | null>(null);
 
@@ -336,6 +335,7 @@ import {
   MnvStepperNextDirective,
   MnvStepperPreviousDirective,
   MnvSwitchComponent,
+  normalizeForSearch,
 } from '@minerva-scholar/ui';
 
 @Component({
@@ -527,10 +527,8 @@ export class EnrollmentFormComponent {
 
   readonly activityQuery = signal('');
   readonly filteredActivities = computed(() => {
-    const term = this.activityQuery().trim().toLowerCase();
-    return term
-      ? this.activityOptions.filter((item) => item.label.toLowerCase().includes(term))
-      : this.activityOptions;
+    const term = normalizeForSearch(this.activityQuery());
+    return this.activityOptions.filter((item) => normalizeForSearch(item.label).includes(term));
   });
 
   readonly form = new FormGroup({

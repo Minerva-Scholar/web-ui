@@ -31,6 +31,9 @@ pnpm build
 # Testes unitários (Vitest)
 pnpm test
 
+# Tipos da biblioteca e das stories
+pnpm typecheck
+
 # Storybook local (http://localhost:6006)
 pnpm storybook
 

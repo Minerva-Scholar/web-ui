@@ -15,7 +15,8 @@ Importe `MnvDataTableComponent` e `createMnvColumnHelper` de `@minerva-scholar/u
 
 ## Estados
 
-- **Carregando:** com `loading` ativo, a tabela exibe linhas de esqueleto animadas e sinaliza `aria-busy="true"`. O carregamento tem prioridade sobre os demais estados, inclusive durante uma nova tentativa.
+- **Carregando:** com `loading` ativo, a tabela exibe linhas de esqueleto animadas e sinaliza `aria-busy="true"`. São `pageSize` linhas ou, com `[paginated]="false"`, no máximo cinco. O carregamento tem prioridade sobre os demais estados, exceto a atualização.
+- **Atualizando:** com `reloading` ativo, a tabela mantém na tela o que já exibia (linhas, vazio ou erro) e sinaliza `aria-busy="true"`. A busca e a paginação continuam disponíveis. Se havia um erro, a ação `Tentar novamente` aparece em carregamento.
 - **Erro:** com um objeto em `error`, a tabela substitui as linhas por uma mensagem de falha até `error` voltar a `null`.
     - O objeto aceita `title`, `description` e `icon`; os campos omitidos usam o texto e o ícone padrão.
     - Com `retryable: true`, a mensagem exibe a ação `Tentar novamente` (texto alterável em `retryLabel`), que emite o evento `retry`.
@@ -29,9 +30,32 @@ Os objetos `empty` e `error` usam os tipos `MnvEmptyState` e `MnvErrorState`, e 
 
 <Canvas of={DataTableStories.States} />
 
+### Primeira carga e atualização
+
+Use `loading` quando ainda não há dados para mostrar, como na primeira carga ou ao trocar de página. Use `reloading` quando os mesmos dados são buscados de novo, como depois de uma gravação ou em uma nova tentativa. Com um `Resource`, passe os dois, porque `isLoading()` também é verdadeiro durante o `reload()` e `reloading` tem prioridade:
+
+```html
+<mnv-data-table
+  [data]="courses()"
+  [columns]="columns"
+  [loading]="coursesResource.isLoading()"
+  [reloading]="coursesResource.status() === 'reloading'"
+  [error]="loadError()"
+  (retry)="coursesResource.reload()"
+/>
+```
+
 ## Busca
 
 A busca espera a pessoa parar de digitar por `searchDebounceMs` (padrão de 300 ms) antes de atualizar `[(search)]` e voltar à página 1. Assim, a tabela não filtra nem dispara uma consulta a cada tecla. Limpar o campo vale na hora, e com `0` a busca vale a cada tecla.
+
+A busca local ignora acentos, maiúsculas e espaços sobrando: "olimpia" encontra "Vila Olímpia". Com `manualFiltering`, essa regra fica a cargo da API.
+
+Todas as colunas de texto e de número entram na busca. Se uma coluna atrapalha o resultado, como uma contagem ou um total, tire-a da busca com `enableGlobalFilter: false`:
+
+```ts
+columnHelper.accessor('buildingCount', { header: 'Edifícios', enableGlobalFilter: false });
+```
 
 ## Dados no servidor
 
@@ -40,6 +64,10 @@ Quando a API ordena, busca ou pagina os registros, a tabela deixa de fazer essas
 - `manualSorting`: a tabela atualiza `[(sorting)]` e mantém a ordem recebida.
 - `manualFiltering`: a tabela atualiza `[(search)]` e não filtra os dados recebidos.
 - `manualPagination`: a tabela atualiza `[(page)]` e `[(pageSize)]` e usa `totalItems` para o total de registros.
+
+Com `manualPagination` e sem `manualSorting`, os cabeçalhos não ordenam, porque a tabela só tem os registros da página atual. Não é preciso desligar a ordenação em cada coluna.
+
+Se a página atual deixar de existir, por exemplo depois de excluir o último registro da última página, a tabela atualiza `[(page)]` para a última página válida. Isso vale também para a paginação local. A página não muda durante o carregamento, com `error`, com o total igual a `0` ou, com `manualPagination`, sem `totalItems`.
 
 ## Propriedades
 

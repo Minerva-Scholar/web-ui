@@ -98,10 +98,10 @@ export class MnvSidebarProfileComponent {
       return null;
     }
 
-    const parts = [this.name().trim(), this.resolvedSubtitle(), this.resolvedMeta()].filter(
-      (part): part is string => Boolean(part),
-    );
-    return parts.length > 0 ? parts.join(' — ') : null;
+    const subtitle = this.resolvedSubtitle();
+    const meta = this.resolvedMeta();
+    const parts = [this.name().trim(), subtitle && `<${subtitle}>`, meta && `[${meta}]`];
+    return parts.filter(Boolean).join(' ') || null;
   });
   protected readonly tooltipPlacement = computed<MnvTooltipPlacement>(() =>
     this.isNavbarCompact() ? 'bottom' : 'right',

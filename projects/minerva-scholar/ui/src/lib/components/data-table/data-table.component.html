@@ -34,7 +34,7 @@
   <table
     class="w-full border-collapse text-left"
     [attr.aria-label]="ariaLabel()"
-    [attr.aria-busy]="loading() ? 'true' : null"
+    [attr.aria-busy]="isBusy() ? 'true' : null"
   >
     <thead [class]="theadClass()">
       @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
@@ -49,7 +49,7 @@
                 size="sm"
                 [checked]="isAllPageRowsSelected()"
                 [indeterminate]="isSomePageRowsSelected()"
-                [disabled]="loading() || hasError() || rows().length === 0"
+                [disabled]="showSkeleton() || hasError() || rows().length === 0"
                 aria-label="Selecionar todas as linhas"
                 (checkedChange)="toggleAllPageRowsSelected($event)"
               />
@@ -94,7 +94,7 @@
     </thead>
 
     <tbody [class]="tbodyClass">
-      @if (loading()) {
+      @if (showSkeleton()) {
         @for (rowIndex of skeletonRowIndices(); track rowIndex) {
           <tr>
             @if (selectable()) {
@@ -120,7 +120,11 @@
               [icon]="error.icon"
             >
               @if (retryLabel(); as label) {
-                <mnv-content-state-retry [label]="label" (retry)="retry.emit()" />
+                <mnv-content-state-retry
+                  [label]="label"
+                  [retrying]="reloading()"
+                  (retry)="retry.emit()"
+                />
               }
             </mnv-content-state>
           </td>
@@ -171,6 +175,6 @@
     [(pageSize)]="pageSize"
     [totalItems]="resolvedTotalItems()"
     [pageSizeOptions]="pageSizeOptions()"
-    [disabled]="loading()"
+    [disabled]="showSkeleton()"
   />
 }

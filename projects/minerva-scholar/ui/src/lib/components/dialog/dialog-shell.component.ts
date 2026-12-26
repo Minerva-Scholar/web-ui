@@ -1,8 +1,8 @@
-import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import {
+  Binding,
   ChangeDetectionStrategy,
   Component,
-  effect,
   inject,
   Injector,
   TemplateRef,
@@ -11,15 +11,17 @@ import {
 } from '@angular/core';
 import { injectDialogRef, NgpDialog, NgpDialogOverlay } from 'ng-primitives/dialog';
 import { cn } from '../../utils/cn';
+import { MnvComponentOutletDirective } from '../../utils/component-outlet.directive';
+import { MnvOverlaySize } from '../overlay';
 import {
-  MNV_DIALOG_DATA,
-  MNV_DIALOG_REF,
-  MNV_DIALOG_SHELL_BRIDGE,
-  MnvDialogShellBridge,
-  MnvDialogShellData,
-  MnvDialogSize,
-  MnvDialogTemplateContext,
-} from './dialog.tokens';
+  createOverlayContext,
+  OVERLAY_CONTEXT,
+  SECTION_WRAPPER_CLASSES,
+} from '../overlay/overlay-context';
+import { OverlayShellData } from '../overlay/overlay-opener';
+import { MNV_DIALOG_DATA, MNV_DIALOG_REF, MnvDialogTemplateContext } from './dialog.tokens';
+
+const DEFAULT_CLOSE_LABEL = 'Fechar diálogo';
 
 const DIALOG_OVERLAY_CLASSES =
   'fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40';
@@ -29,7 +31,7 @@ const DIALOG_PANEL_BASE_CLASSES =
 
 const DIALOG_COMPONENT_HOST_CLASSES = '[&>*]:flex [&>*]:flex-col [&>*]:flex-1 [&>*]:min-h-0';
 
-const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
+const DIALOG_SIZE_CLASSES: Record<MnvOverlaySize, string> = {
   sm: 'max-w-sm',
   md: 'max-w-md',
   lg: 'max-w-lg',
@@ -38,19 +40,11 @@ const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
 
 @Component({
   selector: 'mnv-dialog-shell',
-  imports: [NgComponentOutlet, NgTemplateOutlet, NgpDialogOverlay, NgpDialog],
+  imports: [MnvComponentOutletDirective, NgTemplateOutlet, NgpDialogOverlay, NgpDialog],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      ngpDialogOverlay
-      [ngpDialogOverlayCloseOnClick]="closeOnBackdrop"
-      [class]="overlayClass"
-    >
-      <div
-        ngpDialog
-        [class]="panelClass"
-        [attr.aria-label]="ariaLabel || null"
-      >
+    <div ngpDialogOverlay [ngpDialogOverlayCloseOnClick]="closeOnBackdrop" [class]="overlayClass">
+      <div ngpDialog [class]="panelClass" [attr.aria-label]="ariaLabel || null">
         @if (templateContent; as template) {
           <ng-container
             [ngTemplateOutlet]="template"
@@ -59,8 +53,9 @@ const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
           />
         } @else if (componentContent; as component) {
           <ng-container
-            [ngComponentOutlet]="component"
-            [ngComponentOutletInjector]="contentInjector"
+            [mnvComponentOutlet]="component"
+            [mnvComponentOutletInjector]="contentInjector"
+            [mnvComponentOutletBindings]="componentBindings"
           />
         }
       </div>
@@ -68,12 +63,9 @@ const DIALOG_SIZE_CLASSES: Record<MnvDialogSize, string> = {
   `,
 })
 export class MnvDialogShellComponent {
-  private readonly ngpDialogRef = injectDialogRef<MnvDialogShellData<unknown, unknown>, unknown>();
+  private readonly ngpDialogRef = injectDialogRef<OverlayShellData>();
   private readonly injector = inject(Injector);
   private readonly ngpDialog = viewChild(NgpDialog);
-
-  private readonly pendingTitleIds = new Set<string>();
-  private readonly registeredTitleIds = new Set<string>();
 
   protected readonly overlayClass = DIALOG_OVERLAY_CLASSES;
   protected readonly panelClass: string;
@@ -81,19 +73,22 @@ export class MnvDialogShellComponent {
   protected readonly ariaLabel: string | undefined;
   protected readonly templateContent: TemplateRef<unknown> | null;
   protected readonly componentContent: Type<unknown> | null;
+  protected readonly componentBindings: Binding[];
   protected readonly templateContext: MnvDialogTemplateContext<unknown, unknown>;
   protected readonly contentInjector: Injector;
 
   constructor() {
     const shellData = this.ngpDialogRef.data;
-    const dialogRef = shellData.resolveDialogRef(this.ngpDialogRef);
+    const dialogRef = shellData.resolveRef(this.ngpDialogRef);
 
     this.closeOnBackdrop = shellData.closeOnBackdrop;
     this.ariaLabel = shellData.ariaLabel;
     this.templateContent = shellData.content instanceof TemplateRef ? shellData.content : null;
     this.componentContent = shellData.content instanceof TemplateRef ? null : shellData.content;
+    this.componentBindings = shellData.bindings;
     this.panelClass = cn(
       DIALOG_PANEL_BASE_CLASSES,
+      SECTION_WRAPPER_CLASSES,
       DIALOG_SIZE_CLASSES[shellData.size],
       this.componentContent ? DIALOG_COMPONENT_HOST_CLASSES : '',
       shellData.panelClass,
@@ -103,57 +98,21 @@ export class MnvDialogShellComponent {
       dialogRef,
     };
 
-    const shellBridge: MnvDialogShellBridge = {
-      registerTitleId: (id) => this.registerTitleId(id),
-      unregisterTitleId: (id) => this.unregisterTitleId(id),
-    };
-
     this.contentInjector = Injector.create({
       parent: this.injector,
       providers: [
         { provide: MNV_DIALOG_DATA, useValue: shellData.data },
         { provide: MNV_DIALOG_REF, useValue: dialogRef },
-        { provide: MNV_DIALOG_SHELL_BRIDGE, useValue: shellBridge },
+        {
+          provide: OVERLAY_CONTEXT,
+          useValue: createOverlayContext({
+            dialog: this.ngpDialog,
+            ref: dialogRef,
+            closeLabel: DEFAULT_CLOSE_LABEL,
+            ariaLabel: this.ariaLabel,
+          }),
+        },
       ],
     });
-
-    effect(() => {
-      const dialog = this.ngpDialog();
-      if (!dialog || this.ariaLabel) {
-        return;
-      }
-
-      for (const id of this.pendingTitleIds) {
-        if (!this.registeredTitleIds.has(id)) {
-          this.registeredTitleIds.add(id);
-          dialog.setLabelledBy(id);
-        }
-      }
-      this.pendingTitleIds.clear();
-    });
-  }
-
-  private registerTitleId(id: string): void {
-    if (this.ariaLabel) {
-      return;
-    }
-
-    const dialog = this.ngpDialog();
-    if (dialog) {
-      if (!this.registeredTitleIds.has(id)) {
-        this.registeredTitleIds.add(id);
-        dialog.setLabelledBy(id);
-      }
-      return;
-    }
-
-    this.pendingTitleIds.add(id);
-  }
-
-  private unregisterTitleId(id: string): void {
-    this.pendingTitleIds.delete(id);
-    if (this.registeredTitleIds.delete(id)) {
-      this.ngpDialog()?.removeLabelledBy(id);
-    }
   }
 }

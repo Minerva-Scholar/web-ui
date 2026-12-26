@@ -25,7 +25,9 @@ const PROFILE_NAME = 'Ana Clara Souza';
 const PROFILE_INITIALS = 'AS';
 const PROFILE_SUBTITLE = 'ana.souza@minerva.edu.br';
 const PROFILE_META = 'Coordenadora Acadêmica';
-const PROFILE_FULL_TITLE = `${PROFILE_NAME} — ${PROFILE_SUBTITLE} — ${PROFILE_META}`;
+const PROFILE_FULL_TITLE = `${PROFILE_NAME} <${PROFILE_SUBTITLE}> [${PROFILE_META}]`;
+const PROFILE_TITLE_WITHOUT_SUBTITLE = `${PROFILE_NAME} [${PROFILE_META}]`;
+const PROFILE_TITLE_WITHOUT_META = `${PROFILE_NAME} <${PROFILE_SUBTITLE}>`;
 const SEARCH_LABEL = 'Buscar';
 const SEARCH_PLACEHOLDER = 'Buscar...';
 const CAMPUS_LABEL = 'Selecionar campus';
@@ -357,6 +359,31 @@ describe('MnvSidebarComponent', () => {
     expect(infoContainer.className).toContain('sr-only');
     expect(profileEl.getAttribute('title')).toBeNull();
     expectTooltipOnEvent(profileEl, 'mouseenter', PROFILE_FULL_TITLE, TOOLTIP_PLACEMENT_RIGHT);
+  });
+
+  it.each([
+    {
+      omitted: 'subtitle',
+      subtitle: undefined,
+      meta: PROFILE_META,
+      expected: PROFILE_TITLE_WITHOUT_SUBTITLE,
+    },
+    {
+      omitted: 'meta',
+      subtitle: PROFILE_SUBTITLE,
+      meta: undefined,
+      expected: PROFILE_TITLE_WITHOUT_META,
+    },
+    { omitted: 'subtitle and meta', subtitle: undefined, meta: undefined, expected: PROFILE_NAME },
+  ])('omits $omitted from the compact profile tooltip', ({ subtitle, meta, expected }) => {
+    const fixture = TestBed.createComponent(SidebarHostComponent);
+    fixture.componentInstance.collapsed.set(true);
+    fixture.componentInstance.profileSubtitle.set(subtitle);
+    fixture.componentInstance.profileMeta.set(meta);
+    fixture.detectChanges();
+
+    const profileEl = fixture.nativeElement.querySelector('mnv-sidebar-profile') as HTMLElement;
+    expectTooltipOnEvent(profileEl, 'mouseenter', expected, TOOLTIP_PLACEMENT_RIGHT);
   });
 
   it('renders mnv-sidebar-control expanded with search input and select, hides when collapsed and expands on icon click', () => {

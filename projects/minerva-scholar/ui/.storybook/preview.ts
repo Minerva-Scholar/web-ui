@@ -63,7 +63,7 @@ export default definePreview({
     layout: 'padded',
     docs: {
       source: {
-        language: 'ts',
+        language: 'typescript',
       },
     },
     controls: {

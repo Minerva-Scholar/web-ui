@@ -13,7 +13,7 @@ import type { Meta, StoryObj } from '@storybook/angular-vite';
         <section class="space-y-3">
           <div class="flex items-baseline justify-between gap-default">
             <code class="font-mono text-sm font-semibold">{{ item.gapClass }} / {{ item.padClass }}</code>
-            <span class="font-mono text-xs text-muted">{{ item.px }} — {{ item.usage }}</span>
+            <span class="font-mono text-xs text-muted">{{ item.px }}: {{ item.usage }}</span>
           </div>
 
           <div class="inline-block border border-default bg-surface-muted rounded-default" [class]="item.padClass">

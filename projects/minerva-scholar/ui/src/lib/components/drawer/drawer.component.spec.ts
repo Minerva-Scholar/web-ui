@@ -1,18 +1,9 @@
 import { Component, TemplateRef, inject, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
-import {
-  MNV_DRAWER_DATA,
-  MNV_DRAWER_REF,
-  MnvDrawerBodyComponent,
-  MnvDrawerConfig,
-  MnvDrawerFooterComponent,
-  MnvDrawerHeaderComponent,
-  MnvDrawerRef,
-  MnvDrawerService,
-  MnvDrawerSide,
-  MnvDrawerSize,
-} from './index';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerService, MnvDrawerSide } from './index';
+import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from '../overlay';
+import { MnvBodyDirective, MnvFooterDirective, MnvHeaderComponent } from '../section';
 
 interface FilterDrawerData {
   title: string;
@@ -44,8 +35,10 @@ const CUSTOM_PANEL_CLASS = 'bg-surface-muted';
 const CUSTOM_SECTION_CLASS = 'px-6';
 const PANEL_SELECTOR = 'mnv-drawer-shell [role="dialog"]';
 const BACKDROP_SELECTOR = 'mnv-drawer-shell > div';
+const TEMPLATE_CLOSE_SELECTOR = '[data-testid="template-close-btn"]';
+const FINISH_SAVING_SELECTOR = '[data-testid="finish-saving-btn"]';
 
-const EXPECTED_SIZE_CLASSES: Record<MnvDrawerSize, readonly string[]> = {
+const EXPECTED_SIZE_CLASSES: Record<MnvOverlaySize, readonly string[]> = {
   sm: ['sm:w-1/4', 'sm:min-w-72'],
   md: ['sm:w-1/3', 'sm:min-w-80'],
   lg: ['sm:w-1/2'],
@@ -53,22 +46,22 @@ const EXPECTED_SIZE_CLASSES: Record<MnvDrawerSize, readonly string[]> = {
 };
 
 @Component({
-  imports: [MnvDrawerHeaderComponent, MnvDrawerBodyComponent, MnvDrawerFooterComponent],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
-    <mnv-drawer-header [showClose]="showClose()" [closeLabel]="closeLabel()" [class]="headerClass()">
+    <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()" [class]="headerClass()">
       <h2>{{ data.title }}</h2>
-    </mnv-drawer-header>
-    <mnv-drawer-body [class]="bodyClass()">
+    </header>
+    <div mnvBody [class]="bodyClass()">
       <p data-testid="drawer-semester">{{ data.selectedSemester }}</p>
-    </mnv-drawer-body>
-    <mnv-drawer-footer [class]="footerClass()">
+    </div>
+    <footer mnvFooter [class]="footerClass()">
       <button type="button" data-testid="apply-btn" (click)="apply()">Aplicar</button>
-    </mnv-drawer-footer>
+    </footer>
   `,
 })
 class FilterDrawerContentComponent {
   readonly data = inject<FilterDrawerData>(MNV_DRAWER_DATA);
-  private readonly drawerRef = inject<MnvDrawerRef<FilterDrawerResult>>(MNV_DRAWER_REF);
+  private readonly drawerRef = inject<MnvOverlayRef<FilterDrawerResult>>(MNV_DRAWER_REF);
 
   readonly showClose = signal(true);
   readonly closeLabel = signal(DEFAULT_CLOSE_LABEL);
@@ -82,7 +75,7 @@ class FilterDrawerContentComponent {
 }
 
 @Component({
-  imports: [MnvDrawerHeaderComponent, MnvDrawerBodyComponent, MnvDrawerFooterComponent],
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
     <button type="button" data-testid="open-component-btn" (click)="openComponentDrawer()">
       Abrir componente
@@ -92,17 +85,17 @@ class FilterDrawerContentComponent {
     </button>
 
     <ng-template #drawerTemplate>
-      <mnv-drawer-header [showClose]="showClose()" [closeLabel]="closeLabel()">
+      <header mnvHeader [showClose]="showClose()" [closeLabel]="closeLabel()">
         <h2>{{ templateTitle }}</h2>
-      </mnv-drawer-header>
-      <mnv-drawer-body>
+      </header>
+      <div mnvBody>
         <p>{{ templateBody }}</p>
-      </mnv-drawer-body>
-      <mnv-drawer-footer>
+      </div>
+      <footer mnvFooter>
         <button type="button" data-testid="template-close-btn" (click)="closeFromTemplate()">
           {{ templateActionLabel }}
         </button>
-      </mnv-drawer-footer>
+      </footer>
     </ng-template>
   `,
 })
@@ -111,7 +104,7 @@ class DrawerHostComponent {
   readonly drawerTemplate = viewChild.required<TemplateRef<unknown>>('drawerTemplate');
 
   readonly side = signal<MnvDrawerSide>('right');
-  readonly size = signal<MnvDrawerSize>('md');
+  readonly size = signal<MnvOverlaySize>('md');
   readonly closeOnBackdrop = signal(true);
   readonly closeOnEscape = signal(true);
   readonly ariaLabel = signal<string | undefined>(CUSTOM_ARIA_LABEL);
@@ -123,15 +116,17 @@ class DrawerHostComponent {
   readonly templateBody = TEMPLATE_BODY_TEXT;
   readonly templateActionLabel = TEMPLATE_ACTION_LABEL;
 
-  activeRef: MnvDrawerRef<FilterDrawerResult | string> | null = null;
+  activeRef: MnvOverlayRef<FilterDrawerResult | string> | null = null;
   lastResult: FilterDrawerResult | string | undefined;
 
-  openComponentDrawer(overrides?: Partial<MnvDrawerConfig<FilterDrawerData>>): MnvDrawerRef<FilterDrawerResult> {
+  openComponentDrawer(
+    overrides?: MnvOverlayConfig<FilterDrawerData>,
+    side: MnvDrawerSide = this.side(),
+  ): MnvOverlayRef<FilterDrawerResult> {
     const ref = this.drawerService.open<FilterDrawerData, FilterDrawerResult>(
       FilterDrawerContentComponent,
       {
         data: INITIAL_DATA,
-        side: this.side(),
         size: this.size(),
         closeOnBackdrop: this.closeOnBackdrop(),
         closeOnEscape: this.closeOnEscape(),
@@ -139,6 +134,7 @@ class DrawerHostComponent {
         class: this.extraClass(),
         ...overrides,
       },
+      { side },
     );
     this.activeRef = ref;
     void ref.afterClosed().then((result) => {
@@ -147,16 +143,19 @@ class DrawerHostComponent {
     return ref;
   }
 
-  openTemplateDrawer(overrides?: Partial<MnvDrawerConfig<unknown>>): MnvDrawerRef<string> {
-    const ref = this.drawerService.open<unknown, string>(this.drawerTemplate(), {
-      side: this.side(),
-      size: this.size(),
-      closeOnBackdrop: this.closeOnBackdrop(),
-      closeOnEscape: this.closeOnEscape(),
-      ariaLabel: this.ariaLabel(),
-      class: this.extraClass(),
-      ...overrides,
-    });
+  openTemplateDrawer(overrides?: MnvOverlayConfig): MnvOverlayRef<string> {
+    const ref = this.drawerService.open<unknown, string>(
+      this.drawerTemplate(),
+      {
+        size: this.size(),
+        closeOnBackdrop: this.closeOnBackdrop(),
+        closeOnEscape: this.closeOnEscape(),
+        ariaLabel: this.ariaLabel(),
+        class: this.extraClass(),
+        ...overrides,
+      },
+      { side: this.side() },
+    );
     this.activeRef = ref;
     void ref.afterClosed().then((result) => {
       this.lastResult = result;
@@ -177,12 +176,67 @@ function getBackdrop(): HTMLElement | null {
   return document.body.querySelector(BACKDROP_SELECTOR);
 }
 
+function getCloseButton(): HTMLButtonElement {
+  return getPanel()?.querySelector(
+    `button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+  ) as HTMLButtonElement;
+}
+
+const CLOSE_ATTEMPTS: readonly { path: string; attempt: () => void }[] = [
+  { path: 'the header close button', attempt: () => getCloseButton().click() },
+  {
+    path: 'the Escape key',
+    attempt: () =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })),
+  },
+  {
+    path: 'a pointer press on the backdrop',
+    attempt: () => {
+      getBackdrop()?.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      getBackdrop()?.click();
+    },
+  },
+  { path: 'a click on the backdrop', attempt: () => getBackdrop()?.click() },
+  {
+    path: 'a footer action calling close()',
+    attempt: () => getPanel()?.querySelector<HTMLButtonElement>(TEMPLATE_CLOSE_SELECTOR)?.click(),
+  },
+];
+
 @Component({
-  imports: [MnvDrawerHeaderComponent, MnvDrawerBodyComponent, MnvDrawerFooterComponent],
+  imports: [MnvHeaderComponent, MnvFooterDirective],
   template: `
-    <mnv-drawer-header [class]="customClass">Cabeçalho</mnv-drawer-header>
-    <mnv-drawer-body [class]="customClass">Corpo</mnv-drawer-body>
-    <mnv-drawer-footer [class]="customClass">Rodapé</mnv-drawer-footer>
+    <header mnvHeader>{{ title }}</header>
+    <footer mnvFooter>
+      <button type="button" data-testid="finish-saving-btn" (click)="finishSaving()">
+        {{ actionLabel }}
+      </button>
+    </footer>
+  `,
+})
+class SavingDrawerContentComponent {
+  private readonly drawerRef = inject<MnvOverlayRef>(MNV_DRAWER_REF);
+  private readonly saving = signal(true);
+
+  readonly title = TEMPLATE_TITLE;
+  readonly actionLabel = TEMPLATE_ACTION_LABEL;
+
+  constructor() {
+    this.drawerRef.preventCloseWhile(this.saving);
+  }
+
+  finishSaving(): void {
+    this.saving.set(false);
+    this.drawerRef.close();
+  }
+}
+
+@Component({
+  imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
+  template: `
+    <header mnvHeader [class]="customClass">Cabeçalho</header>
+    <div mnvBody [class]="customClass">Corpo</div>
+    <footer mnvFooter [class]="customClass">Rodapé</footer>
   `,
 })
 class DrawerSectionsHostComponent {
@@ -236,9 +290,9 @@ describe('MnvDrawer', () => {
     fixture.detectChanges();
 
     const panel = getPanel();
-    const header = panel?.querySelector('mnv-drawer-header') as HTMLElement;
-    const body = panel?.querySelector('mnv-drawer-body') as HTMLElement;
-    const footer = panel?.querySelector('mnv-drawer-footer') as HTMLElement;
+    const header = panel?.querySelector('[mnvHeader]') as HTMLElement;
+    const body = panel?.querySelector('[mnvBody]') as HTMLElement;
+    const footer = panel?.querySelector('[mnvFooter]') as HTMLElement;
 
     expect(header).not.toBeNull();
     expect(header.className).toContain('border-b');
@@ -259,7 +313,9 @@ describe('MnvDrawer', () => {
     expect(footer.className).toContain('justify-end');
     expect(footer.textContent).toContain(TEMPLATE_ACTION_LABEL);
 
-    const closeBtn = header.querySelector(`button[aria-label="${DEFAULT_CLOSE_LABEL}"]`) as HTMLButtonElement;
+    const closeBtn = header.querySelector(
+      `button[aria-label="${DEFAULT_CLOSE_LABEL}"]`,
+    ) as HTMLButtonElement;
     expect(closeBtn).not.toBeNull();
 
     closeBtn.click();
@@ -269,11 +325,21 @@ describe('MnvDrawer', () => {
     expect(getPanel()).toBeNull();
   });
 
+  it('adds the panel to the page already styled, so that it animates in', () => {
+    TestBed.inject(MnvDrawerService).open(FilterDrawerContentComponent, { data: INITIAL_DATA });
+    expect(getBackdrop()).toBeNull();
+
+    TestBed.tick();
+
+    expect(getBackdrop()?.className).toContain('starting:opacity-0');
+    expect(getPanel()?.className).toContain('starting:translate-x-full');
+  });
+
   it('applies left/right side positioning, border direction and sm/md/lg/xl width classes', async () => {
     const fixture = TestBed.createComponent(DrawerHostComponent);
     fixture.detectChanges();
 
-    const leftSmRef = fixture.componentInstance.openComponentDrawer({ side: 'left', size: 'sm' });
+    const leftSmRef = fixture.componentInstance.openComponentDrawer({ size: 'sm' }, 'left');
     fixture.detectChanges();
 
     expect(getBackdrop()?.className).toContain('justify-start');
@@ -285,7 +351,7 @@ describe('MnvDrawer', () => {
     leftSmRef.close();
     await leftSmRef.afterClosed();
 
-    const rightMdRef = fixture.componentInstance.openComponentDrawer({ side: 'right', size: 'md' });
+    const rightMdRef = fixture.componentInstance.openComponentDrawer({ size: 'md' }, 'right');
     fixture.detectChanges();
 
     expect(getBackdrop()?.className).toContain('justify-end');
@@ -297,7 +363,7 @@ describe('MnvDrawer', () => {
     rightMdRef.close();
     await rightMdRef.afterClosed();
 
-    const rightLgRef = fixture.componentInstance.openComponentDrawer({ side: 'right', size: 'lg' });
+    const rightLgRef = fixture.componentInstance.openComponentDrawer({ size: 'lg' }, 'right');
     fixture.detectChanges();
 
     for (const expectedClass of EXPECTED_SIZE_CLASSES.lg) {
@@ -307,11 +373,10 @@ describe('MnvDrawer', () => {
     rightLgRef.close();
     await rightLgRef.afterClosed();
 
-    const rightXlRef = fixture.componentInstance.openComponentDrawer({
-      side: 'right',
-      size: 'xl',
-      class: CUSTOM_PANEL_CLASS,
-    });
+    const rightXlRef = fixture.componentInstance.openComponentDrawer(
+      { size: 'xl', class: CUSTOM_PANEL_CLASS },
+      'right',
+    );
     fixture.detectChanges();
 
     for (const expectedClass of EXPECTED_SIZE_CLASSES.xl) {
@@ -400,7 +465,7 @@ describe('MnvDrawer', () => {
     fixture.detectChanges();
 
     expect(
-      getPanel()?.querySelector(`mnv-drawer-header button[aria-label="${DEFAULT_CLOSE_LABEL}"]`),
+      getPanel()?.querySelector(`[mnvHeader] button[aria-label="${DEFAULT_CLOSE_LABEL}"]`),
     ).toBeNull();
     hiddenCloseRef.close();
     await hiddenCloseRef.afterClosed();
@@ -412,7 +477,7 @@ describe('MnvDrawer', () => {
     const customLabelRef = fixture.componentInstance.openTemplateDrawer();
     fixture.detectChanges();
     expect(
-      getPanel()?.querySelector(`mnv-drawer-header button[aria-label="${CUSTOM_CLOSE_LABEL}"]`),
+      getPanel()?.querySelector(`[mnvHeader] button[aria-label="${CUSTOM_CLOSE_LABEL}"]`),
     ).not.toBeNull();
     customLabelRef.close();
     await customLabelRef.afterClosed();
@@ -420,14 +485,92 @@ describe('MnvDrawer', () => {
     const sectionFixture = TestBed.createComponent(DrawerSectionsHostComponent);
     sectionFixture.detectChanges();
 
-    expect(sectionFixture.nativeElement.querySelector('mnv-drawer-header').className).toContain(
+    expect(sectionFixture.nativeElement.querySelector('[mnvHeader]').className).toContain(
       CUSTOM_SECTION_CLASS,
     );
-    expect(sectionFixture.nativeElement.querySelector('mnv-drawer-body').className).toContain(
+    expect(sectionFixture.nativeElement.querySelector('[mnvBody]').className).toContain(
       CUSTOM_SECTION_CLASS,
     );
-    expect(sectionFixture.nativeElement.querySelector('mnv-drawer-footer').className).toContain(
+    expect(sectionFixture.nativeElement.querySelector('[mnvFooter]').className).toContain(
       CUSTOM_SECTION_CLASS,
     );
+  });
+
+  describe('preventCloseWhile', () => {
+    beforeEach(() => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.each(CLOSE_ATTEMPTS)('ignores $path while the condition is true', async ({ attempt }) => {
+      const fixture = TestBed.createComponent(DrawerHostComponent);
+      fixture.detectChanges();
+      const saving = signal(false);
+      const ref = fixture.componentInstance.openTemplateDrawer();
+      ref.preventCloseWhile(saving);
+
+      saving.set(true);
+      TestBed.tick();
+      attempt();
+
+      expect(ref.closed()).toBe(false);
+      expect(getPanel()).not.toBeNull();
+
+      saving.set(false);
+      TestBed.tick();
+      attempt();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+      expect(getPanel()).toBeNull();
+    });
+
+    it('disables the header close button only while the condition is true', async () => {
+      const fixture = TestBed.createComponent(DrawerHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openTemplateDrawer();
+      ref.preventCloseWhile(saving);
+      TestBed.tick();
+
+      expect(getCloseButton().disabled).toBe(true);
+
+      saving.set(false);
+      TestBed.tick();
+
+      expect(getCloseButton().disabled).toBe(false);
+      ref.close();
+      await ref.afterClosed();
+    });
+
+    it('closes with the result in the same cycle that releases the condition', async () => {
+      const fixture = TestBed.createComponent(DrawerHostComponent);
+      fixture.detectChanges();
+      const saving = signal(true);
+      const ref = fixture.componentInstance.openComponentDrawer();
+      ref.preventCloseWhile(saving);
+      TestBed.tick();
+
+      saving.set(false);
+      ref.close(UPDATED_RESULT);
+
+      expect(await ref.afterClosed()).toEqual(UPDATED_RESULT);
+    });
+
+    it('lets the content component prevent its own drawer from closing', async () => {
+      const ref = TestBed.inject(MnvDrawerService).open(SavingDrawerContentComponent);
+      TestBed.tick();
+
+      expect(ref.closePrevented()).toBe(true);
+      expect(getCloseButton().disabled).toBe(true);
+
+      getPanel()?.querySelector<HTMLButtonElement>(FINISH_SAVING_SELECTOR)?.click();
+      await ref.afterClosed();
+
+      expect(ref.closed()).toBe(true);
+    });
   });
 });

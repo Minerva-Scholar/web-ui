@@ -40,10 +40,19 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseRecord>[] = COLUMN_HE
   COLUMN_HELPER.accessor('credits', { header: 'Créditos' }),
 ]);
 
+const COLUMNS_WITHOUT_CREDITS_SEARCH: readonly MnvDataTableColumnDef<CourseRecord>[] =
+  COLUMN_HELPER.columns([
+    COLUMN_HELPER.accessor('code', { header: 'Código' }),
+    COLUMN_HELPER.accessor('name', { header: 'Disciplina' }),
+    COLUMN_HELPER.accessor('credits', { header: 'Créditos', enableGlobalFilter: false }),
+  ]);
+
 const CUSTOM_ARIA_LABEL = 'Lista de disciplinas';
 const SEARCH_PLACEHOLDER = 'Buscar disciplina...';
 const SERVER_SEARCH_TERM = 'Física';
 const PARTIAL_SEARCH_TERM = 'Fís';
+const EQUIVALENT_SEARCH_TERMS = ['fisica', 'FÍSICA', '  fisica   geral '];
+const CREDITS_ONLY_SEARCH_TERM = '6';
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 const NO_SEARCH_DEBOUNCE_MS = 0;
 const CUSTOM_EMPTY_TITLE = 'Nenhuma disciplina encontrada';
@@ -65,8 +74,13 @@ const CUSTOM_RETRY_LABEL = 'Recarregar disciplinas';
 const RETRY_ICON = 'arrow-clockwise';
 const TOOLBAR_ACTION_TEXT = 'Nova disciplina';
 const DEFAULT_PAGE_SIZE = 10;
+const LARGE_PAGE_SIZE = 20;
+const MAX_UNPAGINATED_SKELETON_ROWS = 5;
 const PAGINATED_PAGE_SIZE = 2;
 const SERVER_TOTAL_ITEMS = 25;
+const PAGE_BEYOND_TOTAL = 3;
+const SHRUNK_TOTAL_ITEMS = 4;
+const LAST_PAGE_OF_SHRUNK_TOTAL = 2;
 const META_HEADER_CLASS = 'text-right w-32';
 const META_CELL_CLASS = 'font-mono text-right';
 
@@ -92,6 +106,7 @@ const META_CELL_CLASS = 'font-mono text-right';
       [totalItems]="totalItems()"
       [manualPagination]="manualPagination()"
       [loading]="loading()"
+      [reloading]="reloading()"
       [empty]="empty()"
       [error]="error()"
       (retry)="onRetry()"
@@ -126,6 +141,7 @@ class DataTableHostComponent {
   readonly totalItems = signal<number | undefined>(undefined);
   readonly manualPagination = signal(false);
   readonly loading = signal(false);
+  readonly reloading = signal(false);
   readonly empty = signal<MnvEmptyState>(CUSTOM_EMPTY_STATE);
   readonly error = signal<MnvErrorState | null>(null);
   readonly stickyHeader = signal(false);
@@ -338,6 +354,38 @@ describe('MnvDataTableComponent', () => {
     expect(getBodyRows(fixture.nativeElement).length).toBe(1);
   });
 
+  it.each(EQUIVALENT_SEARCH_TERMS)(
+    'ignores accents, case and extra whitespace when searching for "%s"',
+    (term) => {
+      const fixture = TestBed.createComponent(DataTableHostComponent);
+      fixture.componentInstance.search.set(term);
+      fixture.detectChanges();
+
+      const rows = getBodyRows(fixture.nativeElement);
+      expect(rows.length).toBe(1);
+      expect(getRowTextCells(rows[0])).toEqual(['FIS103', 'Física Geral', '5']);
+    },
+  );
+
+  it('searches numeric columns by default', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.search.set(CREDITS_ONLY_SEARCH_TERM);
+    fixture.detectChanges();
+
+    const rows = getBodyRows(fixture.nativeElement);
+    expect(rows.length).toBe(1);
+    expect(getRowTextCells(rows[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+  });
+
+  it('leaves a column out of the search when it disables enableGlobalFilter', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.columns.set(COLUMNS_WITHOUT_CREDITS_SEARCH);
+    fixture.componentInstance.search.set(CREDITS_ONLY_SEARCH_TERM);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('tbody').textContent).toContain(CUSTOM_EMPTY_TITLE);
+  });
+
   it('supports row selection, select-all, indeterminate header checkbox, counter and selectedRowsChange', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.componentInstance.selectable.set(true);
@@ -435,6 +483,99 @@ describe('MnvDataTableComponent', () => {
     );
   });
 
+  it('disables sorting when only the pagination is manual, since it would sort a single page', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set(SERVER_PAGE_COURSES);
+    fixture.componentInstance.manualPagination.set(true);
+    fixture.componentInstance.totalItems.set(SERVER_TOTAL_ITEMS);
+    fixture.componentInstance.sorting.set([{ id: 'code', desc: false }]);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+
+    expect(tableHost.querySelector('thead button')).toBeNull();
+    expect(tableHost.querySelector('thead [aria-sort]')).toBeNull();
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual([
+      'ZZZ999',
+      'Tópicos Avançados',
+      '2',
+    ]);
+  });
+
+  it('moves to the last valid page when the local data shrinks', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.page.set(PAGE_BEYOND_TOTAL);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(PAGE_BEYOND_TOTAL);
+
+    fixture.componentInstance.data.set(SAMPLE_COURSES.slice(0, SHRUNK_TOTAL_ITEMS));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(LAST_PAGE_OF_SHRUNK_TOTAL);
+    expect(getBodyRows(fixture.nativeElement).length).toBe(PAGINATED_PAGE_SIZE);
+  });
+
+  it('moves to the last valid page of the server only after the response settles', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.manualPagination.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.page.set(PAGE_BEYOND_TOTAL);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.totalItems.set(SHRUNK_TOTAL_ITEMS);
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(PAGE_BEYOND_TOTAL);
+
+    fixture.componentInstance.loading.set(false);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(LAST_PAGE_OF_SHRUNK_TOTAL);
+  });
+
+  it.each([
+    { situation: 'the load failed', error: {}, totalItems: SHRUNK_TOTAL_ITEMS, paginated: true },
+    { situation: 'the total is unknown', error: null, totalItems: undefined, paginated: true },
+    { situation: 'the total is zero', error: null, totalItems: 0, paginated: true },
+    {
+      situation: 'the pagination is off',
+      error: null,
+      totalItems: SHRUNK_TOTAL_ITEMS,
+      paginated: false,
+    },
+  ])('keeps the current page when $situation', ({ error, totalItems, paginated }) => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.manualPagination.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.page.set(PAGE_BEYOND_TOTAL);
+    fixture.componentInstance.data.set(SERVER_PAGE_COURSES);
+    fixture.componentInstance.error.set(error);
+    fixture.componentInstance.totalItems.set(totalItems);
+    fixture.componentInstance.paginated.set(paginated);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.page()).toBe(PAGE_BEYOND_TOTAL);
+  });
+
+  it.each([
+    { situation: 'as many as the page size', paginated: true, expected: LARGE_PAGE_SIZE },
+    {
+      situation: 'a few when the pagination is off',
+      paginated: false,
+      expected: MAX_UNPAGINATED_SKELETON_ROWS,
+    },
+  ])('renders skeleton rows: $situation', ({ paginated, expected }) => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.pageSize.set(LARGE_PAGE_SIZE);
+    fixture.componentInstance.paginated.set(paginated);
+    fixture.componentInstance.loading.set(true);
+    fixture.detectChanges();
+
+    expect(getBodyRows(fixture.nativeElement).length).toBe(expected);
+  });
+
   it('renders loading skeleton with aria-busy="true" and empty state when data is empty', () => {
     const fixture = TestBed.createComponent(DataTableHostComponent);
     fixture.componentInstance.loading.set(true);
@@ -446,16 +587,18 @@ describe('MnvDataTableComponent', () => {
     const skeletonRows = getBodyRows(tableHost);
 
     expect(tableEl.getAttribute('aria-busy')).toBe('true');
-    expect(skeletonRows.length).toBe(5);
-    expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(5 * COURSE_COLUMNS.length);
+    expect(skeletonRows.length).toBe(DEFAULT_PAGE_SIZE);
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(
+      DEFAULT_PAGE_SIZE * COURSE_COLUMNS.length,
+    );
 
     fixture.componentInstance.selectable.set(true);
     fixture.detectChanges();
 
     expect(tableHost.querySelectorAll('tbody mnv-skeleton').length).toBe(
-      5 * (COURSE_COLUMNS.length + 1),
+      DEFAULT_PAGE_SIZE * (COURSE_COLUMNS.length + 1),
     );
-    expect(tableHost.querySelectorAll('tbody mnv-skeleton.size-4').length).toBe(5);
+    expect(tableHost.querySelectorAll('tbody mnv-skeleton.size-4').length).toBe(DEFAULT_PAGE_SIZE);
 
     fixture.componentInstance.selectable.set(false);
     fixture.componentInstance.loading.set(false);
@@ -585,6 +728,65 @@ describe('MnvDataTableComponent', () => {
 
     expect(getErrorAlert(tableHost)).not.toBeNull();
     expect(tableHost.textContent).not.toContain(CUSTOM_EMPTY_TITLE);
+  });
+
+  it('keeps the rows, search and pagination usable while reloading, even with loading active', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.componentInstance.pageSize.set(PAGINATED_PAGE_SIZE);
+    fixture.componentInstance.loading.set(true);
+    fixture.componentInstance.reloading.set(true);
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const tableEl = tableHost.querySelector('table') as HTMLTableElement;
+    const page2Button = tableHost.querySelector(
+      'button[aria-label="Página 2"]',
+    ) as HTMLButtonElement;
+
+    expect(tableEl.getAttribute('aria-busy')).toBe('true');
+    expect(tableHost.querySelector('tbody mnv-skeleton')).toBeNull();
+    expect(getRowTextCells(getBodyRows(tableHost)[0])).toEqual(['MAT101', 'Cálculo I', '6']);
+    expect(getSearchInput(tableHost)?.disabled).toBe(false);
+    expect(page2Button.disabled).toBe(false);
+
+    fixture.componentInstance.loading.set(false);
+    fixture.componentInstance.reloading.set(false);
+    fixture.detectChanges();
+
+    expect(tableEl.getAttribute('aria-busy')).toBeNull();
+  });
+
+  it('keeps the empty state while reloading', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.reloading.set(true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('tbody mnv-skeleton')).toBeNull();
+    expect(fixture.nativeElement.querySelector('tbody').textContent).toContain(CUSTOM_EMPTY_TITLE);
+  });
+
+  it('keeps the error with the retry action in progress while reloading', () => {
+    const fixture = TestBed.createComponent(DataTableHostComponent);
+    fixture.componentInstance.data.set([]);
+    fixture.componentInstance.error.set({ title: CUSTOM_ERROR_TITLE, retryable: true });
+    fixture.detectChanges();
+
+    const tableHost = fixture.nativeElement.querySelector('mnv-data-table') as HTMLElement;
+    const retryButton = getErrorAlert(tableHost)?.querySelector('button') as HTMLButtonElement;
+
+    expect(retryButton.getAttribute('aria-busy')).not.toBe('true');
+
+    fixture.componentInstance.loading.set(true);
+    fixture.componentInstance.reloading.set(true);
+    fixture.detectChanges();
+    retryButton.click();
+
+    expect(getErrorAlert(tableHost)?.textContent).toContain(CUSTOM_ERROR_TITLE);
+    expect(getErrorAlert(tableHost)?.querySelector('button')).toBe(retryButton);
+    expect(retryButton.getAttribute('aria-busy')).toBe('true');
+    expect(fixture.componentInstance.retryCount).toBe(0);
   });
 
   it('applies columnDef meta headerClass and cellClass to th and td via cn()', () => {

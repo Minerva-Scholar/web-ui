@@ -38,6 +38,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
   - Delegar comportamento interativo, navegação por teclado, gestão de foco e atributos WAI-ARIA ao **`ng-primitives`** compondo via `hostDirectives` (ex.: `NgpButton`, `NgpCheckbox`, `NgpSwitch`).
   - Nunca reimplementar manualmente overlays, *focus trap* ou máquinas de estado já cobertos por `ng-primitives`.
 - **Overlays:** `Tooltip`, `Select` e `MultiSelect` são renderizados em Portal no `document.body` (`ng-primitives/portal` com posicionamento do `@floating-ui/dom`, `strategy: 'fixed'`, `flip` e `shift`).
+- **Busca e filtro de texto:** todo filtro feito no navegador ignora acentos, maiúsculas e espaços repetidos, porque quem busca raramente digita os acentos (`calculo` encontra `Cálculo I`). Usar `normalizeForSearch`, exportada pela biblioteca, no termo e no texto comparado, nunca só `toLowerCase()`. Os exemplos das stories seguem a mesma regra, porque servem de modelo para as aplicações.
 - **Formulários:** controles implementam `ControlValueAccessor` + `MNV_FORM_FIELD_CONTROL` + o helper `createFormControlSync`. As mensagens de validação globais vêm de `MNV_VALIDATION_MESSAGES` / `provideMnvValidationMessages`.
 
 ---
@@ -77,6 +78,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
     - **Sem referências externas:** as stories e os `.mdx` nunca linkam nem citam sites externos (como a documentação da plataforma) nem rotas de aplicações (como `/settings`). O conteúdo necessário é escrito no próprio Storybook. A única exceção é o catálogo do Phosphor Icons no `Icon`, por ser a fonte dos ícones. Valores de exemplo que exigem um endereço, como o de um campo do tipo URL, e o `xmlns` de SVGs não contam como referência.
     - **Não citar tamanhos em pixels** nas stories de `Components/` — pixels pertencem apenas a `Foundations/`; em componentes, use apenas nomes de variantes/tamanhos (`sm`, `md`, `lg`, `xl`) e classes.
   - **Código copiável e completo nos exemplos:** todo exemplo documentado na story/MDX deve disponibilizar sua **versão em código completa e diretamente copiável** pelo consumidor (incluindo o template real de uso e os imports necessários, via `parameters.docs.source.code` ou bloco de código explícito no `.mdx`, sem expor wrappers internos de demonstração nem trechos truncados).
+- **Tipos das stories:** o Storybook compila as stories sem conferir os tipos, e `pnpm build` e `pnpm test` não as incluem. Rodar `pnpm typecheck` antes de cada commit, junto com `pnpm test`, `pnpm build` e `pnpm build-storybook`. O comando não confere os exemplos em texto (`parameters.docs.source.code` e blocos dos `.mdx`) nem o `template` do `render`: esses são conferidos na revisão.
 - **Revisão visual obrigatória:** testar todas as stories nas 4 combinações da toolbar (`Base` / `Minerva` × `Light` / `Dark`), também nos viewports Mobile, Tablet e Desktop, e verificar o painel de acessibilidade (`addon-a11y`) sem violações.
 
 ---

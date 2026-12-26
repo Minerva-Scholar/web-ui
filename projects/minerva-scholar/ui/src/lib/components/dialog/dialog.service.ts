@@ -1,49 +1,36 @@
 import { inject, Injectable, TemplateRef, Type } from '@angular/core';
-import { NgpDialogManager, NgpDialogRef } from 'ng-primitives/dialog';
-import { MnvDialogShellComponent } from './dialog-shell.component';
 import {
-  MnvDialogConfig,
-  MnvDialogRef,
-  MnvDialogShellData,
-  MnvDialogSize,
-} from './dialog.tokens';
+  RequiredComponentBindings,
+  UntypedComponentBindings,
+} from '../../utils/component-bindings';
+import { MnvOverlayConfig, MnvOverlayRef } from '../overlay';
+import { OverlayOpener } from '../overlay/overlay-opener';
+import { MnvDialogShellComponent } from './dialog-shell.component';
 
 @Injectable({ providedIn: 'root' })
 export class MnvDialogService {
-  private readonly dialogManager = inject(NgpDialogManager);
+  private readonly opener = inject(OverlayOpener);
 
+  open<TContent, TResult = unknown>(
+    content: Type<TContent>,
+    config: MnvOverlayConfig & RequiredComponentBindings<TContent>,
+  ): MnvOverlayRef<TResult>;
   open<TData = unknown, TResult = unknown>(
     content: Type<unknown> | TemplateRef<unknown>,
-    config?: MnvDialogConfig<TData>,
-  ): MnvDialogRef<TResult> {
-    const resolvedSize: MnvDialogSize = config?.size ?? 'md';
-    const closeOnBackdrop = config?.closeOnBackdrop ?? true;
-    const closeOnEscape = config?.closeOnEscape ?? true;
-
-    let dialogRef: MnvDialogRef<TResult> | undefined;
-
-    const shellData: MnvDialogShellData<TData, TResult> = {
-      content,
-      data: config?.data,
-      size: resolvedSize,
-      closeOnBackdrop,
-      ariaLabel: config?.ariaLabel,
-      panelClass: config?.class ?? '',
-      resolveDialogRef: (ngpRef) => {
-        dialogRef ??= new MnvDialogRef<TResult>(ngpRef);
-        return dialogRef;
+    config?: MnvOverlayConfig<TData>,
+  ): MnvOverlayRef<TResult>;
+  open<TResult>(
+    content: Type<unknown> | TemplateRef<unknown>,
+    config?: MnvOverlayConfig & UntypedComponentBindings,
+  ): MnvOverlayRef<TResult> {
+    return this.opener.open(
+      {
+        name: 'MnvDialog',
+        component: MnvDialogShellComponent,
+        options: undefined,
       },
-    };
-
-    const ngpDialogRef = this.dialogManager.open(MnvDialogShellComponent, {
-      data: shellData,
-      closeOnEscape,
-      closeOnOutsideClick: closeOnBackdrop,
-      closeOnClick: closeOnBackdrop,
-      role: 'dialog',
-      modal: true,
-    });
-
-    return shellData.resolveDialogRef(ngpDialogRef as NgpDialogRef<unknown, TResult>);
+      content,
+      config,
+    );
   }
 }

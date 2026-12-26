@@ -15,7 +15,7 @@ Importe `MnvSelectComponent` e `MnvSelectOption` de `@minerva-scholar/ui` e forn
 
 ## Tamanhos e estados
 
-`size` aceita `sm`, `md` e `lg` (padrão). `clearable` exibe o botão para limpar quando há valor selecionado; `searchable` adiciona um campo de filtro no topo da lista; `loading` exibe o indicador giratório e define `aria-busy="true"`; em estado inválido (`touched` ou `dirty`), aplica destaque destrutivo; e `disabled` aplica tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`), bloqueando a abertura da lista.
+`size` aceita `sm`, `md` e `lg` (padrão). `clearable` exibe o botão para limpar quando há valor selecionado; `searchable` adiciona um campo de filtro no topo da lista, que ignora acentos e maiúsculas; `loading` exibe o indicador giratório e define `aria-busy="true"`; em estado inválido (`touched` ou `dirty`), aplica destaque destrutivo; e `disabled` aplica tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`), bloqueando a abertura da lista.
 
 <Canvas of={SelectStories.SizesAndStates} />
 

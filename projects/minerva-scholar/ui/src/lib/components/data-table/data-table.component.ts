@@ -33,6 +33,7 @@ import { MnvIconComponent } from '../icon/icon.component';
 import { MnvPaginationComponent } from '../pagination/pagination.component';
 import { MnvSearchInputComponent } from '../search-input/search-input.component';
 import { MnvSkeletonComponent } from '../skeleton/skeleton.component';
+import { includesNormalizedText } from './data-table-search';
 import {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableColumnDef,
@@ -42,7 +43,7 @@ import {
 } from './data-table.types';
 
 const DEFAULT_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
-const MAX_SKELETON_ROWS = 5;
+const MAX_UNPAGINATED_SKELETON_ROWS = 5;
 const DEFAULT_SEARCH_DEBOUNCE_MS = 300;
 
 const DEFAULT_EMPTY_ICON = 'table';
@@ -109,6 +110,7 @@ export class MnvDataTableComponent<TData extends RowData> {
   readonly manualPagination = input(false, { transform: booleanAttribute });
 
   readonly loading = input(false, { transform: booleanAttribute });
+  readonly reloading = input(false, { transform: booleanAttribute });
   readonly empty = input<MnvEmptyState>({});
   readonly error = input<MnvErrorState | null>(null);
   readonly retry = output<void>();
@@ -138,17 +140,23 @@ export class MnvDataTableComponent<TData extends RowData> {
     pageSize: Math.max(1, Math.trunc(this.pageSize())),
   }));
 
+  private readonly canSortAllRows = computed(
+    () => this.manualSorting() || !this.paginated() || !this.manualPagination(),
+  );
+
   readonly table = injectTable<MnvDataTableFeatures, TData>(() => ({
     features: MNV_DATA_TABLE_FEATURES,
     data: this.tableData(),
     columns: this.tableColumns(),
     getRowId: this.getRowId(),
-    manualSorting: this.manualSorting(),
+    enableSorting: this.canSortAllRows(),
+    manualSorting: this.manualSorting() || !this.canSortAllRows(),
     manualFiltering: this.manualFiltering(),
     manualPagination: !this.paginated() || this.manualPagination(),
     rowCount: this.manualPagination() ? this.totalItems() : undefined,
     sortDescFirst: false,
     autoResetPageIndex: false,
+    globalFilterFn: includesNormalizedText,
     state: {
       sorting: this.sorting(),
       globalFilter: this.search(),
@@ -204,8 +212,12 @@ export class MnvDataTableComponent<TData extends RowData> {
     return `${count} ${count === 1 ? 'selecionado' : 'selecionados'}`;
   });
 
+  protected readonly isBusy = computed(() => this.loading() || this.reloading());
+
+  protected readonly showSkeleton = computed(() => this.loading() && !this.reloading());
+
   private readonly hasShownRows = linkedSignal<boolean, boolean>({
-    source: () => !this.loading() && !this.hasError() && this.rows().length > 0,
+    source: () => !this.showSkeleton() && !this.hasError() && this.rows().length > 0,
     computation: (isShowingRows, previous) => isShowingRows || (previous?.value ?? false),
   });
 
@@ -238,6 +250,15 @@ export class MnvDataTableComponent<TData extends RowData> {
     return this.table.getFilteredRowModel().rows.length;
   });
 
+  private readonly lastPage = computed(() => {
+    const isTotalUnknown = this.manualPagination() && this.totalItems() === undefined;
+    const total = this.resolvedTotalItems();
+    if (!this.paginated() || this.isBusy() || this.hasError() || isTotalUnknown || total <= 0) {
+      return null;
+    }
+    return Math.ceil(total / this.paginationState().pageSize);
+  });
+
   protected readonly emptyIcon = computed(() => this.empty().icon?.trim() || DEFAULT_EMPTY_ICON);
 
   protected readonly retryLabel = computed(() => {
@@ -248,7 +269,8 @@ export class MnvDataTableComponent<TData extends RowData> {
   protected readonly hasError = computed(() => this.error() !== null);
 
   protected readonly skeletonRowIndices = computed(() => {
-    const count = Math.min(Math.max(1, Math.trunc(this.pageSize())), MAX_SKELETON_ROWS);
+    const { pageSize } = this.paginationState();
+    const count = this.paginated() ? pageSize : Math.min(pageSize, MAX_UNPAGINATED_SKELETON_ROWS);
     return Array.from({ length: count }, (_, index) => index);
   });
 
@@ -262,6 +284,13 @@ export class MnvDataTableComponent<TData extends RowData> {
       }
       if (untracked(() => this.page()) !== 1) {
         this.page.set(1);
+      }
+    });
+
+    effect(() => {
+      const lastPage = this.lastPage();
+      if (lastPage !== null && this.page() > lastPage) {
+        this.page.set(lastPage);
       }
     });
   }

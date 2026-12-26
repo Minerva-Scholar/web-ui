@@ -1,0 +1,64 @@
+import { Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
+import * as SectionStories from './section.stories';
+
+<Meta of={SectionStories} />
+
+# Header, Body & Footer
+
+Seções estruturais de um componente com título, conteúdo e ações: `mnvHeader`, `mnvBody` e `mnvFooter`. Elas funcionam na página, no **Drawer** e no **Dialog**, e a aparência se ajusta ao lugar. Assim, o mesmo componente serve para os três.
+
+## Uso básico
+
+Importe `MnvHeaderComponent`, `MnvBodyDirective` e `MnvFooterDirective` de `@minerva-scholar/ui` e aplique os atributos em elementos nativos, como `<header>`, `<div>`, `<form>` e `<footer>`.
+
+<Canvas of={SectionStories.BasicUsage} sourceState="shown" />
+
+## O que muda conforme o lugar
+
+- **No Drawer e no Dialog:** as seções têm recuo lateral e linhas divisórias, só o `mnvBody` rola e o cabeçalho traz o botão de fechar do painel em que está. O título é um `<h2>` e dá o nome acessível do painel.
+- **Na página:** não há recuo, linhas nem botão de fechar, porque o **Page** já dá o espaçamento, e a rolagem é a da página. O título é o `<h1>` em um **Page** sem `title` e um `<h2>` nos demais casos.
+
+## Um componente para a página e para o Drawer
+
+- **Entradas e saídas:** receba os dados por inputs e avise a página por outputs, como `save` e `cancel`. Um componente que injeta `MNV_DRAWER_DATA` ou `MNV_DRAWER_REF` só funciona dentro do **Drawer**.
+- **No Drawer ou no Dialog:** abra um `<ng-template>` com o componente, ou passe o componente a `open()` com `inputs` e `outputs`, o que também funciona em um serviço. Quem abre decide o que fazer em cada output, como fechar o painel.
+- **Na página:** coloque o componente em um `<mnv-page>` sem `title`, para o título não aparecer duas vezes.
+
+## Header (`mnvHeader`)
+
+Informe `title` e, se precisar, `description`. O cabeçalho aplica o estilo do texto.
+
+- **Ações:** marque com `mnvHeaderActions` os botões que devem ficar à direita, ao lado do botão de fechar. Um botão sem essa marca cai abaixo do texto e ocupa a largura toda.
+- **Conteúdo projetado:** o restante do conteúdo aparece abaixo da descrição. Para um título com conteúdo próprio, como um badge ao lado do nome, projete o título inteiro e não use `title`.
+- **Pode:** até duas ações de apoio sobre o registro, de preferência só com ícone.
+- **Não pode:** formulários, textos longos ou a ação principal, que fica no rodapé.
+
+## Body (`mnvBody`)
+
+Concentra o conteúdo principal, como campos, filtros, detalhes ou listagens. No **Drawer** e no **Dialog**, é a única parte que rola.
+
+## Footer (`mnvFooter`)
+
+Reúne as ações finais, alinhadas à direita.
+
+- **Recomendado:** ação principal à direita e ação secundária ou de cancelamento à esquerda, com no máximo 2 a 3 botões.
+- **Pode:** ação terciária discreta de apoio, como limpar filtros.
+- **Não pode:** textos descritivos extensos ou excesso de botões concorrentes.
+
+Para o botão de salvar enviar o formulário, envolva o corpo e o rodapé com o `<form>`, como no exemplo. O cabeçalho e o rodapé continuam fixos no **Drawer** e no **Dialog**.
+
+## Propriedades
+
+<Canvas of={SectionStories.Playground} />
+<Controls of={SectionStories.Playground} />
+
+## Acessibilidade
+
+- No **Drawer** e no **Dialog**, o nome acessível do painel é o `title` ou, sem ele, o conteúdo projetado no cabeçalho, sem as ações. O `ariaLabel` de `open()` tem prioridade.
+- O atributo nativo `title` é removido do cabeçalho, para o navegador não exibir um tooltip.
+- Use um só `mnvHeader` com `title` por **Page** sem `title`, para a tela ter um único `<h1>`.
+
+## Quando não usar
+
+- Para o título de uma página que não traz um componente com cabeçalho próprio: utilize o `title` do **Page**.
+- Para separar blocos de conteúdo dentro do corpo: utilize títulos comuns ou o **Divider**.
