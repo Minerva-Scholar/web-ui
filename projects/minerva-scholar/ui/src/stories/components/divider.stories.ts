@@ -61,7 +61,7 @@ import { MnvDividerComponent } from '@minerva-scholar/ui';
       <mnv-divider />
       <p class="text-sm text-foreground">Dados de contato</p>
       <mnv-divider label="ou" />
-      <p class="text-sm text-muted">Vincule um endereço alternativo.</p>
+      <p class="text-sm text-muted">Endereço alternativo</p>
     </div>
   \`,
 })
@@ -76,7 +76,7 @@ export class DividerBasicUsageComponent {}`,
         <mnv-divider />
         <p class="text-sm text-foreground">Dados de contato</p>
         <mnv-divider label="ou" />
-        <p class="text-sm text-muted">Vincule um endereço alternativo.</p>
+        <p class="text-sm text-muted">Endereço alternativo</p>
       </div>
     `,
   }),

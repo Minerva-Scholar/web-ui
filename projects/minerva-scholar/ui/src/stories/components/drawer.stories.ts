@@ -48,7 +48,7 @@ import { MnvInputDirective } from '../../lib/components/input';
       <header
         mnvHeader
         title="Filtros de disciplinas"
-        description="Refine a listagem por termo e situação."
+        description="Código, nome e situação das disciplinas."
       ></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
@@ -537,7 +537,7 @@ import {
     <ng-template #filtersTemplate>
       <header mnvHeader
         title="Filtros de disciplinas"
-        description="Refine a listagem por termo e situação."></header>
+        description="Código, nome e situação das disciplinas."></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           <input mnvInput type="search" placeholder="Código ou nome" />

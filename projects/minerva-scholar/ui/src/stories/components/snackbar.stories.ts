@@ -108,7 +108,7 @@ class StorySnackbarActionsPersistenceDemoComponent {
 
   showPersistent(): void {
     this.statusText.set('');
-    this.snackbar.destructive('Falha na sincronização. Feche manualmente após conferir.', {
+    this.snackbar.destructive('Falha na sincronização.', {
       duration: null,
       actionLabel: 'Tentar novamente',
       actionIcon: 'arrow-clockwise',
@@ -402,7 +402,7 @@ export class SnackbarActionsPersistenceComponent {
 
   showPersistent(): void {
     this.statusText.set('');
-    this.snackbar.destructive('Falha na sincronização. Feche manualmente após conferir.', {
+    this.snackbar.destructive('Falha na sincronização.', {
       duration: null,
       actionLabel: 'Tentar novamente',
       actionIcon: 'arrow-clockwise',

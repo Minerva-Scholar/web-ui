@@ -258,6 +258,7 @@ import {
   MnvDataTableComponent,
   MnvDataTableRowSelectionState,
   MnvDataTableSortingState,
+  MnvEmptyState,
   MnvIconComponent,
 } from '@minerva-scholar/ui';
 
@@ -297,6 +298,7 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseItem>[] = columnHelpe
       [(rowSelection)]="rowSelection"
       [(page)]="page"
       [(pageSize)]="pageSize"
+      [empty]="emptyState"
       ariaLabel="Catálogo de disciplinas"
     >
       <button mnvDataTableActions mnvButton variant="primary" size="md" type="button">
@@ -309,6 +311,7 @@ const COURSE_COLUMNS: readonly MnvDataTableColumnDef<CourseItem>[] = columnHelpe
 export class CoursesTableComponent {
   readonly columns = COURSE_COLUMNS;
   readonly getRowId = (row: CourseItem) => row.id;
+  readonly emptyState: MnvEmptyState = { title: 'Nenhuma disciplina corresponde à busca' };
 
   readonly courses = signal<readonly CourseItem[]>([
     {
@@ -345,6 +348,9 @@ export class CoursesTableComponent {
       data: SAMPLE_COURSES,
       columns: COURSE_COLUMNS,
       getRowId: (row: CourseItem) => row.id,
+      emptyState: {
+        title: 'Nenhuma disciplina corresponde à busca',
+      } satisfies MnvEmptyState,
       search: signal(''),
       sorting: signal<MnvDataTableSortingState>([]),
       rowSelection: signal<MnvDataTableRowSelectionState>({}),
@@ -364,6 +370,7 @@ export class CoursesTableComponent {
         [(page)]="page"
         [(pageSize)]="pageSize"
         [pageSizeOptions]="[5, 10, 25]"
+        [empty]="emptyState"
         ariaLabel="Catálogo de disciplinas"
       >
         <button mnvDataTableActions mnvButton variant="primary" size="md" type="button">
@@ -445,10 +452,7 @@ const COLUMNS: readonly MnvDataTableColumnDef<CourseSummary>[] = columnHelper.co
 export class DataTableStatesComponent {
   readonly columns = COLUMNS;
 
-  readonly emptyState: MnvEmptyState = {
-    title: 'Nenhuma disciplina cadastrada',
-    description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
-  };
+  readonly emptyState: MnvEmptyState = { title: 'Nenhuma disciplina encontrada' };
 
   readonly errorState: MnvErrorState = {
     title: 'Não foi possível carregar as disciplinas',
@@ -466,10 +470,7 @@ export class DataTableStatesComponent {
   render: () => ({
     props: {
       columns: COURSE_COLUMNS.slice(0, 4),
-      emptyState: {
-        title: 'Nenhuma disciplina cadastrada',
-        description: 'Quando novas disciplinas forem ofertadas no semestre, elas aparecerão aqui.',
-      } satisfies MnvEmptyState,
+      emptyState: { title: 'Nenhuma disciplina encontrada' } satisfies MnvEmptyState,
       errorState: {
         title: 'Não foi possível carregar as disciplinas',
         description: 'Verifique sua conexão e tente novamente.',
@@ -526,10 +527,7 @@ export const Playground: Story = {
     stickyHeader: false,
     striped: false,
     hoverable: true,
-    empty: {
-      title: 'Nenhum registro encontrado',
-      description: 'Ajuste os filtros ou a busca para localizar outros registros.',
-    },
+    empty: { title: 'Nenhuma disciplina corresponde à busca' },
     error: null,
     searchPlaceholder: 'Buscar disciplina ou departamento...',
     searchDebounceMs: 300,
