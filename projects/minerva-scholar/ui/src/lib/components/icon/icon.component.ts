@@ -42,6 +42,11 @@ export class MnvIconComponent {
   );
 
   protected readonly iconClass = computed(() =>
-    cn(ICON_WEIGHT_CLASSES[this.weight()], `ph-${this.name()}`, ICON_SIZE_CLASSES[this.size()], 'leading-none'),
+    cn(
+      ICON_WEIGHT_CLASSES[this.weight()],
+      `ph-${this.name()}`,
+      ICON_SIZE_CLASSES[this.size()],
+      'leading-none',
+    ),
   );
 }

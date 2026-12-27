@@ -26,6 +26,14 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
 
 - **Desacoplamento:** zero acoplamento com `@angular/router`. As `peerDependencies` ficam restritas a `@angular/core`, `@angular/common` e `@angular/forms`.
 - **Entry points de estilo separados:** `full.css`, `theme.css`, `fonts.css`, `icons.css` e `tokens.css`, para atender tanto apps *standalone* quanto Micro Frontends.
+- **Versões diferentes na mesma tela:** quando a versão da `ui` do `web-shell` não atende à que um módulo declara, o módulo usa a própria cópia. Assim, o shell pode estar em uma versão mais nova do que a do módulo. A divisão completa está em [Contratos Frontend](https://minerva-scholar.github.io/platform-docs/architecture/frontend-contracts/).
+  - **O que vem sempre do shell:** os tokens, os ícones e as classes de overlay, que são as do que a biblioteca monta no `document.body`: o fundo e o painel do `Drawer` e do `Dialog`, o `Menu`, o `Tooltip` e as listas do `Select` e do `MultiSelect`. Toasts e snackbars são inteiramente do shell, porque o módulo só os pede por um contrato. As classes dos demais componentes vêm da cópia do módulo.
+  - **Acrescentar é livre:** uma classe de overlay, um token ou um ícone novo não quebra os módulos publicados. O shell adota primeiro a versão que o traz, e os módulos depois.
+  - **Remover ou renomear é incompatível:** um módulo já publicado que dependa de uma classe de overlay, de um token ou de um ícone que saiu pode ficar sem estilo.
+    - Uma classe conta como removida, com ou sem substituta, quando nada mais na biblioteca a usa.
+    - O commit leva `!` no título e descreve em `BREAKING CHANGE` o que saiu e o que usar no lugar.
+    - O shell só adota essa versão quando nenhum módulo publicado depender do que saiu.
+  - **A configuração do shell não chega à cópia do módulo:** o que o shell configura na `ui` não vale nela. O módulo que quiser mudar algo, como um texto de validação com `provideMnvValidationMessages`, configura nos `providers` das rotas que ele expõe. O conteúdo de um `Drawer` ou `Dialog` só recebe essa configuração quando o painel é aberto com `viewContainerRef` ou `injector`.
 
 ---
 

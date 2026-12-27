@@ -62,9 +62,7 @@ class StoryToastBasicDemoComponent {
       <button mnvButton variant="soft" size="sm" (click)="showTimed()">
         Com duração (pausa no hover)
       </button>
-      <button mnvButton size="sm" (click)="showPersistent()">
-        Persistente (sem duração)
-      </button>
+      <button mnvButton size="sm" (click)="showPersistent()">Persistente (sem duração)</button>
       <button mnvButton variant="ghost" size="sm" (click)="clearAll()">Limpar todos</button>
     </div>
   `,
@@ -173,7 +171,8 @@ const meta: Meta<ToastStoryArgs> = {
       options: ['info', 'success', 'warning', 'destructive'],
     },
     position: {
-      description: 'Posição fixa do grupo na tela: `top-left`, `top-center` ou `top-right` (padrão).',
+      description:
+        'Posição fixa do grupo na tela: `top-left`, `top-center` ou `top-right` (padrão).',
       control: 'select',
       options: ['top-left', 'top-center', 'top-right'],
     },

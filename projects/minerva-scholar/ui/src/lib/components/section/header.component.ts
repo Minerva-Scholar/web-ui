@@ -14,6 +14,8 @@ import { OVERLAY_CONTEXT, registerOverlayTitle } from '../overlay/overlay-contex
 const BASE_CLASSES = 'flex items-start justify-between gap-default';
 const OVERLAY_CLASSES = 'px-5 py-4 border-b border-default shrink-0';
 const INLINE_CLASSES = 'pb-section';
+const TEXT_CLASSES = 'flex flex-col gap-0.5 min-w-0 flex-1';
+const CLOSE_BUTTON_ALIGNMENT_CLASSES = 'min-h-control-sm justify-center';
 
 @Component({
   selector: '[mnvHeader]',
@@ -25,7 +27,7 @@ const INLINE_CLASSES = 'pb-section';
     '[attr.title]': 'null',
   },
   template: `
-    <div [attr.id]="title() ? null : titleId" class="flex flex-col gap-0.5 min-w-0 flex-1">
+    <div [attr.id]="title() ? null : titleId" [class]="textClass()">
       @if (title()) {
         @if (isPageTitle()) {
           <h1 [id]="titleId" class="text-2xl font-semibold tracking-tight text-foreground">
@@ -70,6 +72,9 @@ export class MnvHeaderComponent {
   protected readonly titleId = registerOverlayTitle(this.overlay);
   protected readonly isPageTitle = computed(
     () => !this.overlay && this.page !== null && !this.page.title(),
+  );
+  protected readonly textClass = computed(() =>
+    cn(TEXT_CLASSES, this.overlay && this.showClose() && CLOSE_BUTTON_ALIGNMENT_CLASSES),
   );
   protected readonly hostClass = computed(() =>
     cn(BASE_CLASSES, this.overlay ? OVERLAY_CLASSES : INLINE_CLASSES, this.class()),

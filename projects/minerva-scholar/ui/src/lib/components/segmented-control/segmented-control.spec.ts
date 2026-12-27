@@ -57,18 +57,10 @@ const PERIOD_MONTH_CLONE: PeriodOption = { id: 'month', label: 'Mês' };
       [class]="controlClass()"
       (valueChange)="onValueChange($event)"
     >
-      <mnv-segmented-item
-        [value]="listValue"
-        [icon]="firstIcon()"
-        [class]="itemClass()"
-      >
+      <mnv-segmented-item [value]="listValue" [icon]="firstIcon()" [class]="itemClass()">
         {{ listLabel }}
       </mnv-segmented-item>
-      <mnv-segmented-item
-        [value]="boardValue"
-        [icon]="secondIcon()"
-        [disabled]="secondDisabled()"
-      >
+      <mnv-segmented-item [value]="boardValue" [icon]="secondIcon()" [disabled]="secondDisabled()">
         {{ boardLabel }}
       </mnv-segmented-item>
       <mnv-segmented-item [value]="calendarValue">

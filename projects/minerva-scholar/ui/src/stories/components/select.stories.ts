@@ -2,11 +2,7 @@ import { signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
 import { MnvFormFieldComponent } from '../../lib/components/form-field';
-import {
-  MnvSelectComponent,
-  MnvSelectOption,
-  MnvSelectSize,
-} from '../../lib/components/select';
+import { MnvSelectComponent, MnvSelectOption, MnvSelectSize } from '../../lib/components/select';
 
 const SELECT_SIZES: readonly MnvSelectSize[] = ['sm', 'md', 'lg'];
 
@@ -87,7 +83,8 @@ const meta: Meta<SelectStoryArgs> = {
   ],
   argTypes: {
     options: {
-      description: 'Lista de opções disponíveis (`label`, `value`, `description`, `icon`, `disabled`).',
+      description:
+        'Lista de opções disponíveis (`label`, `value`, `description`, `icon`, `disabled`).',
       control: false,
     },
     value: {

@@ -17,7 +17,7 @@ Injete `MnvSnackbarService` de `@minerva-scholar/ui` e utilize `open()` (variant
 
 Informe `actionLabel`, `actionIcon` (ou ambos) junto com `onAction` para oferecer uma ação imediata que encerra o aviso ao ser acionada. Quando apenas `actionIcon` é definido, utilize `actionAriaLabel` para descrever a ação aos leitores de tela.
 
-Ao passar o mouse sobre um snackbar com duração definida, a contagem regressiva é pausada e retomada ao retirar o ponteiro pelo tempo restante. O botão de fechar permanece sempre visível em todos os avisos, tanto temporários quanto persistentes (`duration: null`).
+Ao passar o mouse sobre um snackbar com duração definida, a contagem regressiva é pausada e retomada ao retirar o ponteiro pelo tempo restante. O botão de fechar permanece sempre visível em todos os avisos, tanto temporários quanto persistentes (`duration: null`). Um aviso persistente não fecha sozinho: permanece na tela até ser fechado ou ter a ação acionada.
 
 <Canvas of={SnackbarStories.ActionsAndPersistence} />
 

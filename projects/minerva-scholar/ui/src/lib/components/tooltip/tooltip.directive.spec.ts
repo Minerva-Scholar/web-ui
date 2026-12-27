@@ -1,4 +1,11 @@
-import { ApplicationRef, Component, PLATFORM_ID, signal, TemplateRef, viewChild } from '@angular/core';
+import {
+  ApplicationRef,
+  Component,
+  PLATFORM_ID,
+  signal,
+  TemplateRef,
+  viewChild,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MnvTooltipDirective, MnvTooltipPlacement } from './index';

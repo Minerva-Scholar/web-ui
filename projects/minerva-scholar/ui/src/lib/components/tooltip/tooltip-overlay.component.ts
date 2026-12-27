@@ -72,7 +72,10 @@ export class MnvTooltipOverlayComponent {
 
   protected readonly arrowClass = computed(() => {
     const side = this.resolvedPlacement().split('-')[0] as MnvTooltipPlacement;
-    return cn(TOOLTIP_ARROW_BASE_CLASSES, TOOLTIP_ARROW_SIDE_CLASSES[side] ?? TOOLTIP_ARROW_SIDE_CLASSES.top);
+    return cn(
+      TOOLTIP_ARROW_BASE_CLASSES,
+      TOOLTIP_ARROW_SIDE_CLASSES[side] ?? TOOLTIP_ARROW_SIDE_CLASSES.top,
+    );
   });
 
   constructor() {

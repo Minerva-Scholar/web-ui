@@ -12,9 +12,7 @@ export function readMnvBreakpoint(breakpoint: MnvBreakpoint, doc?: Document | nu
     doc?.documentElement ?? (typeof document !== 'undefined' ? document.documentElement : null);
 
   if (root && typeof getComputedStyle === 'function') {
-    const value = getComputedStyle(root)
-      .getPropertyValue(`--mnv-breakpoint-${breakpoint}`)
-      .trim();
+    const value = getComputedStyle(root).getPropertyValue(`--mnv-breakpoint-${breakpoint}`).trim();
     if (value) {
       return value;
     }

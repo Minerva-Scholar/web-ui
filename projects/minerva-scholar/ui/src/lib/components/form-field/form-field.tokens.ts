@@ -1,4 +1,9 @@
-import { EnvironmentProviders, InjectionToken, Signal, makeEnvironmentProviders } from '@angular/core';
+import {
+  EnvironmentProviders,
+  InjectionToken,
+  Signal,
+  makeEnvironmentProviders,
+} from '@angular/core';
 import { ValidationErrors } from '@angular/forms';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

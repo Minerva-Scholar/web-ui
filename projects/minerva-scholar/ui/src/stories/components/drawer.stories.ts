@@ -45,9 +45,11 @@ import { MnvInputDirective } from '../../lib/components/input';
     </div>
 
     <ng-template #filtersTemplate>
-      <header mnvHeader
+      <header
+        mnvHeader
         title="Filtros de disciplinas"
-        description="Refine a listagem por termo e situação."></header>
+        description="Código, nome e situação das disciplinas."
+      ></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           <div class="flex flex-col gap-tight">
@@ -113,12 +115,7 @@ class DrawerBasicPreviewComponent {
 @Component({
   selector: 'mnv-drawer-sides-sizes-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MnvButtonComponent,
-    MnvHeaderComponent,
-    MnvBodyDirective,
-    MnvFooterDirective,
-  ],
+  imports: [MnvButtonComponent, MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
     <div class="flex flex-col gap-default">
       <div class="flex flex-wrap items-center gap-tight">
@@ -131,25 +128,21 @@ class DrawerBasicPreviewComponent {
       </div>
 
       <div class="flex flex-wrap items-center gap-tight">
-        <button mnvButton variant="soft" size="sm" (click)="open('right', 'sm')">
-          Tamanho sm
-        </button>
-        <button mnvButton variant="soft" size="sm" (click)="open('right', 'md')">
-          Tamanho md
-        </button>
-        <button mnvButton variant="soft" size="sm" (click)="open('right', 'lg')">
-          Tamanho lg
-        </button>
-        <button mnvButton variant="soft" size="sm" (click)="open('right', 'xl')">
-          Tamanho xl
-        </button>
+        <button mnvButton variant="soft" size="sm" (click)="open('right', 'sm')">Tamanho sm</button>
+        <button mnvButton variant="soft" size="sm" (click)="open('right', 'md')">Tamanho md</button>
+        <button mnvButton variant="soft" size="sm" (click)="open('right', 'lg')">Tamanho lg</button>
+        <button mnvButton variant="soft" size="sm" (click)="open('right', 'xl')">Tamanho xl</button>
       </div>
     </div>
 
     <ng-template #sampleTemplate>
-      <header mnvHeader
-        title="Painel {{ currentSide() === 'left' ? 'à esquerda' : 'à direita' }} · {{ currentSize() }}"
-        description="Demonstração de posicionamento lateral e largura configurável."></header>
+      <header
+        mnvHeader
+        title="Painel {{ currentSide() === 'left' ? 'à esquerda' : 'à direita' }} · {{
+          currentSize()
+        }}"
+        description="Demonstração de posicionamento lateral e largura configurável."
+      ></header>
       <div mnvBody>
         <p class="text-sm text-muted">
           Painel configurado com o tamanho
@@ -201,9 +194,11 @@ const SIMULATED_SAVE_MS = 3000;
     <button mnvButton leadingIcon="pencil-simple" (click)="openEditor()">Editar disciplina</button>
 
     <ng-template #editorTemplate>
-      <header mnvHeader
+      <header
+        mnvHeader
         title="Editar disciplina"
-        description="Tente fechar o painel durante o salvamento."></header>
+        description="Tente fechar o painel durante o salvamento."
+      ></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           @if (failed()) {
@@ -351,12 +346,7 @@ class DrawerInputsOutputsPreviewComponent {
 @Component({
   selector: 'mnv-drawer-header-actions-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MnvButtonComponent,
-    MnvIconButtonComponent,
-    MnvHeaderComponent,
-    MnvBodyDirective,
-  ],
+  imports: [MnvButtonComponent, MnvIconButtonComponent, MnvHeaderComponent, MnvBodyDirective],
   template: `
     <button mnvButton (click)="open()">Ver disciplina</button>
 
@@ -395,12 +385,7 @@ class DrawerHeaderActionsPreviewComponent {
 @Component({
   selector: 'mnv-drawer-playground-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    MnvButtonComponent,
-    MnvHeaderComponent,
-    MnvBodyDirective,
-    MnvFooterDirective,
-  ],
+  imports: [MnvButtonComponent, MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
     <div class="flex flex-wrap items-center gap-default">
       <button mnvButton (click)="openDrawer()">Abrir painel</button>
@@ -411,10 +396,12 @@ class DrawerHeaderActionsPreviewComponent {
     </div>
 
     <ng-template #playgroundTemplate>
-      <header mnvHeader
+      <header
+        mnvHeader
         title="Detalhes da matrícula"
         description="Configuração interativa do painel lateral."
-        [showClose]="showClose()"></header>
+        [showClose]="showClose()"
+      ></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           <div class="rounded-default border border-default bg-surface-muted p-default">
@@ -424,8 +411,8 @@ class DrawerHeaderActionsPreviewComponent {
             </p>
           </div>
           <p class="text-sm text-muted">
-            Altere as propriedades nos controles do Storybook para testar lado de abertura, largura e
-            regras de fechamento pelo backdrop, tecla Escape ou botão de fechar.
+            Altere as propriedades nos controles do Storybook para testar lado de abertura, largura
+            e regras de fechamento pelo backdrop, tecla Escape ou botão de fechar.
           </p>
         </div>
       </div>
@@ -489,7 +476,8 @@ const meta: Meta<DrawerStoryArgs> = {
   ],
   argTypes: {
     side: {
-      description: 'Lado de abertura, no terceiro argumento de `open()`: `right` (padrão) ou `left`.',
+      description:
+        'Lado de abertura, no terceiro argumento de `open()`: `right` (padrão) ou `left`.',
       control: 'select',
       options: ['left', 'right'],
     },
@@ -549,7 +537,7 @@ import {
     <ng-template #filtersTemplate>
       <header mnvHeader
         title="Filtros de disciplinas"
-        description="Refine a listagem por termo e situação."></header>
+        description="Código, nome e situação das disciplinas."></header>
       <div mnvBody>
         <div class="flex flex-col gap-default">
           <input mnvInput type="search" placeholder="Código ou nome" />

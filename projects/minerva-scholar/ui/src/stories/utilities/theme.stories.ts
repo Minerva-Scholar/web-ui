@@ -65,7 +65,9 @@ import { MnvTheme, MnvThemeService, provideMnvTheme } from '../../lib/utils/them
         </button>
       </div>
 
-      <div class="rounded-default border border-default bg-surface p-default flex flex-col gap-tight">
+      <div
+        class="rounded-default border border-default bg-surface p-default flex flex-col gap-tight"
+      >
         <div class="text-sm font-semibold text-foreground">Estado reativo do tema</div>
         <div class="grid grid-cols-2 gap-tight text-sm">
           <div class="rounded-default bg-surface-muted p-tight">
@@ -95,7 +97,9 @@ class ThemeBasicPreviewComponent {
   imports: [MnvButtonComponent],
   template: `
     <div class="max-w-2xl flex flex-col gap-default">
-      <div class="flex flex-wrap items-center justify-between gap-default rounded-default border border-default bg-surface p-default">
+      <div
+        class="flex flex-wrap items-center justify-between gap-default rounded-default border border-default bg-surface p-default"
+      >
         <div class="flex flex-wrap items-center gap-tight">
           <button
             mnvButton
@@ -124,12 +128,7 @@ class ThemeBasicPreviewComponent {
           >
             Sistema
           </button>
-          <button
-            mnvButton
-            size="sm"
-            variant="soft"
-            (click)="themeService.toggleTheme()"
-          >
+          <button mnvButton size="sm" variant="soft" (click)="themeService.toggleTheme()">
             Alternar tema
           </button>
         </div>
@@ -156,10 +155,14 @@ class ThemeBasicPreviewComponent {
         </div>
       </div>
 
-      <div class="rounded-default border border-default bg-surface p-default flex flex-col gap-default">
+      <div
+        class="rounded-default border border-default bg-surface p-default flex flex-col gap-default"
+      >
         <div class="flex items-center justify-between gap-default">
           <span class="text-base font-semibold text-foreground">Resumo reativo</span>
-          <span class="rounded-default bg-primary-soft px-2 py-0.5 font-mono text-xs font-medium text-primary-soft-fg">
+          <span
+            class="rounded-default bg-primary-soft px-2 py-0.5 font-mono text-xs font-medium text-primary-soft-fg"
+          >
             {{ badgeLabel() }}
           </span>
         </div>

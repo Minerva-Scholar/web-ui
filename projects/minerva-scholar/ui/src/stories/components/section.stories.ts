@@ -39,7 +39,7 @@ import {
     <header
       mnvHeader
       title="Editar disciplina"
-      description="Informe o nome da disciplina."
+      description="Nome da disciplina no catálogo."
     ></header>
 
     <form [formGroup]="form" (ngSubmit)="save.emit(form.getRawValue().name)">
@@ -214,7 +214,7 @@ import {
     MnvInputDirective,
   ],
   template: \`
-    <header mnvHeader title="Editar disciplina" description="Informe o nome da disciplina."></header>
+    <header mnvHeader title="Editar disciplina" description="Nome da disciplina no catálogo."></header>
 
     <form [formGroup]="form" (ngSubmit)="save.emit(form.getRawValue().name)">
       <div mnvBody>
@@ -287,14 +287,14 @@ export class SubjectPageComponent {
 export const Playground: Story = {
   args: {
     title: 'Editar disciplina',
-    description: 'Informe o nome da disciplina.',
+    description: 'Nome da disciplina no catálogo.',
     showClose: true,
     closeLabel: '',
   },
   parameters: {
     docs: {
       source: {
-        code: `<header mnvHeader title="Editar disciplina" description="Informe o nome da disciplina."></header>
+        code: `<header mnvHeader title="Editar disciplina" description="Nome da disciplina no catálogo."></header>
 <div mnvBody>Conteúdo com rolagem própria.</div>
 <footer mnvFooter>
   <button mnvButton variant="secondary" size="sm" (click)="drawer.close()">Fechar</button>

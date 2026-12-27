@@ -4,11 +4,7 @@ import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { By } from '@angular/platform-browser';
 import { describe, expect, it } from 'vitest';
 import { MNV_FORM_FIELD_CONTROL, MnvFormFieldComponent } from '../form-field';
-import {
-  MnvSwitchComponent,
-  MnvSwitchLabelPosition,
-  MnvSwitchSize,
-} from './switch.component';
+import { MnvSwitchComponent, MnvSwitchLabelPosition, MnvSwitchSize } from './switch.component';
 
 const LABEL_TEXT = 'Receber notificações por e-mail';
 const DESCRIPTION_TEXT = 'Envia alertas de notas e prazos acadêmicos.';
@@ -90,9 +86,7 @@ class ReactiveFormFieldSwitchHostComponent {
 
 @Component({
   imports: [FormsModule, MnvSwitchComponent],
-  template: `
-    <mnv-switch [(ngModel)]="enabled">{{ labelText }}</mnv-switch>
-  `,
+  template: ` <mnv-switch [(ngModel)]="enabled">{{ labelText }}</mnv-switch> `,
 })
 class NgModelSwitchHostComponent {
   readonly labelText = LABEL_TEXT;

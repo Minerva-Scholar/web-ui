@@ -16,11 +16,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { injectSwitchState, NgpSwitch } from 'ng-primitives/switch';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 
 export type MnvSwitchSize = 'sm' | 'md' | 'lg';
@@ -102,9 +98,12 @@ const SWITCH_THUMB_BASE_CLASSES =
     <span [class]="trackClass()" aria-hidden="true">
       <span [class]="thumbClass()"></span>
     </span>
-    <span class="flex flex-col empty:hidden"><ng-content />@if (description(); as descriptionText) {
-      <span [id]="descriptionId()" [class]="descriptionClass()">{{ descriptionText }}</span>
-    }</span>
+    <span class="flex flex-col empty:hidden"
+      ><ng-content />
+      @if (description(); as descriptionText) {
+        <span [id]="descriptionId()" [class]="descriptionClass()">{{ descriptionText }}</span>
+      }
+    </span>
   `,
 })
 export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvFormFieldControl {

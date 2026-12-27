@@ -33,11 +33,7 @@ import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
 import { normalizeForSearch } from '../../utils/text-search';
 import { MnvIconButtonComponent } from '../button/button.component';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvLoaderComponent } from '../loader/loader.component';
@@ -62,8 +58,7 @@ const TRIGGER_DEFAULT_CLASSES =
 const TRIGGER_INVALID_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive focus-visible:focus-ring-destructive cursor-pointer';
 
-const TRIGGER_DISABLED_CLASSES =
-  'bg-disabled text-disabled border-disabled cursor-not-allowed';
+const TRIGGER_DISABLED_CLASSES = 'bg-disabled text-disabled border-disabled cursor-not-allowed';
 
 const DROPDOWN_OFFSET = 4;
 const VIEWPORT_SHIFT_PADDING = 8;
@@ -76,7 +71,8 @@ const LISTBOX_CLASSES = 'max-h-64 overflow-y-auto scrollbar-subtle py-1';
 const SEARCH_INPUT_CLASSES =
   'w-full h-control-sm pl-8 pr-2.5 text-sm rounded-default border border-control bg-surface text-foreground placeholder:text-muted focus-visible:focus-ring transition-colors';
 
-const OPTION_BASE_CLASSES = 'min-h-control-md px-3 py-2 flex items-start gap-tight transition-colors';
+const OPTION_BASE_CLASSES =
+  'min-h-control-md px-3 py-2 flex items-start gap-tight transition-colors';
 
 const OPTION_BOX_BASE_CLASSES =
   'size-4 mt-0.5 rounded-default border transition-colors flex items-center justify-center shrink-0';
@@ -223,11 +219,7 @@ const OPTION_BOX_BASE_CLASSES =
                 </span>
 
                 @if (option.icon; as iconName) {
-                  <mnv-icon
-                    [name]="iconName"
-                    size="sm"
-                    [class]="optionIconClass(option)"
-                  />
+                  <mnv-icon [name]="iconName" size="sm" [class]="optionIconClass(option)" />
                 }
 
                 <span class="flex flex-col min-w-0 flex-1">
@@ -378,9 +370,7 @@ export class MnvMultiSelectComponent<T = unknown>
   });
 
   protected readonly emptyStateText = computed(() =>
-    this.loading() && this.options().length === 0
-      ? 'Carregando opções...'
-      : this.emptyMessage(),
+    this.loading() && this.options().length === 0 ? 'Carregando opções...' : this.emptyMessage(),
   );
 
   protected readonly activeOptionId = computed(() => {
@@ -669,7 +659,11 @@ export class MnvMultiSelectComponent<T = unknown>
     return cn(
       OPTION_BASE_CLASSES,
       'cursor-pointer text-foreground',
-      active ? 'bg-surface-hover' : selected ? 'bg-surface-muted hover:bg-surface-hover' : 'hover:bg-surface-hover',
+      active
+        ? 'bg-surface-hover'
+        : selected
+          ? 'bg-surface-muted hover:bg-surface-hover'
+          : 'hover:bg-surface-hover',
     );
   }
 
@@ -682,9 +676,7 @@ export class MnvMultiSelectComponent<T = unknown>
 
     return cn(
       OPTION_BOX_BASE_CLASSES,
-      selected
-        ? 'bg-primary border-primary text-primary-fg'
-        : 'bg-surface border-control',
+      selected ? 'bg-primary border-primary text-primary-fg' : 'bg-surface border-control',
     );
   }
 
@@ -693,10 +685,7 @@ export class MnvMultiSelectComponent<T = unknown>
   }
 
   protected optionLabelClass(option: MnvMultiSelectOption<T>): string {
-    return cn(
-      'text-base leading-snug',
-      option.disabled ? 'text-disabled' : 'text-foreground',
-    );
+    return cn('text-base leading-snug', option.disabled ? 'text-disabled' : 'text-foreground');
   }
 
   protected optionDescriptionClass(option: MnvMultiSelectOption<T>): string {
@@ -838,9 +827,7 @@ export class MnvMultiSelectComponent<T = unknown>
     const compare = this.compareWith();
     const current = this.value();
     const exists = current.some((entry) => compare(entry, item));
-    const next = exists
-      ? current.filter((entry) => !compare(entry, item))
-      : [...current, item];
+    const next = exists ? current.filter((entry) => !compare(entry, item)) : [...current, item];
 
     this.value.set(next);
     this.onChangeFn?.(next);

@@ -42,19 +42,9 @@ const LINK_MATERIALS_LABEL = 'Materiais';
 @Component({
   imports: [MnvTabsComponent, MnvTabListComponent, MnvTabDirective, MnvTabPanelDirective],
   template: `
-    <mnv-tabs
-      [(value)]="selectedTab"
-      [variant]="variant()"
-      [size]="size()"
-      [class]="tabsClass()"
-    >
+    <mnv-tabs [(value)]="selectedTab" [variant]="variant()" [size]="size()" [class]="tabsClass()">
       <mnv-tab-list [aria-label]="tabListAriaLabel()" [class]="listClass()">
-        <button
-          mnvTab
-          [value]="overviewValue"
-          [disabled]="firstDisabled()"
-          [class]="tabClass()"
-        >
+        <button mnvTab [value]="overviewValue" [disabled]="firstDisabled()" [class]="tabClass()">
           {{ overviewLabel }}
         </button>
         <button mnvTab [value]="studentsValue" [disabled]="secondDisabled()">

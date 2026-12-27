@@ -132,8 +132,6 @@ export class MnvToastContainerComponent {
   }
 
   protected closeButtonClass(toast: MnvToastRecord): string {
-    return toast.duration === null
-      ? CLOSE_BUTTON_PERSISTENT_CLASSES
-      : CLOSE_BUTTON_TIMED_CLASSES;
+    return toast.duration === null ? CLOSE_BUTTON_PERSISTENT_CLASSES : CLOSE_BUTTON_TIMED_CLASSES;
   }
 }

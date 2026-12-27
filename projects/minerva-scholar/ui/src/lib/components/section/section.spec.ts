@@ -22,6 +22,7 @@ const CUSTOM_SECTION_CLASS = 'px-6';
 const NESTED_TITLE = 'Excluir disciplina';
 const PAGE_TITLE = 'Disciplinas';
 const OVERLAY_ONLY_CLASSES = ['border-b', 'border-t', 'overflow-y-auto'];
+const CLOSE_BUTTON_ALIGNMENT_CLASSES = ['min-h-control-sm', 'justify-center'];
 const ACTION_SELECTOR = '[data-testid="header-action"]';
 const CONFIRM_SELECTOR = '[data-testid="confirm"]';
 const CLOSE_BUTTON_SELECTOR = '[mnvHeader] button[aria-label^="Fechar"]';
@@ -30,12 +31,19 @@ const DIALOG_PANEL_SELECTOR = 'mnv-dialog-shell [role="dialog"]';
 
 const title = signal(TITLE);
 const description = signal(DESCRIPTION);
+const showClose = signal(true);
 
 @Component({
   selector: 'mnv-test-sections',
   imports: [MnvHeaderComponent, MnvBodyDirective, MnvFooterDirective],
   template: `
-    <header mnvHeader [title]="title()" [description]="description()" [class]="sectionClass">
+    <header
+      mnvHeader
+      [title]="title()"
+      [description]="description()"
+      [showClose]="showClose()"
+      [class]="sectionClass"
+    >
       <span>${EXTRA_TEXT}</span>
       <button type="button" mnvHeaderActions data-testid="header-action">Excluir</button>
     </header>
@@ -46,6 +54,7 @@ const description = signal(DESCRIPTION);
 class SectionsComponent {
   readonly title = title;
   readonly description = description;
+  readonly showClose = showClose;
   readonly sectionClass = CUSTOM_SECTION_CLASS;
 }
 
@@ -128,6 +137,7 @@ describe('MnvHeader, MnvBody and MnvFooter', () => {
   beforeEach(() => {
     title.set(TITLE);
     description.set(DESCRIPTION);
+    showClose.set(true);
   });
 
   afterEach(() => {
@@ -184,6 +194,19 @@ describe('MnvHeader, MnvBody and MnvFooter', () => {
       expect(action.parentElement?.nextElementSibling?.getAttribute('aria-label')).toBe(closeLabel);
     });
 
+    it('reserves the close button height for the title only when the button is visible', () => {
+      const textClasses = getHeader(openPanel()).firstElementChild?.classList;
+      const hasAlignment = (): boolean[] =>
+        CLOSE_BUTTON_ALIGNMENT_CLASSES.map((name) => textClasses?.contains(name) ?? false);
+
+      expect(hasAlignment()).toEqual([true, true]);
+
+      showClose.set(false);
+      flushViews();
+
+      expect(hasAlignment()).toEqual([false, false]);
+    });
+
     it('names the panel after the projected content, without the actions, when there is no title', () => {
       title.set('');
       description.set('');
@@ -236,6 +259,9 @@ describe('MnvHeader, MnvBody and MnvFooter', () => {
       const host = renderPage();
 
       expect(host.querySelector(CLOSE_BUTTON_SELECTOR)).toBeNull();
+      CLOSE_BUTTON_ALIGNMENT_CLASSES.forEach((name) =>
+        expect(getHeader(host).firstElementChild?.classList.contains(name)).toBe(false),
+      );
       ['[mnvHeader]', '[mnvBody]', '[mnvFooter]'].forEach((selector) => {
         const section = host.querySelector(selector) as HTMLElement;
         expect(section.classList.contains(CUSTOM_SECTION_CLASS)).toBe(true);

@@ -54,10 +54,11 @@ export const MNV_DATA_TABLE_FEATURES = tableFeatures({
 
 export type MnvDataTableFeatures = typeof MNV_DATA_TABLE_FEATURES;
 
-export type MnvDataTableColumnDef<
-  TData extends RowData,
-  TValue extends CellData = any,
-> = ColumnDef<MnvDataTableFeatures, TData, TValue>;
+export type MnvDataTableColumnDef<TData extends RowData, TValue extends CellData = any> = ColumnDef<
+  MnvDataTableFeatures,
+  TData,
+  TValue
+>;
 
 export type MnvDataTableSortingState = SortingState;
 

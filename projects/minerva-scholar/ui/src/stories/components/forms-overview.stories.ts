@@ -11,10 +11,7 @@ import {
 import { MnvChipComponent } from '../../lib/components/chip/chip.component';
 import { MnvFormFieldComponent } from '../../lib/components/form-field';
 import { MnvInputDirective } from '../../lib/components/input';
-import {
-  MnvMultiSelectComponent,
-  MnvMultiSelectOption,
-} from '../../lib/components/multi-select';
+import { MnvMultiSelectComponent, MnvMultiSelectOption } from '../../lib/components/multi-select';
 import { MnvRadioComponent, MnvRadioGroupComponent } from '../../lib/components/radio';
 import { MnvSearchInputComponent } from '../../lib/components/search-input/search-input.component';
 import {
@@ -150,7 +147,12 @@ function createEnrollmentForm() {
             </mnv-form-field>
 
             <mnv-form-field label="Senha de acesso">
-              <input mnvInput type="password" formControlName="password" placeholder="Mínimo 6 caracteres" />
+              <input
+                mnvInput
+                type="password"
+                formControlName="password"
+                placeholder="Mínimo 6 caracteres"
+              />
             </mnv-form-field>
           </div>
         </mnv-step>
@@ -163,7 +165,11 @@ function createEnrollmentForm() {
               </mnv-form-field>
 
               <mnv-form-field label="Disciplinas">
-                <mnv-multi-select formControlName="subjects" [options]="subjectOptions" searchable />
+                <mnv-multi-select
+                  formControlName="subjects"
+                  [options]="subjectOptions"
+                  searchable
+                />
               </mnv-form-field>
             </div>
 
@@ -228,7 +234,9 @@ function createEnrollmentForm() {
                 class="flex max-h-40 flex-wrap content-start gap-tight overflow-y-auto scrollbar-subtle rounded-default border border-default p-3"
               >
                 @for (activity of filteredActivities(); track activity.value) {
-                  <mnv-chip mnvCheckboxOption [value]="activity.value">{{ activity.label }}</mnv-chip>
+                  <mnv-chip mnvCheckboxOption [value]="activity.value">{{
+                    activity.label
+                  }}</mnv-chip>
                 } @empty {
                   <span class="text-sm text-muted">Nenhuma atividade encontrada.</span>
                 }
@@ -236,7 +244,11 @@ function createEnrollmentForm() {
             </div>
 
             <mnv-form-field label="Observações" [maxLength]="120">
-              <textarea mnvInput formControlName="notes" placeholder="Informações adicionais..."></textarea>
+              <textarea
+                mnvInput
+                formControlName="notes"
+                placeholder="Informações adicionais..."
+              ></textarea>
             </mnv-form-field>
 
             <mnv-form-field>
@@ -260,7 +272,9 @@ function createEnrollmentForm() {
       </mnv-stepper>
 
       @if (submittedValue(); as value) {
-        <pre class="rounded-default bg-surface-muted border border-default p-3 font-mono text-xs text-foreground overflow-x-auto">{{ value | json }}</pre>
+        <pre
+          class="rounded-default bg-surface-muted border border-default p-3 font-mono text-xs text-foreground overflow-x-auto"
+          >{{ value | json }}</pre>
       }
     </form>
   `,

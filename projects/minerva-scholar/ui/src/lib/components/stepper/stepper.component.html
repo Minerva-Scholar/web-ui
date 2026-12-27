@@ -23,12 +23,19 @@
             }
           }
         </span>
-        <span class="min-w-0 flex"><span class="sr-only">{{ view.positionText }}</span><span [class]="view.labelClass">{{ view.step.label() }}</span><span class="sr-only">{{ view.stateText }}</span></span>
+        <span class="min-w-0 flex"
+          ><span class="sr-only">{{ view.positionText }}</span
+          ><span [class]="view.labelClass">{{ view.step.label() }}</span
+          ><span class="sr-only">{{ view.stateText }}</span></span
+        >
       </button>
 
       @if (isVertical()) {
         <div [class]="view.connectorClass">
-          <ng-container [ngTemplateOutlet]="panelTemplate" [ngTemplateOutletContext]="{ $implicit: view }" />
+          <ng-container
+            [ngTemplateOutlet]="panelTemplate"
+            [ngTemplateOutletContext]="{ $implicit: view }"
+          />
         </div>
       } @else if (!$last) {
         <span aria-hidden="true" [class]="view.connectorClass"></span>
@@ -39,7 +46,10 @@
 
 @if (!isVertical()) {
   @for (view of stepViews(); track view.step) {
-    <ng-container [ngTemplateOutlet]="panelTemplate" [ngTemplateOutletContext]="{ $implicit: view }" />
+    <ng-container
+      [ngTemplateOutlet]="panelTemplate"
+      [ngTemplateOutletContext]="{ $implicit: view }"
+    />
   }
 }
 

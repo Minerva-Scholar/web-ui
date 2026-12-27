@@ -198,9 +198,15 @@ describe('MnvToast', () => {
     const centerId = fixture.componentInstance.triggerToast();
     flushViews();
 
-    expect(getPositionContainer('top-right')?.querySelector(`[data-toast-id="${defaultId}"]`)).not.toBeNull();
-    expect(getPositionContainer('top-left')?.querySelector(`[data-toast-id="${leftId}"]`)).not.toBeNull();
-    expect(getPositionContainer('top-center')?.querySelector(`[data-toast-id="${centerId}"]`)).not.toBeNull();
+    expect(
+      getPositionContainer('top-right')?.querySelector(`[data-toast-id="${defaultId}"]`),
+    ).not.toBeNull();
+    expect(
+      getPositionContainer('top-left')?.querySelector(`[data-toast-id="${leftId}"]`),
+    ).not.toBeNull();
+    expect(
+      getPositionContainer('top-center')?.querySelector(`[data-toast-id="${centerId}"]`),
+    ).not.toBeNull();
 
     for (const [position, expectedClasses] of Object.entries(EXPECTED_POSITION_CLASSES) as [
       MnvToastPosition,
@@ -230,7 +236,9 @@ describe('MnvToast', () => {
     const id = fixture.componentInstance.triggerToast();
     flushViews();
 
-    expect(getPositionContainer('top-left')?.querySelector(`[data-toast-id="${id}"]`)).not.toBeNull();
+    expect(
+      getPositionContainer('top-left')?.querySelector(`[data-toast-id="${id}"]`),
+    ).not.toBeNull();
 
     vi.advanceTimersByTime(CUSTOM_DURATION_MS);
     flushViews();

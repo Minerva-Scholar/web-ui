@@ -354,9 +354,9 @@ describe('MnvStepperComponent', () => {
     expect(panels[THIRD_INDEX].hidden).toBe(false);
     expect(panels[FIRST_INDEX].hidden).toBe(true);
 
-    const context = fixture.debugElement.query(
-      (debugEl) => debugEl.name === 'mnv-stepper',
-    ).injector.get(MNV_STEPPER);
+    const context = fixture.debugElement
+      .query((debugEl) => debugEl.name === 'mnv-stepper')
+      .injector.get(MNV_STEPPER);
 
     expect(context.stepCount()).toBe(STEP_COUNT);
     expect(context.isLastStep()).toBe(true);

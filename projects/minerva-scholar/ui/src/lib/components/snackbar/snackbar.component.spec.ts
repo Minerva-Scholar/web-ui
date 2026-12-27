@@ -49,13 +49,7 @@ const EXPECTED_POSITION_CLASSES: Record<MnvSnackbarPosition, readonly string[]> 
     'z-50',
     'max-w-[min(28rem,calc(100vw-2rem))]',
   ],
-  'bottom-right': [
-    'fixed',
-    'bottom-4',
-    'right-4',
-    'z-50',
-    'max-w-[min(28rem,calc(100vw-2rem))]',
-  ],
+  'bottom-right': ['fixed', 'bottom-4', 'right-4', 'z-50', 'max-w-[min(28rem,calc(100vw-2rem))]'],
 };
 
 const EXPECTED_SEMANTIC_VARIANTS: Record<

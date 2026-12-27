@@ -14,7 +14,15 @@ const CALLOUT_VARIANTS: readonly MnvCalloutVariant[] = [
   'destructive',
 ];
 
-const ICON_OPTIONS = ['', 'lightbulb', 'book-open', 'graduation-cap', 'push-pin', 'info', 'warning'];
+const ICON_OPTIONS = [
+  '',
+  'lightbulb',
+  'book-open',
+  'graduation-cap',
+  'push-pin',
+  'info',
+  'warning',
+];
 
 interface CalloutStoryArgs {
   content: string;
@@ -38,7 +46,8 @@ const meta: Meta<CalloutStoryArgs> = {
       control: 'text',
     },
     variant: {
-      description: 'Variante semântica que define a cor da borda lateral e o ícone padrão. Padrão: `neutral`.',
+      description:
+        'Variante semântica que define a cor da borda lateral e o ícone padrão. Padrão: `neutral`.',
       control: 'select',
       options: CALLOUT_VARIANTS,
     },
@@ -125,16 +134,16 @@ export const VariantsAndContent: Story = {
               <tr>
                 <td class="py-3 pr-3 align-top font-mono text-xs text-muted">{{ variant }}</td>
                 <td class="py-3 px-3 align-top">
-                  <mnv-callout [variant]="variant">Consulte o calendário acadêmico.</mnv-callout>
+                  <mnv-callout [variant]="variant">O calendário acadêmico define os prazos do semestre.</mnv-callout>
                 </td>
                 <td class="py-3 px-3 align-top">
                   <mnv-callout [variant]="variant" title="Observação">
-                    Consulte o calendário acadêmico.
+                    O calendário acadêmico define os prazos do semestre.
                   </mnv-callout>
                 </td>
                 <td class="py-3 pl-3 align-top">
-                  <mnv-callout [variant]="variant" icon="lightbulb" title="Dica">
-                    Consulte o calendário acadêmico.
+                  <mnv-callout [variant]="variant" icon="lightbulb" title="Prazos">
+                    O calendário acadêmico define os prazos do semestre.
                   </mnv-callout>
                 </td>
               </tr>
@@ -169,16 +178,16 @@ import { MnvCalloutComponent, MnvCalloutVariant } from '@minerva-scholar/ui';
             <tr>
               <td class="py-3 pr-3 align-top font-mono text-xs text-muted">{{ variant }}</td>
               <td class="py-3 px-3 align-top">
-                <mnv-callout [variant]="variant">Consulte o calendário acadêmico.</mnv-callout>
+                <mnv-callout [variant]="variant">O calendário acadêmico define os prazos do semestre.</mnv-callout>
               </td>
               <td class="py-3 px-3 align-top">
                 <mnv-callout [variant]="variant" title="Observação">
-                  Consulte o calendário acadêmico.
+                  O calendário acadêmico define os prazos do semestre.
                 </mnv-callout>
               </td>
               <td class="py-3 pl-3 align-top">
-                <mnv-callout [variant]="variant" icon="lightbulb" title="Dica">
-                  Consulte o calendário acadêmico.
+                <mnv-callout [variant]="variant" icon="lightbulb" title="Prazos">
+                  O calendário acadêmico define os prazos do semestre.
                 </mnv-callout>
               </td>
             </tr>

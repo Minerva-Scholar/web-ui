@@ -160,7 +160,7 @@ class StoryContentStateResourceDemoComponent {
   readonly skeletonRows = STORY_SKELETON_ROWS;
   readonly emptyState: MnvEmptyState = {
     title: 'Nenhuma disciplina cadastrada',
-    description: 'Cadastre a primeira disciplina para montar a grade do semestre.',
+    description: 'A grade do semestre ainda não tem disciplinas.',
     icon: 'books',
   };
   readonly courses = resource({ loader: () => simulateCourseLoad(this.outcome()) });
@@ -175,7 +175,7 @@ class StoryContentStateResourceDemoComponent {
         }
       : {
           title: 'Não foi possível carregar as disciplinas',
-          description: 'Tente novamente. Se o problema continuar, abra um chamado.',
+          description: 'Tente novamente.',
         };
 
   protected readonly isForbidden = isForbidden;
@@ -314,7 +314,7 @@ export class CourseListComponent {
 
   readonly emptyState: MnvEmptyState = {
     title: 'Nenhuma disciplina cadastrada',
-    description: 'Cadastre a primeira disciplina para montar a grade do semestre.',
+    description: 'A grade do semestre ainda não tem disciplinas.',
     icon: 'books',
   };
 
@@ -328,7 +328,7 @@ export class CourseListComponent {
         }
       : {
           title: 'Não foi possível carregar as disciplinas',
-          description: 'Tente novamente. Se o problema continuar, abra um chamado.',
+          description: 'Tente novamente.',
         };
 
   protected readonly isForbidden = isForbidden;
@@ -364,7 +364,7 @@ import { MnvButtonComponent, MnvContentStateComponent } from '@minerva-scholar/u
 
       <mnv-content-state
         title="Nenhuma disciplina cadastrada"
-        description="Cadastre a primeira disciplina para montar a grade do semestre."
+        description="A grade do semestre ainda não tem disciplinas."
         icon="books"
         class="rounded-default border border-default bg-surface"
       >
@@ -373,7 +373,7 @@ import { MnvButtonComponent, MnvContentStateComponent } from '@minerva-scholar/u
       <mnv-content-state
         kind="error"
         title="Não foi possível carregar as disciplinas"
-        description="Tente novamente. Se o problema continuar, abra um chamado."
+        description="Tente novamente."
         class="rounded-default border border-default bg-surface"
       >
         <button mnvButton variant="secondary" size="sm" leadingIcon="arrow-clockwise" (click)="reload()">
@@ -409,7 +409,7 @@ export class ContentStateKindsAndContentComponent {
 
         <mnv-content-state
           title="Nenhuma disciplina cadastrada"
-          description="Cadastre a primeira disciplina para montar a grade do semestre."
+          description="A grade do semestre ainda não tem disciplinas."
           icon="books"
           class="rounded-default border border-default bg-surface"
         >
@@ -418,7 +418,7 @@ export class ContentStateKindsAndContentComponent {
         <mnv-content-state
           kind="error"
           title="Não foi possível carregar as disciplinas"
-          description="Tente novamente. Se o problema continuar, abra um chamado."
+          description="Tente novamente."
           class="rounded-default border border-default bg-surface"
         >
           <button mnvButton variant="secondary" size="sm" leadingIcon="arrow-clockwise" (click)="reload()">

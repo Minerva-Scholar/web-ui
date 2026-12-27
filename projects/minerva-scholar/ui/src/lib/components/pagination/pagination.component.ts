@@ -212,10 +212,7 @@ export class MnvPaginationComponent {
   );
 
   protected readonly selectClass = computed(() =>
-    cn(
-      SELECT_BASE_CLASSES,
-      this.disabled() ? SELECT_DISABLED_CLASSES : SELECT_ENABLED_CLASSES,
-    ),
+    cn(SELECT_BASE_CLASSES, this.disabled() ? SELECT_DISABLED_CLASSES : SELECT_ENABLED_CLASSES),
   );
 
   protected pageButtonClass(pageNumber: number): string {

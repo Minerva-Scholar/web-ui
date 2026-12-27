@@ -239,8 +239,7 @@ export class MnvStepperComponent {
     const panelId = `${this.baseId}-panel-${index}`;
     afterNextRender(
       {
-        write: () =>
-          this.hostElement.querySelector<HTMLElement>(`[id="${panelId}"]`)?.focus(),
+        write: () => this.hostElement.querySelector<HTMLElement>(`[id="${panelId}"]`)?.focus(),
       },
       { injector: this.injector },
     );

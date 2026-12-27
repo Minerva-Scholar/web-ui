@@ -23,13 +23,11 @@ function stubMatchMedia(initialDark: boolean): MatchMediaStub {
   let matches = initialDark;
   const listeners = new Set<(event: MediaQueryListEvent) => void>();
 
-  const addEventListener = vi.fn(
-    (type: string, listener: (event: MediaQueryListEvent) => void) => {
-      if (type === 'change') {
-        listeners.add(listener);
-      }
-    },
-  );
+  const addEventListener = vi.fn((type: string, listener: (event: MediaQueryListEvent) => void) => {
+    if (type === 'change') {
+      listeners.add(listener);
+    }
+  });
 
   const removeEventListener = vi.fn(
     (type: string, listener: (event: MediaQueryListEvent) => void) => {

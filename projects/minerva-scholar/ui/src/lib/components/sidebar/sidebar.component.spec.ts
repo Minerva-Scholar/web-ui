@@ -72,10 +72,8 @@ function expectTooltipOnEvent(
   expectedText: string,
   expectedPlacement: typeof TOOLTIP_PLACEMENT_RIGHT | typeof TOOLTIP_PLACEMENT_BOTTOM,
 ): void {
-  const showEvent =
-    eventType === 'focus' ? new FocusEvent('focus') : new MouseEvent('mouseenter');
-  const hideEvent =
-    eventType === 'focus' ? new FocusEvent('blur') : new MouseEvent('mouseleave');
+  const showEvent = eventType === 'focus' ? new FocusEvent('focus') : new MouseEvent('mouseenter');
+  const hideEvent = eventType === 'focus' ? new FocusEvent('blur') : new MouseEvent('mouseleave');
 
   target.dispatchEvent(showEvent);
   vi.advanceTimersByTime(TOOLTIP_SHOW_DELAY_MS);
@@ -167,11 +165,7 @@ function expectNoTooltipOnHover(target: HTMLElement): void {
         </button>
       </mnv-sidebar-group>
 
-      <mnv-sidebar-group
-        [label]="groupAdminLabel"
-        collapsible
-        [(expanded)]="adminGroupExpanded"
-      >
+      <mnv-sidebar-group [label]="groupAdminLabel" collapsible [(expanded)]="adminGroupExpanded">
         <a
           mnvSidebarItem
           href="#courses"
@@ -423,7 +417,9 @@ describe('MnvSidebarComponent', () => {
     const fixture = TestBed.createComponent(SidebarHostComponent);
     fixture.detectChanges();
 
-    const anchorItem = fixture.nativeElement.querySelector('a[mnvSidebarItem]') as HTMLAnchorElement;
+    const anchorItem = fixture.nativeElement.querySelector(
+      'a[mnvSidebarItem]',
+    ) as HTMLAnchorElement;
     const buttonItem = fixture.nativeElement.querySelector(
       'nav button[mnvSidebarItem]',
     ) as HTMLButtonElement;
@@ -484,7 +480,9 @@ describe('MnvSidebarComponent', () => {
     const toggleButton = fixture.nativeElement.querySelector(
       `button[aria-label="${COLLAPSE_BUTTON_LABEL}"]`,
     ) as HTMLButtonElement;
-    const anchorItem = fixture.nativeElement.querySelector('a[mnvSidebarItem]') as HTMLAnchorElement;
+    const anchorItem = fixture.nativeElement.querySelector(
+      'a[mnvSidebarItem]',
+    ) as HTMLAnchorElement;
     const labelSpan = anchorItem.querySelector('span') as HTMLSpanElement;
 
     expect(asideEl.className).toContain('w-64');
@@ -592,7 +590,9 @@ describe('MnvSidebarComponent', () => {
 
     const navbarFooter = navbarEl.querySelector('mnv-sidebar-footer') as HTMLElement;
     const navbarProfile = navbarFooter.querySelector('mnv-sidebar-profile') as HTMLElement;
-    const navbarFooterBtn = navbarFooter.querySelector('button[mnvSidebarItem]') as HTMLButtonElement;
+    const navbarFooterBtn = navbarFooter.querySelector(
+      'button[mnvSidebarItem]',
+    ) as HTMLButtonElement;
     expect(navbarFooter).not.toBeNull();
     expect(navbarFooter.className).toContain('flex-row');
     expect(navbarProfile.getAttribute('title')).toBeNull();
@@ -634,7 +634,9 @@ describe('MnvSidebarComponent', () => {
     expect(navbarEl.querySelector('mnv-sidebar-footer')).toBeNull();
     const drawerFooter = asideEl.querySelector('mnv-sidebar-footer') as HTMLElement;
     const drawerProfile = drawerFooter.querySelector('mnv-sidebar-profile') as HTMLElement;
-    const drawerFooterBtn = drawerFooter.querySelector('button[mnvSidebarItem]') as HTMLButtonElement;
+    const drawerFooterBtn = drawerFooter.querySelector(
+      'button[mnvSidebarItem]',
+    ) as HTMLButtonElement;
     expect(drawerFooter.className).toContain('flex-col');
     expect(drawerProfile.querySelector('div')?.className).not.toContain('sr-only');
     expect(drawerProfile.getAttribute('title')).toBeNull();
@@ -709,7 +711,9 @@ describe('MnvSidebarComponent', () => {
     fixture.detectChanges();
 
     const sidebarEl = fixture.nativeElement.querySelector('mnv-sidebar') as HTMLElement;
-    const anchorItem = fixture.nativeElement.querySelector('a[mnvSidebarItem]') as HTMLAnchorElement;
+    const anchorItem = fixture.nativeElement.querySelector(
+      'a[mnvSidebarItem]',
+    ) as HTMLAnchorElement;
 
     expect(sidebarEl.className).toContain(CUSTOM_SIDEBAR_CLASS);
     expect(anchorItem.className).toContain(CUSTOM_ITEM_CLASS);
@@ -737,7 +741,9 @@ describe('MnvSidebarComponent', () => {
 
     let navbarEl = fixture.nativeElement.querySelector('header') as HTMLElement | null;
     const asideEl = fixture.nativeElement.querySelector('aside') as HTMLElement;
-    const anchorItem = fixture.nativeElement.querySelector('a[mnvSidebarItem]') as HTMLAnchorElement;
+    const anchorItem = fixture.nativeElement.querySelector(
+      'a[mnvSidebarItem]',
+    ) as HTMLAnchorElement;
 
     expect(navbarEl).toBeNull();
     expect(asideEl.className).toContain('h-full');
@@ -816,7 +822,9 @@ describe('MnvSidebarComponent', () => {
 
     const asideEl = fixture.nativeElement.querySelector('aside') as HTMLElement;
     const navEl = fixture.nativeElement.querySelector('nav') as HTMLElement;
-    const anchorItem = fixture.nativeElement.querySelector('a[mnvSidebarItem]') as HTMLAnchorElement;
+    const anchorItem = fixture.nativeElement.querySelector(
+      'a[mnvSidebarItem]',
+    ) as HTMLAnchorElement;
     const logoutButton = fixture.nativeElement.querySelector(
       'mnv-sidebar-footer button[mnvSidebarItem]',
     ) as HTMLButtonElement;

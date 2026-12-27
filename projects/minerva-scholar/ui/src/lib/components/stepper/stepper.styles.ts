@@ -70,9 +70,7 @@ export function resolveStepHeaderClasses(options: {
   clickable: boolean;
 }): string {
   const focusClass =
-    options.state === 'error'
-      ? 'focus-visible:focus-ring-destructive'
-      : 'focus-visible:focus-ring';
+    options.state === 'error' ? 'focus-visible:focus-ring-destructive' : 'focus-visible:focus-ring';
 
   return cn(
     HEADER_BASE_CLASSES,

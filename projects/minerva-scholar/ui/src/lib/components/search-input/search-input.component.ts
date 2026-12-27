@@ -19,11 +19,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
 import { MnvIconButtonComponent } from '../button/button.component';
-import {
-  MNV_FORM_FIELD_CONTROL,
-  MNV_FORM_FIELD_STATE,
-  MnvFormFieldControl,
-} from '../form-field';
+import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvInputSize } from '../input/input.directive';
@@ -38,12 +34,10 @@ const SEARCH_SIZE_CLASSES: Record<MnvInputSize, string> = {
 const BASE_INPUT_CLASSES =
   'w-full rounded-default border transition-colors placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none';
 
-const DEFAULT_STATE_CLASSES =
-  'bg-surface text-foreground border-control focus-visible:focus-ring';
+const DEFAULT_STATE_CLASSES = 'bg-surface text-foreground border-control focus-visible:focus-ring';
 const INVALID_STATE_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive focus-visible:focus-ring-destructive';
-const DISABLED_STATE_CLASSES =
-  'bg-disabled text-disabled border-disabled cursor-not-allowed';
+const DISABLED_STATE_CLASSES = 'bg-disabled text-disabled border-disabled cursor-not-allowed';
 
 @Component({
   selector: 'mnv-search-input',

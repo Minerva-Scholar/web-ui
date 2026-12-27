@@ -13,12 +13,7 @@ const CUSTOM_CLASS = 'bg-surface';
 @Component({
   imports: [MnvPageContainerDirective],
   template: `
-    <section
-      mnvPageContainer
-      [size]="size()"
-      [padded]="padded()"
-      [class]="extraClass()"
-    >
+    <section mnvPageContainer [size]="size()" [padded]="padded()" [class]="extraClass()">
       Conteúdo
     </section>
   `,

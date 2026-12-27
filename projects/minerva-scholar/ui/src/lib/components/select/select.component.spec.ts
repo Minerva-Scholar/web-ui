@@ -192,12 +192,7 @@ function getPanelElement(): HTMLElement | null {
   return document.body.querySelector('[data-overlay][data-placement]');
 }
 
-function createDomRect(
-  top: number,
-  bottom: number,
-  width: number,
-  height: number,
-): DOMRect {
+function createDomRect(top: number, bottom: number, width: number, height: number): DOMRect {
   return {
     top,
     bottom,
@@ -572,7 +567,9 @@ describe('MnvSelectComponent', () => {
 
     const rectSpy = vi
       .spyOn(triggerEl, 'getBoundingClientRect')
-      .mockReturnValue(createDomRect(TOP_TRIGGER_TOP, TOP_TRIGGER_BOTTOM, TRIGGER_WIDTH_INITIAL, 40));
+      .mockReturnValue(
+        createDomRect(TOP_TRIGGER_TOP, TOP_TRIGGER_BOTTOM, TRIGGER_WIDTH_INITIAL, 40),
+      );
 
     triggerEl.click();
     await flushOverlay(fixture);
@@ -697,12 +694,7 @@ describe('MnvSelectComponent', () => {
     expect(panelEl).not.toBeNull();
     expect(panelEl.getAttribute('data-placement')).toBe('top');
 
-    triggerRect = createDomRect(
-      TOP_TRIGGER_TOP,
-      TOP_TRIGGER_BOTTOM,
-      TRIGGER_WIDTH_RESIZED,
-      40,
-    );
+    triggerRect = createDomRect(TOP_TRIGGER_TOP, TOP_TRIGGER_BOTTOM, TRIGGER_WIDTH_RESIZED, 40);
     window.dispatchEvent(new Event('resize'));
     await flushOverlay(fixture);
 

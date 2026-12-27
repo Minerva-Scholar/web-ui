@@ -182,9 +182,7 @@ class SelectionProbeDirective {}
     <ng-template #selectionMenu>
       <mnv-menu>
         <button mnvMenuItem data-testid="selection-item">${EDIT_LABEL}</button>
-        <button mnvMenuItem data-testid="selection-disabled-item" disabled>
-          ${ARCHIVE_LABEL}
-        </button>
+        <button mnvMenuItem data-testid="selection-disabled-item" disabled>${ARCHIVE_LABEL}</button>
         <button
           mnvMenuItem
           data-testid="selection-submenu-item"

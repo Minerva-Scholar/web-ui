@@ -27,10 +27,12 @@ const SEGMENTED_ITEM_SIZE_CLASSES: Record<MnvSegmentedControlSize, string> = {
   lg: 'px-3.5 text-base',
 };
 
-const SEGMENTED_ITEM_ACTIVE_CLASSES = 'bg-primary text-primary-fg shadow-sm font-medium cursor-pointer';
+const SEGMENTED_ITEM_ACTIVE_CLASSES =
+  'bg-primary text-primary-fg shadow-sm font-medium cursor-pointer';
 const SEGMENTED_ITEM_INACTIVE_CLASSES = 'text-muted hover:text-foreground cursor-pointer';
 const SEGMENTED_ITEM_DISABLED_CLASSES = 'text-disabled cursor-not-allowed';
-const SEGMENTED_ITEM_ACTIVE_DISABLED_CLASSES = 'bg-disabled text-disabled shadow-none cursor-not-allowed';
+const SEGMENTED_ITEM_ACTIVE_DISABLED_CLASSES =
+  'bg-disabled text-disabled shadow-none cursor-not-allowed';
 
 @Component({
   selector: 'mnv-segmented-item',

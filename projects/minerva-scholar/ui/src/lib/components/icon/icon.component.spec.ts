@@ -8,7 +8,13 @@ const TEST_ARIA_LABEL = 'Buscar registros';
 
 @Component({
   imports: [MnvIconComponent],
-  template: `<mnv-icon [name]="name()" [weight]="weight()" [size]="size()" [label]="label()" [class]="extraClass()" />`,
+  template: `<mnv-icon
+    [name]="name()"
+    [weight]="weight()"
+    [size]="size()"
+    [label]="label()"
+    [class]="extraClass()"
+  />`,
 })
 class IconHostComponent {
   readonly name = signal(TEST_ICON_NAME);
@@ -42,7 +48,10 @@ describe('MnvIconComponent', () => {
       fill: 'ph-fill',
     };
 
-    for (const [weight, cls] of Object.entries(expected) as [Exclude<MnvIconWeight, 'regular'>, string][]) {
+    for (const [weight, cls] of Object.entries(expected) as [
+      Exclude<MnvIconWeight, 'regular'>,
+      string,
+    ][]) {
       fixture.componentInstance.weight.set(weight);
       fixture.detectChanges();
       const glyphEl: HTMLElement = fixture.nativeElement.querySelector('mnv-icon i');

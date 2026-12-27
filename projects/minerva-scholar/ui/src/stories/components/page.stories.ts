@@ -4,7 +4,11 @@ import {
   MnvBreadcrumbItemComponent,
 } from '../../lib/components/breadcrumb';
 import { MnvButtonComponent } from '../../lib/components/button';
-import { MnvPageComponent, MnvPageContainerDirective, MnvPageSize } from '../../lib/components/page';
+import {
+  MnvPageComponent,
+  MnvPageContainerDirective,
+  MnvPageSize,
+} from '../../lib/components/page';
 import { MnvTagComponent } from '../../lib/components/tag/tag.component';
 
 interface PageStoryArgs {
@@ -86,7 +90,7 @@ import {
     <mnv-page
       size="default"
       title="Pessoas"
-      description="Gerencie o cadastro central de pessoas da instituição."
+      description="Cadastro central de pessoas da instituição."
     >
       <mnv-breadcrumb mnvPageBreadcrumb>
         <mnv-breadcrumb-item>
@@ -116,7 +120,7 @@ export class PeoplePageComponent {}`,
         <mnv-page
           size="default"
           title="Pessoas"
-          description="Gerencie o cadastro central de pessoas da instituição."
+          description="Cadastro central de pessoas da instituição."
         >
           <mnv-breadcrumb mnvPageBreadcrumb>
             <mnv-breadcrumb-item>
@@ -259,7 +263,7 @@ export const Playground: Story = {
     size: 'default',
     padded: true,
     title: 'Tipos de vínculo',
-    description: 'Configure os tipos de vínculo acadêmico e administrativo disponíveis na instituição.',
+    description: 'Tipos de vínculo acadêmico e administrativo disponíveis na instituição.',
     class: '',
   },
   parameters: {
@@ -288,7 +292,7 @@ import {
     <mnv-page
       size="default"
       title="Tipos de vínculo"
-      description="Configure os tipos de vínculo acadêmico e administrativo disponíveis na instituição."
+      description="Tipos de vínculo acadêmico e administrativo disponíveis na instituição."
     >
       <mnv-breadcrumb mnvPageBreadcrumb>
         <mnv-breadcrumb-item>

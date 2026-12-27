@@ -108,7 +108,7 @@ class StorySnackbarActionsPersistenceDemoComponent {
 
   showPersistent(): void {
     this.statusText.set('');
-    this.snackbar.destructive('Falha na sincronização. Feche manualmente após conferir.', {
+    this.snackbar.destructive('Falha na sincronização.', {
       duration: null,
       actionLabel: 'Tentar novamente',
       actionIcon: 'arrow-clockwise',
@@ -271,7 +271,8 @@ const meta: Meta<SnackbarStoryArgs> = {
       options: ['bottom-left', 'bottom-center', 'bottom-right'],
     },
     duration: {
-      description: 'Tempo em milissegundos antes do fechamento automático (`null` para persistente).',
+      description:
+        'Tempo em milissegundos antes do fechamento automático (`null` para persistente).',
       control: { type: 'number', min: 500, step: 500 },
     },
   },
@@ -401,7 +402,7 @@ export class SnackbarActionsPersistenceComponent {
 
   showPersistent(): void {
     this.statusText.set('');
-    this.snackbar.destructive('Falha na sincronização. Feche manualmente após conferir.', {
+    this.snackbar.destructive('Falha na sincronização.', {
       duration: null,
       actionLabel: 'Tentar novamente',
       actionIcon: 'arrow-clockwise',

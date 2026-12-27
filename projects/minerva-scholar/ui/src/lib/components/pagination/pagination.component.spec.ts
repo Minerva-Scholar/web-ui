@@ -50,9 +50,7 @@ class PaginationHostComponent {
 }
 
 function getPreviousButton(hostEl: HTMLElement): HTMLButtonElement {
-  return hostEl.querySelector(
-    `button[aria-label="${PREVIOUS_BUTTON_LABEL}"]`,
-  ) as HTMLButtonElement;
+  return hostEl.querySelector(`button[aria-label="${PREVIOUS_BUTTON_LABEL}"]`) as HTMLButtonElement;
 }
 
 function getNextButton(hostEl: HTMLElement): HTMLButtonElement {
