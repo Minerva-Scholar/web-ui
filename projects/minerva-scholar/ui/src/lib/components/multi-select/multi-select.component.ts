@@ -3,6 +3,7 @@ import {
   AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   createEnvironmentInjector,
@@ -103,9 +104,7 @@ const OPTION_BOX_BASE_CLASSES =
     '[attr.data-invalid]': 'hasAnyError() ? "" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '[attr.data-loading]': 'loading() ? "" : null',
-    '(document:pointerdown)': 'onDocumentPointerDown($event)',
     '(focusout)': 'onFocusOut($event)',
-    '(window:resize)': 'onWindowResize()',
   },
   template: `
     <div class="relative w-full">
@@ -250,6 +249,7 @@ export class MnvMultiSelectComponent<T = unknown>
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -445,6 +445,12 @@ export class MnvMultiSelectComponent<T = unknown>
         inputEl.focus();
       } else if (!isOpen) {
         this.wasOpenForFocus = false;
+      }
+    });
+
+    effect((onCleanup) => {
+      if (this.isBrowser && this.open()) {
+        onCleanup(this.listenToPage());
       }
     });
 
@@ -646,22 +652,6 @@ export class MnvMultiSelectComponent<T = unknown>
     }
   }
 
-  protected onDocumentPointerDown(event: Event): void {
-    if (!this.open()) {
-      return;
-    }
-    if (!this.isInsideComponentOrPanel(event.target)) {
-      this.closeDropdown(false);
-    }
-  }
-
-  protected onWindowResize(): void {
-    if (this.open()) {
-      this.syncPanelWidth();
-      this.overlayRef()?.updatePosition();
-    }
-  }
-
   protected optionId(index: number): string {
     return `${this.listboxId()}-option-${index}`;
   }
@@ -710,6 +700,30 @@ export class MnvMultiSelectComponent<T = unknown>
     return cn('text-xs leading-snug', option.disabled ? 'text-disabled' : 'text-muted');
   }
 
+  private listenToPage(): () => void {
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+
+    this.document.addEventListener(
+      'pointerdown',
+      (event) => this.onPagePointerDown(event),
+      options,
+    );
+    this.document.defaultView?.addEventListener('resize', () => this.onWindowResize(), options);
+
+    return () => listeners.abort();
+  }
+
+  private onPagePointerDown(event: Event): void {
+    if (this.open() && !this.isInsideComponentOrPanel(event.target)) {
+      this.closeDropdown(false);
+    }
+  }
+
+  private onWindowResize(): void {
+    this.syncPanelWidth();
+    this.overlayRef()?.updatePosition();
+  }
   private openDropdown(initialEdge: 'first' | 'last'): void {
     this.syncPanelWidth();
     this.searchQuery.set('');
@@ -918,5 +932,6 @@ export class MnvMultiSelectComponent<T = unknown>
   private markAsTouched(): void {
     this.onTouchedFn?.();
     this.controlSync.sync();
+    this.changeDetectorRef.markForCheck();
   }
 }

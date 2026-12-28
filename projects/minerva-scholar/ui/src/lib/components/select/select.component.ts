@@ -3,9 +3,11 @@ import {
   AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   DestroyRef,
+  DOCUMENT,
   effect,
   ElementRef,
   forwardRef,
@@ -90,10 +92,6 @@ const DROPDOWN_PANEL_CLASSES =
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '[attr.data-invalid]': 'hasAnyError() ? "" : null',
     '[attr.data-loading]': 'loading() ? "" : null',
-    '(document:pointerdown)': 'onDocumentPointerDown($event)',
-    '(document:keydown.escape)': 'onDocumentEscape($event)',
-    '(window:resize)': 'onViewportChange()',
-    '(window:scroll)': 'onViewportChange()',
   },
   template: `
     <div class="relative w-full">
@@ -249,6 +247,8 @@ export class MnvSelectComponent<T = unknown>
   private readonly injector = inject(Injector);
   private readonly viewContainerRef = inject(ViewContainerRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
   protected readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
@@ -423,6 +423,12 @@ export class MnvSelectComponent<T = unknown>
       const inputEl = this.searchInput()?.nativeElement;
       if (inputEl && this.open() && this.searchable()) {
         inputEl.focus();
+      }
+    });
+
+    effect((onCleanup) => {
+      if (this.open()) {
+        onCleanup(this.listenToPage());
       }
     });
 
@@ -668,36 +674,42 @@ export class MnvSelectComponent<T = unknown>
     this.markAsTouched();
   }
 
-  protected onDocumentPointerDown(event: Event): void {
-    if (!this.open()) {
-      return;
-    }
+  private listenToPage(): () => void {
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    const reposition = () => this.onViewportChange();
 
+    this.document.addEventListener(
+      'pointerdown',
+      (event) => this.onPagePointerDown(event),
+      options,
+    );
+    this.document.addEventListener('keydown', (event) => this.onPageKeydown(event), options);
+    this.document.defaultView?.addEventListener('resize', reposition, options);
+    this.document.defaultView?.addEventListener('scroll', reposition, options);
+
+    return () => listeners.abort();
+  }
+
+  private onPagePointerDown(event: Event): void {
     const target = event.target as Node | null;
-    if (target && !this.isNodeInsideSelectOrOverlay(target)) {
+    if (this.open() && target && !this.isNodeInsideSelectOrOverlay(target)) {
       this.closeDropdown(false);
       this.markAsTouched();
     }
   }
 
-  protected onDocumentEscape(event: Event): void {
-    if (!this.open()) {
-      return;
+  private onPageKeydown(event: KeyboardEvent): void {
+    if (this.open() && event.key === 'Escape') {
+      event.preventDefault();
+      this.closeDropdown(true);
     }
-
-    event.preventDefault();
-    this.closeDropdown(true);
   }
 
-  protected onViewportChange(): void {
-    if (!this.open()) {
-      return;
-    }
-
+  private onViewportChange(): void {
     this.updatePanelWidth();
     this.overlay()?.updatePosition();
   }
-
   private openDropdown(highlightOption: boolean, direction: 1 | -1 = 1): void {
     if (!this.isBrowser) {
       return;
@@ -909,5 +921,6 @@ export class MnvSelectComponent<T = unknown>
   private markAsTouched(): void {
     this.onTouchedFn?.();
     this.controlSync.sync();
+    this.changeDetectorRef.markForCheck();
   }
 }

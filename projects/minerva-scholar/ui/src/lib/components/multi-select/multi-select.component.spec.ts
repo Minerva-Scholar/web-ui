@@ -183,6 +183,24 @@ class NgModelMultiSelectHostComponent {
   readonly selected = signal<readonly string[]>(INITIAL_NG_MODEL_VALUE);
 }
 
+@Component({
+  imports: [MnvMultiSelectComponent],
+  template: `
+    <mnv-multi-select [options]="options" [aria-label]="ariaLabel" />
+    {{ registerCheck() }}
+  `,
+})
+class CheckCountingMultiSelectHostComponent {
+  readonly ariaLabel = STANDALONE_ARIA_LABEL;
+  readonly options = SAMPLE_OPTIONS;
+  checkCount = 0;
+
+  registerCheck(): string {
+    this.checkCount++;
+    return '';
+  }
+}
+
 describe('MnvMultiSelectComponent', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -827,5 +845,34 @@ describe('MnvMultiSelectComponent', () => {
 
     expect(triggerEl.textContent.trim()).toBe('Cálculo I, Algoritmos');
     expect(fixture.componentInstance.selected()).toEqual(['calc', 'alg']);
+  });
+
+  it('listens to the page only while the list is open, without checking the parent when closed', async () => {
+    const fixture = TestBed.createComponent(CheckCountingMultiSelectHostComponent);
+    const appRef = TestBed.inject(ApplicationRef);
+    const host = fixture.componentInstance;
+    await flushOverlay(fixture);
+
+    const countChecksOnPageEvents = () => {
+      const checksBefore = host.checkCount;
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('resize'));
+      appRef.tick();
+      return host.checkCount - checksBefore;
+    };
+
+    expect(host.checkCount).toBeGreaterThan(0);
+    expect(countChecksOnPageEvents()).toBe(0);
+
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+    expect(getBodyListbox()).not.toBeNull();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await flushOverlay(fixture);
+    expect(getBodyListbox()).toBeNull();
+    expect(countChecksOnPageEvents()).toBe(0);
   });
 });
