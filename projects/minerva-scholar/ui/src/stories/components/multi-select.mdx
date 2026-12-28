@@ -28,7 +28,7 @@ Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]
 
 - Associe sempre um nome acessível utilizando `<mnv-form-field label="...">` ou `aria-label`.
 - O gatilho expõe `role="combobox"`, `aria-expanded`, `aria-controls` e `aria-haspopup="listbox"`, enquanto a lista utiliza `role="listbox"` com `aria-multiselectable="true"` e opções com `role="option"` e `aria-selected`.
-- Navegação por teclado completa: `ArrowDown` e `ArrowUp` percorrem as opções habilitadas, `Enter` ou `Space` alternam a seleção mantendo a lista aberta, e `Escape` fecha a lista devolvendo o foco ao gatilho.
+- Navegação por teclado completa: `ArrowDown` e `ArrowUp` percorrem as opções habilitadas, `Enter` ou `Space` alternam a seleção mantendo a lista aberta, `Escape` fecha a lista devolvendo o foco ao gatilho, e `Tab` fecha a lista e leva o foco ao próximo elemento da página.
 - O foco visível segue o anel sólido unificado (`focus-visible:focus-ring` ou `focus-visible:focus-ring-destructive` em estado inválido).
 
 ## Quando usar e quando não usar

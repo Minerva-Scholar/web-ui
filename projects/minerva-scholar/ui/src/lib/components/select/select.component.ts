@@ -168,6 +168,7 @@ const DROPDOWN_PANEL_CLASSES =
           [style.left.px]="overlayPosition().x"
           [style.top.px]="overlayPosition().y"
           [style.width.px]="panelWidth()"
+          (mousedown)="keepFocus($event)"
         >
           @if (searchable()) {
             <div class="p-1.5 border-b border-default bg-surface">
@@ -211,7 +212,6 @@ const DROPDOWN_PANEL_CLASSES =
                 [attr.data-selected]="isOptionSelected(option) ? '' : null"
                 [attr.data-active]="activeIndex() === index ? '' : null"
                 [attr.data-disabled]="option.disabled ? '' : null"
-                (pointerdown)="$event.preventDefault()"
                 (click)="selectOption(option)"
                 (mouseenter)="onOptionMouseEnter(option, index)"
               >
@@ -611,6 +611,12 @@ export class MnvSelectComponent<T = unknown>
         }
         break;
       }
+      case 'Tab': {
+        if (this.open()) {
+          this.closeDropdown(true);
+        }
+        break;
+      }
     }
   }
 
@@ -641,6 +647,16 @@ export class MnvSelectComponent<T = unknown>
         this.closeDropdown(true);
         break;
       }
+      case 'Tab': {
+        this.closeDropdown(true);
+        break;
+      }
+    }
+  }
+
+  protected keepFocus(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      event.preventDefault();
     }
   }
 

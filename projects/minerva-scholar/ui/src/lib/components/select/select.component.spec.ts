@@ -712,4 +712,36 @@ describe('MnvSelectComponent', () => {
 
     expect(panelEl.getAttribute('data-placement')).toBe('top');
   });
+
+  it.each([{ searchable: false }, { searchable: true }])(
+    'closes the list on Tab and lets the focus follow from the trigger (searchable: $searchable)',
+    async ({ searchable }) => {
+      const fixture = TestBed.createComponent(SelectHostComponent);
+      fixture.componentInstance.searchable.set(searchable);
+      fixture.detectChanges();
+
+      const triggerEl = fixture.nativeElement.querySelector(
+        'button[role="combobox"]',
+      ) as HTMLButtonElement;
+      triggerEl.focus();
+      triggerEl.click();
+      await flushOverlay(fixture);
+
+      const focusedEl = document.activeElement as HTMLElement;
+      expect(focusedEl).toBe(searchable ? getSearchInputElement() : triggerEl);
+
+      const tabEvent = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+      });
+      focusedEl.dispatchEvent(tabEvent);
+      fixture.detectChanges();
+
+      expect(getListboxElement()).toBeNull();
+      expect(triggerEl.getAttribute('aria-expanded')).toBe('false');
+      expect(tabEvent.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(triggerEl);
+    },
+  );
 });

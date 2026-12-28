@@ -44,6 +44,10 @@ function getBodyListbox(): HTMLElement | null {
   return document.body.querySelector('[role="listbox"]');
 }
 
+function getSearchInput(): HTMLInputElement | null {
+  return document.body.querySelector(`input[placeholder="${SEARCH_PLACEHOLDER}"]`);
+}
+
 function getBodyPanel(): HTMLElement | null {
   return document.body.querySelector('[data-overlay]');
 }
@@ -735,5 +739,53 @@ describe('MnvMultiSelectComponent', () => {
 
     expect(getBodyPanel()).toBeNull();
     expect(getBodyListbox()).toBeNull();
+  });
+
+  it.each([{ searchable: false }, { searchable: true }])(
+    'closes the list on Tab and lets the focus follow from the trigger (searchable: $searchable)',
+    async ({ searchable }) => {
+      const fixture = TestBed.createComponent(MultiSelectHostComponent);
+      fixture.componentInstance.searchable.set(searchable);
+      fixture.detectChanges();
+
+      const triggerEl = fixture.nativeElement.querySelector(
+        'button[role="combobox"]',
+      ) as HTMLButtonElement;
+      triggerEl.focus();
+      triggerEl.click();
+      await flushOverlay(fixture);
+
+      const focusedEl = document.activeElement as HTMLElement;
+      expect(focusedEl).toBe(searchable ? getSearchInput() : triggerEl);
+
+      const tabEvent = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+      });
+      focusedEl.dispatchEvent(tabEvent);
+      fixture.detectChanges();
+
+      expect(getBodyListbox()).toBeNull();
+      expect(triggerEl.getAttribute('aria-expanded')).toBe('false');
+      expect(tabEvent.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(triggerEl);
+    },
+  );
+
+  it('keeps the focus on the control when an option is pressed and lets the search receive it', async () => {
+    const fixture = TestBed.createComponent(MultiSelectHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+
+    const pressOption = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    getBodyOptions()[0].dispatchEvent(pressOption);
+    expect(pressOption.defaultPrevented).toBe(true);
+
+    const pressSearch = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    getSearchInput()?.dispatchEvent(pressSearch);
+    expect(pressSearch.defaultPrevented).toBe(false);
   });
 });

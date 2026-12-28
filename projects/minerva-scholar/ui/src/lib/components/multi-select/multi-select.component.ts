@@ -166,6 +166,7 @@ const OPTION_BOX_BASE_CLASSES =
           [style.left.px]="overlayPosition().x ?? 0"
           [style.top.px]="overlayPosition().y ?? 0"
           [style.width.px]="panelWidth()"
+          (mousedown)="keepFocus($event)"
           (focusout)="onFocusOut($event)"
         >
           @if (searchable()) {
@@ -571,6 +572,11 @@ export class MnvMultiSelectComponent<T = unknown>
           this.closeDropdown(true);
         }
         break;
+      case 'Tab':
+        if (this.open()) {
+          this.closeDropdown(true);
+        }
+        break;
     }
   }
 
@@ -603,6 +609,15 @@ export class MnvMultiSelectComponent<T = unknown>
         event.stopPropagation();
         this.closeDropdown(true);
         break;
+      case 'Tab':
+        this.closeDropdown(true);
+        break;
+    }
+  }
+
+  protected keepFocus(event: Event): void {
+    if (!(event.target instanceof HTMLInputElement)) {
+      event.preventDefault();
     }
   }
 

@@ -29,7 +29,7 @@ Importe `MnvSelectComponent` e `MnvSelectOption` de `@minerva-scholar/ui` e forn
 - Informe sempre um nome acessível utilizando `aria-label` (quando usado isoladamente) ou envolvendo o componente em `<mnv-form-field label="...">`.
 - O gatilho expõe `role="combobox"`, `aria-haspopup="listbox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`, `aria-invalid`, `aria-required`, `aria-busy` e `aria-describedby`.
 - A lista expõe `role="listbox"` com itens `role="option"`, `aria-selected` e `aria-disabled` para opções indisponíveis.
-- Suporta navegação por teclado com `ArrowDown` e `ArrowUp` (pulando opções desabilitadas), `Home` e `End`, seleção por `Enter` ou `Space` (no gatilho), e fechamento por `Escape` ou clique fora do controle, devolvendo o foco ao gatilho quando fechado via teclado ou seleção.
+- Suporta navegação por teclado com `ArrowDown` e `ArrowUp` (pulando opções desabilitadas), `Home` e `End`, seleção por `Enter` ou `Space` (no gatilho), e fechamento por `Escape` ou clique fora do controle, devolvendo o foco ao gatilho quando fechado via `Escape` ou seleção. `Tab` fecha a lista e leva o foco ao próximo elemento da página.
 
 ## Quando usar e quando não usar
 
