@@ -49,10 +49,10 @@ const SNACKBAR_VARIANT_STYLES: Record<MnvSnackbarVariant, SnackbarVariantStyle> 
 
 const SNACKBAR_POSITION_CLASSES: Record<MnvSnackbarPosition, string> = {
   'bottom-left':
-    'fixed bottom-4 z-50 transition-[left] duration-200 max-w-[min(28rem,calc(100vw-var(--mnv-sidebar-offset,0px)-2rem))]',
+    'fixed bottom-4 z-60 transition-[left] duration-200 max-w-[min(28rem,calc(100vw-var(--mnv-sidebar-offset,0px)-2rem))]',
   'bottom-center':
-    'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[min(28rem,calc(100vw-2rem))]',
-  'bottom-right': 'fixed bottom-4 right-4 z-50 max-w-[min(28rem,calc(100vw-2rem))]',
+    'fixed bottom-4 left-1/2 -translate-x-1/2 z-60 max-w-[min(28rem,calc(100vw-2rem))]',
+  'bottom-right': 'fixed bottom-4 right-4 z-60 max-w-[min(28rem,calc(100vw-2rem))]',
 };
 
 const CLOSE_BUTTON_CLASSES = 'shrink-0 opacity-100';
@@ -63,6 +63,10 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
   selector: 'mnv-snackbar-container',
   imports: [MnvIconComponent, MnvIconButtonComponent, MnvTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-ngp-modal-exempt': '',
+    'data-ngp-toast-container': '',
+  },
   template: `
     @if (current(); as snackbar) {
       <div

@@ -47,6 +47,7 @@ As notificações podem ser posicionadas em `top-left`, `top-center` ou `top-rig
 - Notificações `info`, `success` e `warning` utilizam `role="status"` com `aria-live="polite"` para anunciar atualizações sem interromper a leitura atual.
 - Notificações `destructive` utilizam `role="alert"` com `aria-live="assertive"` para comunicar falhas críticas imediatamente.
 - O botão de fechar possui `aria-label="Fechar notificação"` e torna-se visível também ao receber foco via teclado.
+- Com um **Drawer** ou **Dialog** aberto, as notificações aparecem à frente dele e continuam anunciadas e clicáveis. Clicar em uma notificação, ou pressionar `Esc` com o foco nela, não fecha o painel.
 
 ## Quando não usar
 

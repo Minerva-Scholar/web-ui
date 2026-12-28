@@ -25,7 +25,7 @@ export interface MnvTooltipBridge {
 export const MNV_TOOLTIP_BRIDGE = new InjectionToken<MnvTooltipBridge>('MNV_TOOLTIP_BRIDGE');
 
 const TOOLTIP_BASE_CLASSES =
-  'fixed top-0 left-0 z-50 pointer-events-none max-w-xs px-2.5 py-1.5 text-sm leading-snug bg-inverted text-inverted border border-inverted rounded-default shadow-md break-words';
+  'fixed top-0 left-0 z-70 pointer-events-none max-w-xs px-2.5 py-1.5 text-sm leading-snug bg-inverted text-inverted border border-inverted rounded-default shadow-md break-words';
 
 const TOOLTIP_ARROW_BASE_CLASSES =
   'pointer-events-none absolute size-2 rotate-45 bg-inverted border-inverted';

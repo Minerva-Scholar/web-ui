@@ -19,7 +19,7 @@ interface ToastPositionGroup {
 const TOAST_POSITIONS: readonly MnvToastPosition[] = ['top-left', 'top-center', 'top-right'];
 
 const CONTAINER_BASE_CLASSES =
-  'fixed top-4 z-50 flex flex-col gap-tight w-[calc(100vw-2rem)] max-w-sm pointer-events-none';
+  'fixed top-4 z-60 flex flex-col gap-tight w-[calc(100vw-2rem)] max-w-sm pointer-events-none';
 
 const CONTAINER_POSITION_CLASSES: Record<MnvToastPosition, string> = {
   'top-left': 'left-4',
@@ -61,6 +61,10 @@ const CLOSE_BUTTON_TIMED_CLASSES =
   selector: 'mnv-toast-container',
   imports: [MnvIconComponent, MnvIconButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-ngp-modal-exempt': '',
+    'data-ngp-toast-container': '',
+  },
   template: `
     @for (group of positionGroups(); track group.position) {
       @if (group.toasts.length > 0) {

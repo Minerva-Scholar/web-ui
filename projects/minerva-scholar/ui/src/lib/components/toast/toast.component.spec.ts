@@ -216,6 +216,7 @@ describe('MnvToast', () => {
       expect(container).not.toBeNull();
       expect(container.className).toContain('fixed');
       expect(container.className).toContain('top-4');
+      expect(container.className).toContain('z-60');
       expect(container.className).toContain('w-[calc(100vw-2rem)]');
       expect(container.className).toContain('max-w-sm');
       expect(container.className).toContain('pointer-events-none');

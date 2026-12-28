@@ -41,6 +41,7 @@ Configure padrões globais na inicialização da aplicação com `provideMnvSnac
 - Variantes `default`, `info`, `success` e `warning` utilizam `role="status"` e `aria-live="polite"`, anunciando novas mensagens aos leitores de tela sem interromper a navegação corrente.
 - A variante `destructive` utiliza `role="alert"` e `aria-live="assertive"` para comunicar falhas críticas imediatamente.
 - O botão de fechar permanece sempre visível e possui `aria-label="Fechar aviso"`.
+- Com um **Drawer** ou **Dialog** aberto, o aviso aparece à frente dele e continua anunciado e clicável. Clicar no aviso, ou pressionar `Esc` com o foco nele, não fecha o painel.
 - Botões de ação apenas com ícone recebem `actionAriaLabel` (com fallback `"Executar ação"`), e o indicador de fila informa a contagem pendente por meio de `aria-label`.
 - Avisos críticos que exigem leitura detalhada ou confirmação explícita devem utilizar `duration: null` para não desaparecerem antes da interação do usuário.
 

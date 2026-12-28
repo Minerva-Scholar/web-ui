@@ -113,7 +113,7 @@ describe('MnvTooltipDirective', () => {
     expect(tooltip.id).toMatch(/^mnv-tooltip-\d+$/);
     expect(trigger.getAttribute('aria-describedby')).toBe(tooltip.id);
 
-    expect(tooltip.className).toContain('z-50');
+    expect(tooltip.className).toContain('z-70');
     expect(tooltip.className).toContain('pointer-events-none');
     expect(tooltip.className).toContain('bg-inverted');
     expect(tooltip.className).toContain('text-inverted');
