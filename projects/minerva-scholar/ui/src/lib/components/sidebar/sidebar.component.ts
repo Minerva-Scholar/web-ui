@@ -12,12 +12,14 @@ import {
   model,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { uniqueId } from 'ng-primitives/utils';
 import { getMnvMinWidthQuery } from '../../utils/breakpoints';
 import { cn } from '../../utils/cn';
 import { MnvAvatarComponent, MnvAvatarShape } from '../avatar/avatar.component';
 import { MnvIconButtonComponent } from '../button/button.component';
+import { MnvSidebarFocusTrapDirective } from './sidebar-focus-trap.directive';
 import {
   MNV_SIDEBAR_FOOTER_CONTEXT,
   MNV_SIDEBAR_STATE,
@@ -66,7 +68,12 @@ export class MnvSidebarFooterComponent {
 
 @Component({
   selector: 'mnv-sidebar',
-  imports: [MnvIconButtonComponent, MnvAvatarComponent, NgTemplateOutlet],
+  imports: [
+    MnvIconButtonComponent,
+    MnvAvatarComponent,
+    MnvSidebarFocusTrapDirective,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -105,6 +112,7 @@ export class MnvSidebarFooterComponent {
       <header [class]="mobileNavbarClass">
         <div class="flex items-center gap-tight min-w-0 flex-1">
           <button
+            #menuButton
             type="button"
             mnvIconButton="list"
             variant="ghost"
@@ -138,6 +146,8 @@ export class MnvSidebarFooterComponent {
       [attr.aria-hidden]="isMobileHidden() ? 'true' : null"
       [attr.inert]="isMobileHidden() ? '' : null"
       [attr.data-compact]="isCompact() ? '' : null"
+      [mnvSidebarFocusTrap]="isMobileDrawerOpen()"
+      [fallbackFocusTarget]="menuButton()?.nativeElement"
       [attr.data-mobile-open]="mobileOpen() ? '' : null"
       (click)="onAsideClick($event)"
     >
@@ -228,6 +238,10 @@ export class MnvSidebarComponent {
   private readonly isSidebarViewport = signal(readMinWidthMatch(this.sidebarMediaQuery));
   private readonly isDesktopViewport = signal(readMinWidthMatch(this.desktopMediaQuery));
   private autoCollapsedForTablet = false;
+
+  protected readonly menuButton = viewChild<string, ElementRef<HTMLElement>>('menuButton', {
+    read: ElementRef,
+  });
 
   readonly collapsed = model(false);
   readonly mobileOpen = model(false);
