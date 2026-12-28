@@ -69,6 +69,7 @@ As mesmas seções funcionam na página. Para usar um componente dentro e fora d
 - O painel aplica `role="dialog"` e `aria-modal="true"`, mantendo o foco aprisionado em seu interior enquanto aberto e restaurando o foco ao elemento de origem após o fechamento.
 - O nome acessível do painel vem do cabeçalho: do `title` ou, sem ele, do conteúdo projetado, sem as ações. Informe `ariaLabel` nas opções de `open()` quando o painel não tiver cabeçalho ou quando o nome precisar dizer mais que o título, como "Editar campus Paulista". O `ariaLabel` tem prioridade.
 - Por padrão, o fechamento pode ser acionado pelo botão fechar do cabeçalho (`closeLabel` padrão `"Fechar painel"`), pela tecla `Escape` (`closeOnEscape: true`) e pelo clique no backdrop (`closeOnBackdrop: true`).
+- A animação de entrada e saída respeita automaticamente a preferência do sistema para movimento reduzido (`prefers-reduced-motion`): nesse caso, o painel aparece e some de imediato.
 
 ## Quando não usar
 

@@ -277,6 +277,9 @@ describe('MnvSelectComponent', () => {
     expect(triggerEl.className).toContain('border-control');
     expect(triggerEl.className).toContain('focus-visible:focus-ring');
     expect(hostEl.querySelector('[role="listbox"]')).toBeNull();
+    expect(triggerEl.querySelector('i.ph-caret-down')?.closest('mnv-icon')?.classList).toContain(
+      'motion-reduce:transition-none',
+    );
   });
 
   it('supports sm, md, lg sizes, custom id, placeholder and extra host classes', () => {

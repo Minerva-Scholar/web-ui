@@ -39,6 +39,7 @@ const EXPECTED_POSITION_CLASSES: Record<MnvSnackbarPosition, readonly string[]> 
     'z-60',
     'transition-[left]',
     'duration-200',
+    'motion-reduce:transition-none',
     'max-w-[min(28rem,calc(100vw-var(--mnv-sidebar-offset,0px)-2rem))]',
   ],
   'bottom-center': [

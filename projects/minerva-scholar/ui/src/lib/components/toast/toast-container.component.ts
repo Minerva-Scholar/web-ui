@@ -56,7 +56,7 @@ const TOAST_VARIANT_STYLES: Record<MnvToastVariant, ToastVariantStyle> = {
 
 const CLOSE_BUTTON_PERSISTENT_CLASSES = 'shrink-0 opacity-100';
 const CLOSE_BUTTON_TIMED_CLASSES =
-  'shrink-0 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-150';
+  'shrink-0 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-150 motion-reduce:transition-none';
 
 @Component({
   selector: 'mnv-toast-container',

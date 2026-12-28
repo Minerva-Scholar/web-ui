@@ -125,6 +125,7 @@ describe('MnvSwitchComponent', () => {
     expect(thumbEl.className).toContain('bg-surface');
     expect(thumbEl.className).toContain('size-4.5');
     expect(thumbEl.className).toContain('translate-x-0');
+    expect(thumbEl.classList).toContain('motion-reduce:transition-none');
 
     hostEl.click();
     fixture.detectChanges();

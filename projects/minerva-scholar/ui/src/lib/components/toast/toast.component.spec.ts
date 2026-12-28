@@ -297,6 +297,7 @@ describe('MnvToast', () => {
 
     expect(closeButton.className).toContain('opacity-0');
     expect(closeButton.className).toContain('group-hover:opacity-100');
+    expect(closeButton.className).toContain('motion-reduce:transition-none');
 
     vi.advanceTimersByTime(ELAPSED_BEFORE_PAUSE_MS);
     flushViews();

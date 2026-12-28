@@ -375,7 +375,10 @@ export class MnvSelectComponent<T = unknown>
   );
 
   protected readonly chevronClass = computed(() =>
-    cn('transition-transform duration-150', this.open() ? 'rotate-180' : ''),
+    cn(
+      'transition-transform duration-150 motion-reduce:transition-none',
+      this.open() ? 'rotate-180' : '',
+    ),
   );
 
   protected readonly dropdownPanelClass = DROPDOWN_PANEL_CLASSES;

@@ -61,7 +61,7 @@ const SWITCH_TRACK_INVALID_CHECKED_CLASSES =
 const SWITCH_TRACK_DISABLED_CLASSES = 'bg-disabled border-disabled cursor-not-allowed';
 
 const SWITCH_THUMB_BASE_CLASSES =
-  'pointer-events-none block rounded-full shadow-sm transition-transform';
+  'pointer-events-none block rounded-full shadow-sm transition-transform motion-reduce:transition-none';
 
 @Component({
   selector: 'mnv-switch',
