@@ -103,8 +103,8 @@ export function buildPaginationItems(
             [class]="selectClass()"
             (change)="onPageSizeChange($event)"
           >
-            @for (option of pageSizeOptions(); track option) {
-              <option [value]="option" [selected]="option === pageSize()">{{ option }}</option>
+            @for (option of availablePageSizes(); track option) {
+              <option [value]="option" [selected]="option === safePageSize()">{{ option }}</option>
             }
           </select>
         </div>
@@ -169,7 +169,15 @@ export class MnvPaginationComponent {
   protected readonly ellipsisClass = ELLIPSIS_CLASSES;
 
   private readonly safeTotalItems = computed(() => Math.max(0, Math.trunc(this.totalItems())));
-  private readonly safePageSize = computed(() => Math.max(1, Math.trunc(this.pageSize())));
+  protected readonly safePageSize = computed(() => Math.max(1, Math.trunc(this.pageSize())));
+
+  protected readonly availablePageSizes = computed(() => {
+    const options = this.pageSizeOptions();
+    const pageSize = this.safePageSize();
+    return options.includes(pageSize)
+      ? options
+      : [...options, pageSize].sort((sizeA, sizeB) => sizeA - sizeB);
+  });
 
   readonly totalPages = computed(() =>
     Math.max(1, Math.ceil(this.safeTotalItems() / this.safePageSize())),

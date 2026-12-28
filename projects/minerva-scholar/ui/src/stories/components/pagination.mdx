@@ -9,7 +9,7 @@ Componente `<mnv-pagination>` para navegar entre páginas de tabelas, listas e r
 
 ## Uso básico
 
-Importe `MnvPaginationComponent` de `@minerva-scholar/ui`, informe `totalItems` e vincule `[(page)]` e `[(pageSize)]` para manter o estado sincronizado com a fonte de dados. Ao alterar a quantidade de itens por página no seletor, a página atual retorna automaticamente para `1`.
+Importe `MnvPaginationComponent` de `@minerva-scholar/ui`, informe `totalItems` e vincule `[(page)]` e `[(pageSize)]` para manter o estado sincronizado com a fonte de dados. Ao alterar a quantidade de itens por página no seletor, a página atual retorna automaticamente para `1`. Se `pageSize` não estiver em `pageSizeOptions`, o seletor inclui esse tamanho na lista, em ordem crescente.
 
 <Canvas of={PaginationStories.BasicUsage} sourceState="shown" />
 
