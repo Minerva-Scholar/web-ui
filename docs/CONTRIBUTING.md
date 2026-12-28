@@ -81,6 +81,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
       1. **`BasicUsage`** (`tags: ['!dev']`) — exibida exclusivamente na seção `## Uso básico` do `.mdx` com `<Canvas sourceState="shown" />`, sem gerar item extra na sidebar.
       2. **Variantes / Estados / Tamanhos** — matrizes compactas (`w-auto`) cobrindo `default`, `focus` (`focus-ring`), `loading`, `disabled` (cinza), `error` e `indeterminate` (*half-state*) quando aplicável.
       3. **`Playground`** — sempre por último, interativa com controles para todas as props.
+    - **Sidebar:** reservada ao `Playground` e às stories que comparam variações lado a lado (como `SizesAndStates`). As que ilustram uma orientação ou um caso de uso levam `tags: ['!dev']` e aparecem só no `.mdx`.
   - **`<nome>.mdx` (enxuto em `pt-BR`):**
     - Usa blocos do `@storybook/addon-docs/blocks` (`Meta`, `Controls`, `Canvas`) com o estritamente necessário: **quando usar**, **quando não usar**, **regras de acessibilidade** e **exemplos de código reais** (exibindo classes Tailwind, nunca variáveis CSS `--mnv-*`).
     - Nunca usar tabelas pipe do GFM: usar listas.
