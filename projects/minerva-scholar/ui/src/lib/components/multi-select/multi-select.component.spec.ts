@@ -1,4 +1,10 @@
-import { ApplicationRef, Component, PLATFORM_ID, signal } from '@angular/core';
+import {
+  ApplicationRef,
+  ChangeDetectionStrategy,
+  Component,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -38,6 +44,7 @@ const TRIGGER_WIDTH = 240;
 const RESIZED_TRIGGER_WIDTH = 320;
 const PANEL_HEIGHT = 200;
 const UNKNOWN_VALUE = 'desconhecida';
+const TOUCHED_NOTICE = 'Campo visitado';
 const UNACCENTED_LABEL_TERM = 'CALCULO';
 const UNACCENTED_DESCRIPTION_TERM = 'logica';
 
@@ -199,6 +206,23 @@ class CheckCountingMultiSelectHostComponent {
     this.checkCount++;
     return '';
   }
+}
+
+@Component({
+  imports: [ReactiveFormsModule, MnvMultiSelectComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <mnv-multi-select [options]="options" [formControl]="control" [aria-label]="ariaLabel" />
+    @if (control.touched) {
+      <p id="touched-notice">{{ notice }}</p>
+    }
+  `,
+})
+class TouchedMultiSelectHostComponent {
+  readonly ariaLabel = STANDALONE_ARIA_LABEL;
+  readonly options = SAMPLE_OPTIONS;
+  readonly notice = TOUCHED_NOTICE;
+  readonly control = new FormControl(null);
 }
 
 describe('MnvMultiSelectComponent', () => {
@@ -874,5 +898,37 @@ describe('MnvMultiSelectComponent', () => {
     await flushOverlay(fixture);
     expect(getBodyListbox()).toBeNull();
     expect(countChecksOnPageEvents()).toBe(0);
+  });
+
+  it('measures the trigger on resize only while the list is open', async () => {
+    const fixture = TestBed.createComponent(CheckCountingMultiSelectHostComponent);
+    await flushOverlay(fixture);
+    const triggerEl = fixture.nativeElement.querySelector('button[role="combobox"]');
+
+    triggerEl.click();
+    await flushOverlay(fixture);
+    const measureTrigger = vi.spyOn(triggerEl, 'getBoundingClientRect');
+    window.dispatchEvent(new Event('resize'));
+    expect(measureTrigger).toHaveBeenCalled();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await flushOverlay(fixture);
+    expect(getBodyListbox()).toBeNull();
+    measureTrigger.mockClear();
+    window.dispatchEvent(new Event('resize'));
+    expect(measureTrigger).not.toHaveBeenCalled();
+  });
+
+  it('updates a parent that reads control.touched when the list closes by a press outside', async () => {
+    const fixture = TestBed.createComponent(TouchedMultiSelectHostComponent);
+    await flushOverlay(fixture);
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+    expect(fixture.nativeElement.textContent).not.toContain(TOUCHED_NOTICE);
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    TestBed.inject(ApplicationRef).tick();
+
+    expect(fixture.nativeElement.textContent).toContain(TOUCHED_NOTICE);
   });
 });

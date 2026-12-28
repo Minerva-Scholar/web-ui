@@ -1,4 +1,4 @@
-import { ApplicationRef, Component, signal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -21,6 +21,7 @@ const SEARCH_TERM_COMPUTACAO = 'computação';
 const UNACCENTED_LABEL_TERM = 'COMPUTACAO';
 const UNACCENTED_DESCRIPTION_TERM = 'periodo';
 const SEARCH_TERM_NONEXISTENT = 'astrologia';
+const TOUCHED_NOTICE = 'Campo visitado';
 const VIEWPORT_HEIGHT = 800;
 const PANEL_HEIGHT = 220;
 const TRIGGER_WIDTH_INITIAL = 200;
@@ -222,6 +223,23 @@ function createDomRect(top: number, bottom: number, width: number, height: numbe
     y: top,
     toJSON: () => ({}),
   } as DOMRect;
+}
+
+@Component({
+  imports: [ReactiveFormsModule, MnvSelectComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <mnv-select [options]="options" [formControl]="control" [aria-label]="ariaLabel" />
+    @if (control.touched) {
+      <p id="touched-notice">{{ notice }}</p>
+    }
+  `,
+})
+class TouchedSelectHostComponent {
+  readonly ariaLabel = STANDALONE_ARIA_LABEL;
+  readonly options = COURSE_OPTIONS;
+  readonly notice = TOUCHED_NOTICE;
+  readonly control = new FormControl(null);
 }
 
 describe('MnvSelectComponent', () => {
@@ -790,5 +808,77 @@ describe('MnvSelectComponent', () => {
     await flushOverlay(fixture);
     expect(getListboxElement()).toBeNull();
     expect(countChecksOnPageEvents()).toBe(0);
+  });
+
+  it('measures the trigger on resize only while the list is open', async () => {
+    const fixture = TestBed.createComponent(CheckCountingSelectHostComponent);
+    await flushOverlay(fixture);
+    const triggerEl = fixture.nativeElement.querySelector('button[role="combobox"]');
+
+    triggerEl.click();
+    await flushOverlay(fixture);
+    const measureTrigger = vi.spyOn(triggerEl, 'getBoundingClientRect');
+    window.dispatchEvent(new Event('resize'));
+    expect(measureTrigger).toHaveBeenCalled();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await flushOverlay(fixture);
+    expect(getListboxElement()).toBeNull();
+    measureTrigger.mockClear();
+    window.dispatchEvent(new Event('resize'));
+    expect(measureTrigger).not.toHaveBeenCalled();
+  });
+
+  it('updates a parent that reads control.touched when the list closes by a press outside', async () => {
+    const fixture = TestBed.createComponent(TouchedSelectHostComponent);
+    await flushOverlay(fixture);
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+    expect(fixture.nativeElement.textContent).not.toContain(TOUCHED_NOTICE);
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    TestBed.inject(ApplicationRef).tick();
+
+    expect(fixture.nativeElement.textContent).toContain(TOUCHED_NOTICE);
+  });
+
+  it('closes on Escape pressed outside the control and leaves the next Escape to the page', async () => {
+    const fixture = TestBed.createComponent(SelectHostComponent);
+    fixture.detectChanges();
+    const triggerEl = fixture.nativeElement.querySelector('button[role="combobox"]');
+    triggerEl.click();
+    await flushOverlay(fixture);
+
+    const pressEscapeOnPage = () => {
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      document.body.dispatchEvent(event);
+      return event;
+    };
+
+    expect(pressEscapeOnPage().defaultPrevented).toBe(true);
+    await flushOverlay(fixture);
+    expect(getListboxElement()).toBeNull();
+    expect(document.activeElement).toBe(triggerEl);
+    expect(pressEscapeOnPage().defaultPrevented).toBe(false);
+  });
+
+  it('keeps the focus on the control when an option is pressed and lets the search receive it', async () => {
+    const fixture = TestBed.createComponent(SelectHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+
+    const pressOption = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    getListboxElement()?.querySelector('[role="option"]')?.dispatchEvent(pressOption);
+    expect(pressOption.defaultPrevented).toBe(true);
+
+    const pressSearch = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    getSearchInputElement()?.dispatchEvent(pressSearch);
+    expect(pressSearch.defaultPrevented).toBe(false);
   });
 });
