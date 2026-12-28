@@ -18,13 +18,14 @@ export interface FormControlSync {
   readonly disabled: Signal<boolean>;
   readonly required: Signal<boolean>;
   readonly errors: Signal<ValidationErrors | null>;
+  readonly connected: Signal<boolean>;
   connect(control?: AbstractControl | null): void;
   sync(): void;
   setDisabled(isDisabled: boolean): void;
 }
 
 export function createFormControlSync(options?: FormControlSyncOptions): FormControlSync {
-  // Captura Injector e DestroyRef no contexto de injeção para resolver NgControl no ngOnInit sem dependência circular com NG_VALUE_ACCESSOR.
+  // Captura Injector e DestroyRef no contexto de injeção para resolver NgControl depois da criação, sem dependência circular com NG_VALUE_ACCESSOR.
   const injector = inject(Injector);
   const destroyRef = inject(DestroyRef);
 
@@ -37,7 +38,9 @@ export function createFormControlSync(options?: FormControlSyncOptions): FormCon
   const disabled = signal(false);
   const required = signal(false);
   const errors = signal<ValidationErrors | null>(null);
+  const connected = signal(false);
 
+  let ngControl: NgControl | null | undefined;
   let activeControl: AbstractControl | null = null;
   let eventsSubscription: Subscription | null = null;
 
@@ -57,16 +60,24 @@ export function createFormControlSync(options?: FormControlSyncOptions): FormCon
     options?.onSync?.(control);
   };
 
+  const resolveOwnControl = (): AbstractControl | null => {
+    if (ngControl === undefined) {
+      ngControl = injector.get(NgControl, null, { optional: true, self: true });
+    }
+    return ngControl?.control ?? null;
+  };
+
   const connect = (control?: AbstractControl | null): void => {
+    const resolvedControl = control === undefined ? resolveOwnControl() : control;
+    if (resolvedControl === activeControl) {
+      return;
+    }
+
     eventsSubscription?.unsubscribe();
     eventsSubscription = null;
 
-    const resolvedControl =
-      control !== undefined
-        ? control
-        : (injector.get(NgControl, null, { optional: true, self: true })?.control ?? null);
-
     activeControl = resolvedControl;
+    connected.set(Boolean(resolvedControl));
     if (!resolvedControl) {
       return;
     }
@@ -99,6 +110,7 @@ export function createFormControlSync(options?: FormControlSyncOptions): FormCon
     disabled: disabled.asReadonly(),
     required: required.asReadonly(),
     errors: errors.asReadonly(),
+    connected: connected.asReadonly(),
     connect,
     sync,
     setDisabled,

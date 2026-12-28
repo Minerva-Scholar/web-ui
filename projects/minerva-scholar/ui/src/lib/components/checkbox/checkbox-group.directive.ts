@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   booleanAttribute,
   computed,
   Directive,
@@ -6,7 +7,6 @@ import {
   inject,
   input,
   model,
-  OnInit,
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -49,7 +49,7 @@ import {
   },
 })
 export class MnvCheckboxGroupDirective<T = unknown>
-  implements OnInit, ControlValueAccessor, MnvFormFieldControl
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
 {
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly fallbackId = uniqueId('mnv-checkbox-group');
@@ -98,7 +98,7 @@ export class MnvCheckboxGroupDirective<T = unknown>
     markAsTouched: () => this.markAsTouched(),
   };
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

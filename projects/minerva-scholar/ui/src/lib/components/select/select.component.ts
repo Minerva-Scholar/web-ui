@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +13,6 @@ import {
   Injector,
   input,
   model,
-  OnInit,
   PLATFORM_ID,
   signal,
   TemplateRef,
@@ -243,7 +243,7 @@ const DROPDOWN_PANEL_CLASSES =
   `,
 })
 export class MnvSelectComponent<T = unknown>
-  implements ControlValueAccessor, OnInit, MnvFormFieldControl
+  implements ControlValueAccessor, AfterContentChecked, MnvFormFieldControl
 {
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
@@ -431,7 +431,7 @@ export class MnvSelectComponent<T = unknown>
     });
   }
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

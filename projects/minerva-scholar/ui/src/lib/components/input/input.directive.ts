@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
+  AfterContentChecked,
   ApplicationRef,
   booleanAttribute,
   ComponentRef,
@@ -18,8 +19,6 @@ import {
   PLATFORM_ID,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NgControl } from '@angular/forms';
 import { ngpAutofill } from 'ng-primitives/autofill';
 import { NgpButton } from 'ng-primitives/button';
 import { ngpInteractions } from 'ng-primitives/interactions';
@@ -76,7 +75,7 @@ const DISABLED_STATE_CLASSES = 'bg-disabled text-disabled border-disabled cursor
     '(blur)': 'onDomBlur()',
   },
 })
-export class MnvInputDirective implements OnInit, MnvFormFieldControl {
+export class MnvInputDirective implements OnInit, AfterContentChecked, MnvFormFieldControl {
   private readonly elementRef =
     inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -84,7 +83,6 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   private readonly environmentInjector = inject(EnvironmentInjector);
   private readonly document = inject(DOCUMENT);
   private readonly platformId = inject(PLATFORM_ID);
-  private readonly ngControl = inject(NgControl, { optional: true, self: true });
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
 
   private readonly fallbackId = uniqueId('mnv-input');
@@ -131,7 +129,7 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
     this.isPasswordField() ? (this.passwordVisible() ? 'text' : 'password') : (this.type() ?? null),
   );
 
-  protected readonly hasControl = computed(() => Boolean(this.ngControl?.control));
+  protected readonly hasControl = this.controlSync.connected;
 
   readonly errors = this.controlSync.errors;
 
@@ -253,7 +251,10 @@ export class MnvInputDirective implements OnInit, MnvFormFieldControl {
   ngOnInit(): void {
     this.syncFromDom();
     this.syncAttributesFromDom();
-    this.controlSync.connect(this.ngControl?.control);
+  }
+
+  ngAfterContentChecked(): void {
+    this.controlSync.connect();
   }
 
   togglePasswordVisibility(): void {

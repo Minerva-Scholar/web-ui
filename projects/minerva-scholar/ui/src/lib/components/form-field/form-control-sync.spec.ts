@@ -96,6 +96,7 @@ describe('createFormControlSync', () => {
     expect(syncState.disabled()).toBe(false);
     expect(syncState.required()).toBe(false);
     expect(syncState.errors()).toBeNull();
+    expect(syncState.connected()).toBe(false);
 
     syncState.sync();
     expect(syncedValues).toEqual([]);
@@ -120,6 +121,7 @@ describe('createFormControlSync', () => {
 
     syncState.connect(control);
 
+    expect(syncState.connected()).toBe(true);
     expect(syncState.valid()).toBe(true);
     expect(syncState.invalid()).toBe(false);
     expect(syncState.pristine()).toBe(true);
@@ -156,6 +158,21 @@ describe('createFormControlSync', () => {
     syncState.sync();
     expect(syncedValues.length).toBe(countBeforeManualSync + 1);
     expect(syncedValues.at(-1)).toBe(UPDATED_VALUE);
+  });
+
+  it('ignores a repeated connect to the same control and releases the previous one', () => {
+    const fixture = TestBed.createComponent(StandaloneSyncHostComponent);
+    const { syncState, syncedValues } = fixture.componentInstance;
+    const previousControl = new FormControl(INITIAL_VALUE);
+    const nextControl = new FormControl(UPDATED_VALUE);
+
+    syncState.connect(previousControl);
+    syncState.connect(previousControl);
+    expect(syncedValues).toEqual([INITIAL_VALUE]);
+
+    syncState.connect(nextControl);
+    previousControl.setValue(SHORT_VALUE);
+    expect(syncedValues).toEqual([INITIAL_VALUE, UPDATED_VALUE]);
   });
 
   it('resolves NgControl lazily in ngOnInit without circular NG_VALUE_ACCESSOR dependency', () => {
