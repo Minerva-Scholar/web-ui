@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { cn } from '../../utils/cn';
+import { createHoverPause } from '../../utils/hover-pause';
 import { MnvIconButtonComponent } from '../button/button.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvToastService } from './toast.service';
@@ -77,8 +78,8 @@ const CLOSE_BUTTON_TIMED_CLASSES =
               [attr.role]="toast.variant === 'destructive' ? 'alert' : 'status'"
               [attr.aria-live]="toast.variant === 'destructive' ? 'assertive' : 'polite'"
               aria-atomic="true"
-              (mouseenter)="toastService.pauseAll()"
-              (mouseleave)="toastService.resumeAll()"
+              (mouseenter)="hoverPause.enter(toast.id)"
+              (mouseleave)="hoverPause.leave()"
             >
               <mnv-icon
                 [name]="variantIcon(toast.variant)"
@@ -117,6 +118,13 @@ export class MnvToastContainerComponent {
       position,
       toasts: allToasts.filter((toast) => toast.position === position),
     }));
+  });
+
+  protected readonly hoverPause = createHoverPause({
+    visibleIds: computed(() => this.toastService.toasts().map((toast) => toast.id)),
+    idAttribute: 'data-toast-id',
+    pause: () => this.toastService.pauseAll(),
+    resume: () => this.toastService.resumeAll(),
   });
 
   protected containerClass(position: MnvToastPosition): string {

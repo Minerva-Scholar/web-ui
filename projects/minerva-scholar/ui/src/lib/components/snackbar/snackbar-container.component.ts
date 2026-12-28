@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { cn } from '../../utils/cn';
+import { createHoverPause } from '../../utils/hover-pause';
 import { MnvIconButtonComponent } from '../button/button.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvTooltipDirective } from '../tooltip/tooltip.directive';
@@ -77,8 +78,8 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
         aria-atomic="true"
         [class]="snackbarClass(snackbar)"
         [style.left]="snackbar.position === 'bottom-left' ? bottomLeftOffset : null"
-        (mouseenter)="bridge.pause()"
-        (mouseleave)="bridge.resume()"
+        (mouseenter)="hoverPause.enter(snackbar.id)"
+        (mouseleave)="hoverPause.leave()"
       >
         @if (variantIcon(snackbar.variant); as iconName) {
           <mnv-icon
@@ -139,6 +140,16 @@ export class MnvSnackbarContainerComponent {
   protected readonly queuedCount = this.bridge.queuedCount;
   protected readonly bottomLeftOffset = BOTTOM_LEFT_OFFSET;
   protected readonly closeButtonClasses = CLOSE_BUTTON_CLASSES;
+
+  protected readonly hoverPause = createHoverPause({
+    visibleIds: computed(() => {
+      const snackbar = this.current();
+      return snackbar ? [snackbar.id] : [];
+    }),
+    idAttribute: 'data-snackbar-id',
+    pause: () => this.bridge.pause(),
+    resume: () => this.bridge.resume(),
+  });
 
   protected snackbarClass(snackbar: MnvSnackbarRecord): string {
     return cn(

@@ -409,6 +409,29 @@ describe('MnvSnackbar', () => {
     expect(getSnackbarElement()).toBeNull();
   });
 
+  it('counts down the next snackbar when it does not appear under the pointer that closed the previous one', () => {
+    const fixture = TestBed.createComponent(SnackbarHostComponent);
+    fixture.detectChanges();
+
+    const service = fixture.componentInstance.snackbarService;
+    service.open({ message: FIRST_MESSAGE, position: 'bottom-left' });
+    service.open({
+      message: SECOND_MESSAGE,
+      position: 'bottom-right',
+      duration: CUSTOM_DURATION_MS,
+    });
+    flushViews();
+
+    getSnackbarElement()?.dispatchEvent(new MouseEvent('mouseenter'));
+    getCloseButton()?.click();
+    flushViews();
+    expect(getSnackbarElement()?.textContent).toContain(SECOND_MESSAGE);
+
+    vi.advanceTimersByTime(CUSTOM_DURATION_MS);
+    flushViews();
+    expect(getSnackbarElement()).toBeNull();
+  });
+
   it('keeps persistent snackbar (duration: null) open with always-visible close button', () => {
     const fixture = TestBed.createComponent(SnackbarHostComponent);
     fixture.detectChanges();
