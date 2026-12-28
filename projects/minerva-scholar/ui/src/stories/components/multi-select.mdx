@@ -19,6 +19,15 @@ Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]
 
 <Canvas of={MultiSelectStories.SizesAndStates} />
 
+## Carregar opções
+
+Quando as opções vêm de uma consulta, use `loading` e `disabled` juntos até elas chegarem. Os dois são independentes: `loading` mostra o indicador giratório, mas não bloqueia o campo. Sem `disabled`, a pessoa abre uma lista sem opções, só com o aviso "Carregando opções...".
+
+<Canvas of={MultiSelectStories.LoadingOptions} />
+
+- **Valor já preenchido:** o campo mostra a quantidade selecionada. Quando as opções chegam, passa a mostrar os rótulos, até o limite de `maxSummaryLabels`.
+- **Com formulário reativo:** no lugar de `[disabled]`, chame `disable()` no controle enquanto as opções carregam e `enable()` quando chegarem. Enquanto está desabilitado, o controle fica fora da validação; para ler o valor do formulário, use `getRawValue()`.
+
 ## Propriedades
 
 <Canvas of={MultiSelectStories.Playground} />

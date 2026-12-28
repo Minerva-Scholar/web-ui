@@ -1,10 +1,12 @@
 import { signal } from '@angular/core';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { MnvButtonComponent } from '../../lib/components/button/button.component';
 import { MnvFormFieldComponent } from '../../lib/components/form-field';
 import { MnvSelectComponent, MnvSelectOption, MnvSelectSize } from '../../lib/components/select';
 
 const SELECT_SIZES: readonly MnvSelectSize[] = ['sm', 'md', 'lg'];
+const SIMULATED_LOADING_MS = 2000;
 
 const COURSE_OPTIONS: readonly MnvSelectOption<string>[] = [
   {
@@ -78,7 +80,13 @@ const meta: Meta<SelectStoryArgs> = {
   component: MnvSelectComponent,
   decorators: [
     moduleMetadata({
-      imports: [FormsModule, ReactiveFormsModule, MnvFormFieldComponent, MnvSelectComponent],
+      imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        MnvButtonComponent,
+        MnvFormFieldComponent,
+        MnvSelectComponent,
+      ],
     }),
   ],
   argTypes: {
@@ -114,7 +122,8 @@ const meta: Meta<SelectStoryArgs> = {
       control: 'boolean',
     },
     loading: {
-      description: 'Exibe indicador giratório no gatilho e define `aria-busy="true"`.',
+      description:
+        'Exibe indicador giratório no gatilho e define `aria-busy="true"`. Não bloqueia o campo: combine com `disabled` enquanto as opções carregam.',
       control: 'boolean',
     },
     disabled: {
@@ -285,7 +294,7 @@ export const SizesAndStates: Story = {
             <th class="py-2 px-3 font-medium">default</th>
             <th class="py-2 px-3 font-medium">clearable</th>
             <th class="py-2 px-3 font-medium">searchable</th>
-            <th class="py-2 px-3 font-medium">loading</th>
+            <th class="py-2 px-3 font-medium">loading e disabled</th>
             <th class="py-2 px-3 font-medium">invalid</th>
             <th class="py-2 pl-3 font-medium">disabled</th>
           </tr>
@@ -325,8 +334,9 @@ export const SizesAndStates: Story = {
               <td class="py-3 px-3">
                 <mnv-select
                   [size]="size"
-                  [options]="options"
+                  [options]="[]"
                   loading
+                  disabled
                   placeholder="Carregando..."
                   class="w-40"
                   [attr.aria-label]="'Seleção ' + size + ' carregando'"
@@ -380,7 +390,7 @@ import {
           <th class="py-2 px-3 font-medium">default</th>
           <th class="py-2 px-3 font-medium">clearable</th>
           <th class="py-2 px-3 font-medium">searchable</th>
-          <th class="py-2 px-3 font-medium">loading</th>
+          <th class="py-2 px-3 font-medium">loading e disabled</th>
           <th class="py-2 px-3 font-medium">invalid</th>
           <th class="py-2 pl-3 font-medium">disabled</th>
         </tr>
@@ -420,8 +430,9 @@ import {
             <td class="py-3 px-3">
               <mnv-select
                 [size]="size"
-                [options]="options"
+                [options]="[]"
                 loading
+                disabled
                 placeholder="Carregando..."
                 class="w-40"
                 [attr.aria-label]="'Seleção ' + size + ' carregando'"
@@ -472,6 +483,92 @@ export class SelectSizesAndStatesComponent {
       control.markAsTouched();
     }
   }
+}`,
+      },
+    },
+  },
+};
+
+export const LoadingOptions: Story = {
+  tags: ['!dev'],
+  render: () => {
+    const options = signal<readonly MnvSelectOption<string>[]>([]);
+    const loading = signal(true);
+    const load = (): void => {
+      options.set([]);
+      loading.set(true);
+      setTimeout(() => {
+        options.set(COURSE_OPTIONS);
+        loading.set(false);
+      }, SIMULATED_LOADING_MS);
+    };
+    load();
+
+    return {
+      props: { options, loading, load, selected: signal<string | null>('cc') },
+      template: `
+        <div class="flex flex-col gap-default max-w-md">
+          <mnv-form-field label="Curso">
+            <mnv-select
+              [options]="options()"
+              [(value)]="selected"
+              [loading]="loading()"
+              [disabled]="loading()"
+              placeholder="Selecione um curso..."
+            />
+          </mnv-form-field>
+
+          <button
+            mnvButton
+            variant="secondary"
+            size="sm"
+            class="self-start"
+            [disabled]="loading()"
+            (click)="load()"
+          >
+            Simular o carregamento
+          </button>
+        </div>
+      `,
+    };
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import {
+  MnvFormFieldComponent,
+  MnvSelectComponent,
+  MnvSelectOption,
+} from '@minerva-scholar/ui';
+import { CatalogService } from './catalog.service';
+
+@Component({
+  selector: 'app-select-loading-options',
+  imports: [MnvFormFieldComponent, MnvSelectComponent],
+  template: \`
+    <mnv-form-field label="Curso">
+      <mnv-select
+        [options]="options()"
+        [(value)]="selected"
+        [loading]="courses.isLoading()"
+        [disabled]="!courses.hasValue()"
+        placeholder="Selecione um curso..."
+      />
+    </mnv-form-field>
+  \`,
+})
+export class SelectLoadingOptionsComponent {
+  private readonly catalogService = inject(CatalogService);
+
+  readonly courses = rxResource({ stream: () => this.catalogService.listCourses() });
+  readonly options = computed<readonly MnvSelectOption<string>[]>(() =>
+    this.courses.hasValue()
+      ? this.courses.value().map(({ code, name }) => ({ value: code, label: name }))
+      : [],
+  );
+  readonly selected = signal<string | null>('cc');
 }`,
       },
     },
