@@ -66,7 +66,7 @@ function optionalNumberAttribute(value: number | string | null | undefined): num
           >
             {{ labelText }}
             @if (isRequired()) {
-              <span class="text-destructive" aria-hidden="true">*</span>
+              <span class="text-destructive-soft-fg" aria-hidden="true">*</span>
             }
           </label>
         }
@@ -109,7 +109,7 @@ function optionalNumberAttribute(value: number | string | null | undefined): num
     }
 
     @if (resolvedError(); as errorText) {
-      <p [id]="errorId()" role="alert" class="text-sm font-semibold text-destructive">
+      <p [id]="errorId()" role="alert" class="text-sm font-semibold text-destructive-soft-fg">
         {{ errorText }}
       </p>
     }
@@ -218,7 +218,7 @@ export class MnvFormFieldComponent {
   protected readonly counterClass = computed(() =>
     cn(
       'font-mono text-xs shrink-0',
-      this.isCounterLimitReached() ? 'text-destructive' : 'text-muted',
+      this.isCounterLimitReached() ? 'text-destructive-soft-fg' : 'text-muted',
       !this.label() ? 'ml-auto' : '',
     ),
   );

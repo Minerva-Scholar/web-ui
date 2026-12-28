@@ -79,12 +79,12 @@
   --mnv-accent-soft-fg: #27272a;
 
   /* Estados / Feedback (cores principais invariantes entre Light e Dark) */
-  --mnv-success: #16a34a;
+  --mnv-success: #15803d;
   --mnv-success-fg: #ffffff;
   --mnv-success-soft: #dcfce7;
   --mnv-success-soft-fg: #166534;
 
-  --mnv-warning: #d97706;
+  --mnv-warning: #b45309;
   --mnv-warning-fg: #ffffff;
   --mnv-warning-soft: #fef3c7;
   --mnv-warning-soft-fg: #92400e;
@@ -95,7 +95,7 @@
   --mnv-destructive-soft: #fee2e2;
   --mnv-destructive-soft-fg: #991b1b;
 
-  --mnv-info: #0284c7;
+  --mnv-info: #0369a1;
   --mnv-info-fg: #ffffff;
   --mnv-info-soft: #e0f2fe;
   --mnv-info-soft-fg: #075985;
@@ -117,19 +117,19 @@
   --mnv-palette-pink-soft: #fce7f3;
   --mnv-palette-pink-fg: #9d174d;
 
-  --mnv-palette-orange: #ea580c;
+  --mnv-palette-orange: #c2410c;
   --mnv-palette-orange-soft: #ffedd5;
   --mnv-palette-orange-fg: #9a3412;
 
-  --mnv-palette-yellow: #ca8a04;
+  --mnv-palette-yellow: #a16207;
   --mnv-palette-yellow-soft: #fef9c3;
   --mnv-palette-yellow-fg: #854d0e;
 
-  --mnv-palette-green: #059669;
+  --mnv-palette-green: #047857;
   --mnv-palette-green-soft: #d1fae5;
   --mnv-palette-green-fg: #065f46;
 
-  --mnv-palette-cyan: #0891b2;
+  --mnv-palette-cyan: #0e7490;
   --mnv-palette-cyan-soft: #cffafe;
   --mnv-palette-cyan-fg: #155e75;
 }
@@ -223,8 +223,8 @@
   --mnv-disabled-fg: #94a3b8;
   --mnv-disabled-border: #cbd5e1;
 
-  --mnv-primary: #0d9488;
-  --mnv-primary-hover: #0f766e;
+  --mnv-primary: #0f766e;
+  --mnv-primary-hover: #115e59;
   --mnv-primary-fg: #ffffff;
   --mnv-primary-soft: #ccfbf1;
   --mnv-primary-soft-hover: #99f6e4;

@@ -186,7 +186,12 @@ describe('MnvButtonComponent', () => {
         'hover:bg-destructive-hover',
         'focus-visible:focus-ring-destructive',
       ],
-      link: ['group/mnv-button', 'bg-transparent', 'text-primary', 'focus-visible:focus-ring'],
+      link: [
+        'group/mnv-button',
+        'bg-transparent',
+        'text-primary-soft-fg',
+        'focus-visible:focus-ring',
+      ],
     };
 
     const buttonEl: HTMLButtonElement = fixture.nativeElement.querySelector('button[mnvButton]');

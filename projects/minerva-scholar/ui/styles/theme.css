@@ -2,6 +2,9 @@
 
 @source '../';
 
+/* Classes de overlay usadas até a 0.7: os módulos publicados com essas versões as recebem do shell */
+@source inline('{hover,focus-visible}:text-destructive-soft-fg');
+
 @theme inline {
   /* Tipografia */
   --font-sans: var(--mnv-font-sans);

@@ -34,7 +34,7 @@ const BUTTON_VARIANT_CLASSES: Record<MnvButtonVariant, string> = {
     'bg-transparent text-foreground border border-transparent hover:bg-foreground/10 active:bg-foreground/10',
   destructive:
     'bg-destructive text-destructive-fg border border-transparent hover:bg-destructive-hover active:bg-destructive-hover',
-  link: 'group/mnv-button bg-transparent text-primary border border-transparent',
+  link: 'group/mnv-button bg-transparent text-primary-soft-fg border border-transparent',
 };
 
 const LABEL_BASE_CLASSES = 'empty:hidden';

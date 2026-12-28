@@ -56,6 +56,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
 
 - **Mapas tipados + `cn()`:** definir variantes e tamanhos em constantes tipadas (`VARIANT_CLASSES`, `SIZE_CLASSES`) e compor a string final no `computed()` usando `cn(..., this.class())`, permitindo que o consumidor sobrescreva classes sem conflito.
 - **Tokens semânticos obrigatórios:** usar exclusivamente as classes expostas em `styles/theme.css` (`bg-surface`, `bg-primary`, `text-primary-fg`, `border-default`, `gap-default`, `rounded-default`, `h-control-lg`, etc.) — nunca usar cores literais do Tailwind (`bg-blue-600`, `text-gray-500`).
+- **Contraste:** todo par de texto e fundo tem no mínimo 4,5:1, e ícones e contornos de controles têm no mínimo 3:1, nos dois temas. O texto na cor de um estado usa a classe `-soft-fg` (ex.: `text-destructive-soft-fg`), porque a cor base não atinge 4,5:1 no tema escuro. O texto na cor primária que pode ficar sobre `bg-surface-hover` usa `text-primary-soft-fg`, porque a cor base não atinge 4,5:1 nessa superfície no tema Minerva claro. O ícone na cor de um estado que pode ficar sobre `bg-surface-hover` também usa `-soft-fg`, para manter 3:1 no tema escuro.
 - **Breakpoints:** usar os tokens `--mnv-breakpoint-{sm,md,lg,xl}` com os utilitários `readMnvBreakpoint` / `getMnvMinWidthQuery`, sem breakpoints literais.
 - **Regras visuais transversais:**
   - **Raio padrão:** `rounded-default` (`2px`); overlays/dialogs usam `rounded-lg` (`4px`).

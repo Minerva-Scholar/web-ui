@@ -197,7 +197,7 @@ describe('MnvFormFieldComponent', () => {
     labelEl = fixture.nativeElement.querySelector('label') as HTMLLabelElement;
     const asteriskEl = labelEl.querySelector('span[aria-hidden="true"]') as HTMLElement;
     expect(asteriskEl).not.toBeNull();
-    expect(asteriskEl.className).toContain('text-destructive');
+    expect(asteriskEl.classList).toContain('text-destructive-soft-fg');
     expect(asteriskEl.textContent?.trim()).toBe('*');
   });
 
@@ -221,7 +221,7 @@ describe('MnvFormFieldComponent', () => {
     mockControl.currentLength.set(MAX_LENGTH);
     fixture.detectChanges();
     expect(counterEl.textContent?.trim()).toBe(`${MAX_LENGTH}/${MAX_LENGTH}`);
-    expect(counterEl.className).toContain('text-destructive');
+    expect(counterEl.classList).toContain('text-destructive-soft-fg');
 
     fixture.componentInstance.maxLength.set(undefined);
     mockControl.nativeMaxLength.set(NATIVE_MAX_LENGTH);
@@ -258,7 +258,7 @@ describe('MnvFormFieldComponent', () => {
     expect(alertEl.id).toBe(`${CONTROL_ID}-error`);
     expect(alertEl.className).toContain('text-sm');
     expect(alertEl.className).toContain('font-semibold');
-    expect(alertEl.className).toContain('text-destructive');
+    expect(alertEl.classList).toContain('text-destructive-soft-fg');
     expect(alertEl.textContent?.trim()).toBe('Campo obrigatório.');
     expect(formFieldEl.lastElementChild).toBe(alertEl);
     expect(controlEl.nextElementSibling).toBe(alertEl);

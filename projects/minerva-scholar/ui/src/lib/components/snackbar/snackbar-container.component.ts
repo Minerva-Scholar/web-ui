@@ -101,7 +101,7 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
         @if (snackbar.actionLabel) {
           <button
             type="button"
-            class="inline-flex items-center gap-1 px-2 py-1 rounded-default text-sm font-semibold text-primary hover:bg-surface-hover focus-visible:focus-ring cursor-pointer shrink-0 transition-colors"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-default text-sm font-semibold text-primary-soft-fg hover:bg-surface-hover focus-visible:focus-ring cursor-pointer shrink-0 transition-colors"
             [attr.aria-label]="snackbar.actionAriaLabel || null"
             (click)="bridge.triggerAction()"
           >

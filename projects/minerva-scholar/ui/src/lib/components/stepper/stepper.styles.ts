@@ -38,7 +38,7 @@ const LABEL_STATE_CLASSES: Record<MnvStepState, string> = {
   pending: 'text-muted',
   current: 'text-foreground font-semibold',
   completed: 'text-foreground font-medium',
-  error: 'text-destructive font-medium',
+  error: 'text-destructive-soft-fg font-medium',
 };
 
 const CONNECTOR_ORIENTATION_CLASSES: Record<MnvStepperOrientation, string> = {
