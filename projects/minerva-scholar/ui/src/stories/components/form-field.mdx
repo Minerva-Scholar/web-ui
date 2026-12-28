@@ -52,6 +52,14 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
+### Um controle por campo
+
+Mantenha o mesmo `FormControl` no campo enquanto ele estiver na tela. Trocar a instância passada em `[formControl]` complica o formulário e não é um uso previsto: no `mnv-switch`, por exemplo, o bloqueio do controle anterior continua valendo. Para mudar o campo, altere o próprio controle:
+
+- **Valor:** `setValue()` ou `reset()`, que também limpa os estados `touched` e `dirty`.
+- **Bloqueio:** `enable()` e `disable()`.
+- **Regras:** `setValidators()` seguido de `updateValueAndValidity()`.
+
 ## Propriedades
 
 <Canvas of={FormFieldStories.Playground} />
