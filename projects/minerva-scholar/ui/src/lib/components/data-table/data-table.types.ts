@@ -14,15 +14,17 @@ import {
   rowSelectionFeature,
   rowSortingFeature,
   RowSelectionState,
-  sortFn_alphanumeric,
-  sortFn_alphanumericCaseSensitive,
   sortFn_basic,
   sortFn_datetime,
-  sortFn_text,
-  sortFn_textCaseSensitive,
   SortingState,
   tableFeatures,
 } from '@tanstack/angular-table';
+import {
+  sortByAlphanumeric,
+  sortByAlphanumericCaseSensitive,
+  sortByText,
+  sortByTextCaseSensitive,
+} from './data-table-sort';
 
 export interface MnvDataTableColumnMeta {
   readonly headerClass?: string;
@@ -39,12 +41,12 @@ export const MNV_DATA_TABLE_FEATURES = tableFeatures({
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   sortFns: {
-    alphanumeric: sortFn_alphanumeric,
-    alphanumericCaseSensitive: sortFn_alphanumericCaseSensitive,
+    alphanumeric: sortByAlphanumeric,
+    alphanumericCaseSensitive: sortByAlphanumericCaseSensitive,
     basic: sortFn_basic,
     datetime: sortFn_datetime,
-    text: sortFn_text,
-    textCaseSensitive: sortFn_textCaseSensitive,
+    text: sortByText,
+    textCaseSensitive: sortByTextCaseSensitive,
   },
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(),

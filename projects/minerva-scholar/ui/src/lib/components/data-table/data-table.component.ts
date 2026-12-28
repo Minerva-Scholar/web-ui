@@ -34,6 +34,7 @@ import { MnvPaginationComponent } from '../pagination/pagination.component';
 import { MnvSearchInputComponent } from '../search-input/search-input.component';
 import { MnvSkeletonComponent } from '../skeleton/skeleton.component';
 import { includesNormalizedText } from './data-table-search';
+import { sortByValueType } from './data-table-sort';
 import {
   MNV_DATA_TABLE_FEATURES,
   MnvDataTableColumnDef,
@@ -149,6 +150,7 @@ export class MnvDataTableComponent<TData extends RowData> {
     data: this.tableData(),
     columns: this.tableColumns(),
     getRowId: this.getRowId(),
+    defaultColumn: { sortFn: sortByValueType },
     enableSorting: this.canSortAllRows(),
     manualSorting: this.manualSorting() || !this.canSortAllRows(),
     manualFiltering: this.manualFiltering(),
