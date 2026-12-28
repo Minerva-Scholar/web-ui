@@ -9,7 +9,7 @@ Seletor de múltipla escolha em lista suspensa (`<mnv-multi-select>`) com resumo
 
 ## Uso básico
 
-Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]` com os itens disponíveis. Até `maxSummaryLabels` (padrão `2`), o gatilho exibe os rótulos selecionados separados por vírgula; acima desse limite, passa a exibir `"N selecionados"`.
+Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]` com os itens disponíveis. Até `maxSummaryLabels` (padrão `2`), o gatilho exibe os rótulos selecionados separados por vírgula; acima desse limite, passa a exibir `"N selecionados"`. Um valor sem opção correspondente, como ocorre enquanto as opções carregam, permanece no controle, e o gatilho exibe a quantidade selecionada (como `"1 selecionado"`) no lugar dos rótulos.
 
 <Canvas of={MultiSelectStories.BasicUsage} sourceState="shown" />
 

@@ -350,24 +350,27 @@ export class MnvMultiSelectComponent<T = unknown>
     const compare = this.compareWith();
     const allOptions = this.options();
 
-    return selected.map((entry) => {
-      const matched = allOptions.find((option) => compare(option.value, entry));
-      return matched ? matched.label : String(entry);
-    });
+    return selected
+      .map((entry) => allOptions.find((option) => compare(option.value, entry))?.label)
+      .filter((label) => label !== undefined);
   });
 
+  private readonly showsCount = computed(() => {
+    const total = this.value().length;
+    return total > this.maxSummaryLabels() || this.selectedLabels().length < total;
+  });
+
+  private readonly showsPlaceholder = computed(() => this.value().length === 0);
+
   protected readonly summaryText = computed(() => {
-    const labels = this.selectedLabels();
-    if (labels.length === 0) {
+    if (this.showsPlaceholder()) {
       return this.placeholder();
     }
-
-    const limit = this.maxSummaryLabels();
-    if (labels.length <= limit) {
-      return labels.join(', ');
+    if (!this.showsCount()) {
+      return this.selectedLabels().join(', ');
     }
-
-    return `${labels.length} selecionados`;
+    const total = this.value().length;
+    return `${total} ${total === 1 ? 'selecionado' : 'selecionados'}`;
   });
 
   protected readonly emptyStateText = computed(() =>
@@ -406,7 +409,7 @@ export class MnvMultiSelectComponent<T = unknown>
       'block w-full truncate',
       this.isDisabled()
         ? 'text-disabled'
-        : this.selectedLabels().length === 0
+        : this.showsPlaceholder()
           ? 'text-muted'
           : 'text-foreground',
     ),

@@ -37,6 +37,7 @@ const TOP_TRIGGER_BOTTOM = 120;
 const TRIGGER_WIDTH = 240;
 const RESIZED_TRIGGER_WIDTH = 320;
 const PANEL_HEIGHT = 200;
+const UNKNOWN_VALUE = 'desconhecida';
 const UNACCENTED_LABEL_TERM = 'CALCULO';
 const UNACCENTED_DESCRIPTION_TERM = 'logica';
 
@@ -787,5 +788,44 @@ describe('MnvMultiSelectComponent', () => {
     const pressSearch = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     getSearchInput()?.dispatchEvent(pressSearch);
     expect(pressSearch.defaultPrevented).toBe(false);
+  });
+
+  it.each([
+    { selected: [], summary: DEFAULT_PLACEHOLDER, tone: 'text-muted' },
+    { selected: [UNKNOWN_VALUE], summary: '1 selecionado', tone: 'text-foreground' },
+    { selected: ['calc', UNKNOWN_VALUE], summary: '2 selecionados', tone: 'text-foreground' },
+    {
+      selected: ['calc', 'alg', UNKNOWN_VALUE],
+      summary: '3 selecionados',
+      tone: 'text-foreground',
+    },
+  ])(
+    'shows "$summary" for $selected, without the raw value of a missing option',
+    ({ selected, summary, tone }) => {
+      const fixture = TestBed.createComponent(MultiSelectHostComponent);
+      fixture.componentInstance.selected.set(selected);
+      fixture.detectChanges();
+
+      const summaryEl = fixture.nativeElement.querySelector('button[role="combobox"] > span');
+      expect(summaryEl.textContent.trim()).toBe(summary);
+      expect(summaryEl.className).toContain(tone);
+      expect(fixture.componentInstance.selected()).toEqual(selected);
+    },
+  );
+
+  it('shows the count until the options of the current value are loaded', () => {
+    const fixture = TestBed.createComponent(MultiSelectHostComponent);
+    fixture.componentInstance.options.set([]);
+    fixture.componentInstance.selected.set(['calc', 'alg']);
+    fixture.detectChanges();
+
+    const triggerEl = fixture.nativeElement.querySelector('button[role="combobox"]');
+    expect(triggerEl.textContent.trim()).toBe('2 selecionados');
+
+    fixture.componentInstance.options.set(SAMPLE_OPTIONS);
+    fixture.detectChanges();
+
+    expect(triggerEl.textContent.trim()).toBe('Cálculo I, Algoritmos');
+    expect(fixture.componentInstance.selected()).toEqual(['calc', 'alg']);
   });
 });
