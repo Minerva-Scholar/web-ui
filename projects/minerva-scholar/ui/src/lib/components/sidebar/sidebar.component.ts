@@ -12,12 +12,14 @@ import {
   model,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { uniqueId } from 'ng-primitives/utils';
 import { getMnvMinWidthQuery } from '../../utils/breakpoints';
 import { cn } from '../../utils/cn';
 import { MnvAvatarComponent, MnvAvatarShape } from '../avatar/avatar.component';
 import { MnvIconButtonComponent } from '../button/button.component';
+import { MnvSidebarFocusTrapDirective } from './sidebar-focus-trap.directive';
 import {
   MNV_SIDEBAR_FOOTER_CONTEXT,
   MNV_SIDEBAR_STATE,
@@ -26,9 +28,9 @@ import {
 } from './sidebar.tokens';
 
 const ASIDE_DESKTOP_CLASSES =
-  'flex flex-col h-full shrink-0 bg-surface border-r border-default text-foreground overflow-hidden transition-[width] duration-200 ease-in-out';
+  'flex flex-col h-full shrink-0 bg-surface border-r border-default text-foreground overflow-hidden transition-[width] duration-200 ease-in-out motion-reduce:transition-none';
 const ASIDE_MOBILE_CLASSES =
-  'fixed inset-y-0 left-0 z-50 flex flex-col w-64 max-w-[85vw] bg-surface border-r border-default text-foreground overflow-hidden transition-transform duration-200 ease-in-out';
+  'fixed inset-y-0 left-0 z-50 flex flex-col w-64 max-w-[85vw] bg-surface border-r border-default text-foreground overflow-hidden transition-transform duration-200 ease-in-out motion-reduce:transition-none';
 const MOBILE_NAVBAR_BASE_CLASSES =
   'bg-surface border-b border-default h-14 px-3 flex items-center justify-between gap-tight';
 
@@ -66,7 +68,12 @@ export class MnvSidebarFooterComponent {
 
 @Component({
   selector: 'mnv-sidebar',
-  imports: [MnvIconButtonComponent, MnvAvatarComponent, NgTemplateOutlet],
+  imports: [
+    MnvIconButtonComponent,
+    MnvAvatarComponent,
+    MnvSidebarFocusTrapDirective,
+    NgTemplateOutlet,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     {
@@ -105,6 +112,7 @@ export class MnvSidebarFooterComponent {
       <header [class]="mobileNavbarClass">
         <div class="flex items-center gap-tight min-w-0 flex-1">
           <button
+            #menuButton
             type="button"
             mnvIconButton="list"
             variant="ghost"
@@ -138,6 +146,8 @@ export class MnvSidebarFooterComponent {
       [attr.aria-hidden]="isMobileHidden() ? 'true' : null"
       [attr.inert]="isMobileHidden() ? '' : null"
       [attr.data-compact]="isCompact() ? '' : null"
+      [mnvSidebarFocusTrap]="isMobileDrawerOpen()"
+      [fallbackFocusTarget]="menuButton()?.nativeElement"
       [attr.data-mobile-open]="mobileOpen() ? '' : null"
       (click)="onAsideClick($event)"
     >
@@ -154,14 +164,14 @@ export class MnvSidebarFooterComponent {
                 [alt]="resolvedAvatarAlt()"
                 [icon]="avatarIcon()"
                 [shape]="avatarShape()"
-                class="transition-opacity duration-150 group-hover/avatar:opacity-0 group-focus-within/avatar:opacity-0"
+                class="transition-opacity duration-150 motion-reduce:transition-none group-hover/avatar:opacity-0 group-focus-within/avatar:opacity-0"
               />
               <button
                 type="button"
                 mnvIconButton="caret-double-right"
                 variant="ghost"
                 size="sm"
-                class="absolute inset-0 opacity-0 group-hover/avatar:opacity-100 group-focus-within/avatar:opacity-100 focus-visible:opacity-100 transition-opacity duration-150"
+                class="absolute inset-0 opacity-0 group-hover/avatar:opacity-100 group-focus-within/avatar:opacity-100 focus-visible:opacity-100 transition-opacity duration-150 motion-reduce:transition-none"
                 [attr.aria-label]="expandLabel()"
                 aria-expanded="false"
                 (click)="toggleCollapsed()"
@@ -229,6 +239,10 @@ export class MnvSidebarComponent {
   private readonly isDesktopViewport = signal(readMinWidthMatch(this.desktopMediaQuery));
   private autoCollapsedForTablet = false;
 
+  protected readonly menuButton = viewChild<string, ElementRef<HTMLElement>>('menuButton', {
+    read: ElementRef,
+  });
+
   readonly collapsed = model(false);
   readonly mobileOpen = model(false);
   readonly collapsible = input(true, { transform: booleanAttribute });
@@ -285,7 +299,7 @@ export class MnvSidebarComponent {
 
   protected readonly backdropClass = computed(() =>
     cn(
-      'fixed inset-0 z-40 bg-foreground/40 transition-opacity duration-200',
+      'fixed inset-0 z-40 bg-foreground/40 transition-opacity duration-200 motion-reduce:transition-none',
       this.mobileOpen() ? 'opacity-100' : 'opacity-0 pointer-events-none',
     ),
   );

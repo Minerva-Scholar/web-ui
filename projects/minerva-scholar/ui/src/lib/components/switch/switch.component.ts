@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -8,7 +9,6 @@ import {
   forwardRef,
   inject,
   input,
-  OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -61,7 +61,7 @@ const SWITCH_TRACK_INVALID_CHECKED_CLASSES =
 const SWITCH_TRACK_DISABLED_CLASSES = 'bg-disabled border-disabled cursor-not-allowed';
 
 const SWITCH_THUMB_BASE_CLASSES =
-  'pointer-events-none block rounded-full shadow-sm transition-transform';
+  'pointer-events-none block rounded-full shadow-sm transition-transform motion-reduce:transition-none';
 
 @Component({
   selector: 'mnv-switch',
@@ -106,7 +106,9 @@ const SWITCH_THUMB_BASE_CLASSES =
     </span>
   `,
 })
-export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvFormFieldControl {
+export class MnvSwitchComponent
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
+{
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly state = injectSwitchState();
@@ -215,7 +217,7 @@ export class MnvSwitchComponent implements OnInit, ControlValueAccessor, MnvForm
     });
   }
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

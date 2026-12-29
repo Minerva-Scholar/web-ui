@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +9,6 @@ import {
   input,
   linkedSignal,
   numberAttribute,
-  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -92,7 +92,9 @@ function normalizeRangeValue(
   },
   templateUrl: './range-slider.component.html',
 })
-export class MnvRangeSliderComponent implements OnInit, ControlValueAccessor, MnvFormFieldControl {
+export class MnvRangeSliderComponent
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
+{
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly fallbackId = uniqueId('mnv-range-slider');
 
@@ -181,7 +183,7 @@ export class MnvRangeSliderComponent implements OnInit, ControlValueAccessor, Mn
   protected readonly valueSizerClass = SLIDER_VALUE_SIZER_CLASSES;
   protected readonly valueTextClass = SLIDER_VALUE_TEXT_CLASSES;
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

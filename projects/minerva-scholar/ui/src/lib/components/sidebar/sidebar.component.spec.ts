@@ -48,6 +48,7 @@ const OPEN_MENU_LABEL = 'Abrir menu';
 const CLOSE_MENU_LABEL = 'Fechar menu';
 const CUSTOM_SIDEBAR_CLASS = 'shadow-sm';
 const CUSTOM_ITEM_CLASS = 'tracking-wide';
+const REDUCED_MOTION_CLASS = 'motion-reduce:transition-none';
 const SIDEBAR_MEDIA_QUERY = getMnvMinWidthQuery('md');
 const DESKTOP_MEDIA_QUERY = getMnvMinWidthQuery('lg');
 const TOOLTIP_SHOW_DELAY_MS = 200;
@@ -702,6 +703,28 @@ describe('MnvSidebarComponent', () => {
       'button[mnvSidebarItem]',
     ) as HTMLButtonElement;
     expect(submitButton.getAttribute('type')).toBe('submit');
+  });
+
+  it('turns off position, size and opacity transitions under reduced motion', () => {
+    const fixture = TestBed.createComponent(SidebarHostComponent);
+    fixture.detectChanges();
+    const expectReducedMotion = (selector: string) => {
+      const element = fixture.nativeElement.querySelector(selector) as HTMLElement;
+      expect(element.className, selector).toContain(REDUCED_MOTION_CLASS);
+    };
+
+    expectReducedMotion('aside');
+    expectReducedMotion('mnv-sidebar-group button[aria-controls] mnv-icon');
+
+    fixture.componentInstance.collapsed.set(true);
+    fixture.detectChanges();
+    expectReducedMotion('aside mnv-avatar');
+    expectReducedMotion(`button[aria-label="${EXPAND_BUTTON_LABEL}"]`);
+
+    fixture.componentInstance.mode.set('mobile');
+    fixture.detectChanges();
+    expectReducedMotion('aside');
+    expectReducedMotion('.bg-foreground\\/40');
   });
 
   it('merges custom classes via cn()', () => {

@@ -12,6 +12,8 @@ const MIDDLE_PAGE = 5;
 const LAST_PAGE_DEFAULT = 5;
 const INITIAL_PAGE_SIZE = 10;
 const UPDATED_PAGE_SIZE = 25;
+const CUSTOM_PAGE_SIZE = 20;
+const SMALLEST_PAGE_SIZE = 5;
 const CUSTOM_PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50, 100];
 const DEFAULT_ARIA_LABEL = 'Paginação';
 const CUSTOM_ARIA_LABEL = 'Paginação de turmas';
@@ -63,6 +65,10 @@ function getPageButton(hostEl: HTMLElement, page: number): HTMLButtonElement {
 
 function getPageSizeSelect(hostEl: HTMLElement): HTMLSelectElement {
   return hostEl.querySelector('select') as HTMLSelectElement;
+}
+
+function getOptionValues(selectEl: HTMLSelectElement): string[] {
+  return Array.from(selectEl.options).map((option) => option.value);
 }
 
 describe('buildPaginationItems', () => {
@@ -190,6 +196,42 @@ describe('MnvPaginationComponent', () => {
     expect(fixture.componentInstance.pageSize()).toBe(UPDATED_PAGE_SIZE);
     expect(fixture.componentInstance.page()).toBe(INITIAL_PAGE);
     expect(hostEl.querySelector('p')?.textContent?.trim()).toBe('Mostrando 1–25 de 42');
+  });
+
+  it.each([
+    { pageSize: SMALLEST_PAGE_SIZE, expectedOptions: ['5', '10', '25', '50', '100'] },
+    { pageSize: CUSTOM_PAGE_SIZE, expectedOptions: ['10', '20', '25', '50', '100'] },
+  ])(
+    'shows a pageSize of $pageSize that is not in pageSizeOptions',
+    ({ pageSize, expectedOptions }) => {
+      const fixture = TestBed.createComponent(PaginationHostComponent);
+      fixture.componentInstance.pageSize.set(pageSize);
+      fixture.detectChanges();
+
+      const selectEl = getPageSizeSelect(fixture.nativeElement);
+
+      expect(selectEl.value).toBe(String(pageSize));
+      expect(getOptionValues(selectEl)).toEqual(expectedOptions);
+      expect(fixture.componentInstance.pageSizeOptions()).toEqual([10, 25, 50, 100]);
+
+      selectEl.value = String(UPDATED_PAGE_SIZE);
+      selectEl.dispatchEvent(new Event('change'));
+      fixture.detectChanges();
+
+      expect(selectEl.value).toBe(String(UPDATED_PAGE_SIZE));
+      expect(getOptionValues(selectEl)).toEqual(CUSTOM_PAGE_SIZE_OPTIONS.map(String));
+    },
+  );
+
+  it('follows a pageSize changed by the application to a size out of pageSizeOptions', () => {
+    const fixture = TestBed.createComponent(PaginationHostComponent);
+    fixture.detectChanges();
+
+    const selectEl = getPageSizeSelect(fixture.nativeElement);
+    fixture.componentInstance.pageSize.set(CUSTOM_PAGE_SIZE);
+    fixture.detectChanges();
+
+    expect(selectEl.value).toBe(String(CUSTOM_PAGE_SIZE));
   });
 
   it('disables all buttons and pageSize select with neutral tokens when disabled is true', () => {

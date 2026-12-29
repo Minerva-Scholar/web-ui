@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +9,6 @@ import {
   input,
   linkedSignal,
   numberAttribute,
-  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -60,7 +60,9 @@ import {
   },
   templateUrl: './slider.component.html',
 })
-export class MnvSliderComponent implements OnInit, ControlValueAccessor, MnvFormFieldControl {
+export class MnvSliderComponent
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
+{
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly fallbackId = uniqueId('mnv-slider');
 
@@ -133,7 +135,7 @@ export class MnvSliderComponent implements OnInit, ControlValueAccessor, MnvForm
   protected readonly valueSizerClass = SLIDER_VALUE_SIZER_CLASSES;
   protected readonly valueTextClass = SLIDER_VALUE_TEXT_CLASSES;
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

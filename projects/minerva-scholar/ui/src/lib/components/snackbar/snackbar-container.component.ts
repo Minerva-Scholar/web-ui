@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { cn } from '../../utils/cn';
+import { createHoverPause } from '../../utils/hover-pause';
 import { MnvIconButtonComponent } from '../button/button.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvTooltipDirective } from '../tooltip/tooltip.directive';
@@ -49,10 +50,10 @@ const SNACKBAR_VARIANT_STYLES: Record<MnvSnackbarVariant, SnackbarVariantStyle> 
 
 const SNACKBAR_POSITION_CLASSES: Record<MnvSnackbarPosition, string> = {
   'bottom-left':
-    'fixed bottom-4 z-50 transition-[left] duration-200 max-w-[min(28rem,calc(100vw-var(--mnv-sidebar-offset,0px)-2rem))]',
+    'fixed bottom-4 z-60 transition-[left] duration-200 motion-reduce:transition-none max-w-[min(28rem,calc(100vw-var(--mnv-sidebar-offset,0px)-2rem))]',
   'bottom-center':
-    'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-[min(28rem,calc(100vw-2rem))]',
-  'bottom-right': 'fixed bottom-4 right-4 z-50 max-w-[min(28rem,calc(100vw-2rem))]',
+    'fixed bottom-4 left-1/2 -translate-x-1/2 z-60 max-w-[min(28rem,calc(100vw-2rem))]',
+  'bottom-right': 'fixed bottom-4 right-4 z-60 max-w-[min(28rem,calc(100vw-2rem))]',
 };
 
 const CLOSE_BUTTON_CLASSES = 'shrink-0 opacity-100';
@@ -63,6 +64,10 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
   selector: 'mnv-snackbar-container',
   imports: [MnvIconComponent, MnvIconButtonComponent, MnvTooltipDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-ngp-modal-exempt': '',
+    'data-ngp-toast-container': '',
+  },
   template: `
     @if (current(); as snackbar) {
       <div
@@ -73,8 +78,8 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
         aria-atomic="true"
         [class]="snackbarClass(snackbar)"
         [style.left]="snackbar.position === 'bottom-left' ? bottomLeftOffset : null"
-        (mouseenter)="bridge.pause()"
-        (mouseleave)="bridge.resume()"
+        (mouseenter)="hoverPause.enter(snackbar.id)"
+        (mouseleave)="hoverPause.leave()"
       >
         @if (variantIcon(snackbar.variant); as iconName) {
           <mnv-icon
@@ -96,7 +101,7 @@ const BOTTOM_LEFT_OFFSET = 'calc(var(--mnv-sidebar-offset, 0px) + 1rem)';
         @if (snackbar.actionLabel) {
           <button
             type="button"
-            class="inline-flex items-center gap-1 px-2 py-1 rounded-default text-sm font-semibold text-primary hover:bg-surface-hover focus-visible:focus-ring cursor-pointer shrink-0 transition-colors"
+            class="inline-flex items-center gap-1 px-2 py-1 rounded-default text-sm font-semibold text-primary-soft-fg hover:bg-surface-hover focus-visible:focus-ring cursor-pointer shrink-0 transition-colors"
             [attr.aria-label]="snackbar.actionAriaLabel || null"
             (click)="bridge.triggerAction()"
           >
@@ -135,6 +140,16 @@ export class MnvSnackbarContainerComponent {
   protected readonly queuedCount = this.bridge.queuedCount;
   protected readonly bottomLeftOffset = BOTTOM_LEFT_OFFSET;
   protected readonly closeButtonClasses = CLOSE_BUTTON_CLASSES;
+
+  protected readonly hoverPause = createHoverPause({
+    visibleIds: computed(() => {
+      const snackbar = this.current();
+      return snackbar ? [snackbar.id] : [];
+    }),
+    idAttribute: 'data-snackbar-id',
+    pause: () => this.bridge.pause(),
+    resume: () => this.bridge.resume(),
+  });
 
   protected snackbarClass(snackbar: MnvSnackbarRecord): string {
     return cn(

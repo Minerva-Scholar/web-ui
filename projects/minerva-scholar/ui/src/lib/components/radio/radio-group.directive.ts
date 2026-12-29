@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   booleanAttribute,
   computed,
   DestroyRef,
@@ -55,7 +56,7 @@ import {
   },
 })
 export class MnvRadioGroupDirective<T = unknown>
-  implements OnInit, ControlValueAccessor, MnvFormFieldControl
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
 {
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly fallbackId = uniqueId('mnv-radio-group');
@@ -126,7 +127,7 @@ export class MnvRadioGroupDirective<T = unknown>
       this.navigateByArrow(current, direction),
   };
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

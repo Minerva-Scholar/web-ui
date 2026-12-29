@@ -36,9 +36,10 @@ const EXPECTED_POSITION_CLASSES: Record<MnvSnackbarPosition, readonly string[]> 
   'bottom-left': [
     'fixed',
     'bottom-4',
-    'z-50',
+    'z-60',
     'transition-[left]',
     'duration-200',
+    'motion-reduce:transition-none',
     'max-w-[min(28rem,calc(100vw-var(--mnv-sidebar-offset,0px)-2rem))]',
   ],
   'bottom-center': [
@@ -46,10 +47,10 @@ const EXPECTED_POSITION_CLASSES: Record<MnvSnackbarPosition, readonly string[]> 
     'bottom-4',
     'left-1/2',
     '-translate-x-1/2',
-    'z-50',
+    'z-60',
     'max-w-[min(28rem,calc(100vw-2rem))]',
   ],
-  'bottom-right': ['fixed', 'bottom-4', 'right-4', 'z-50', 'max-w-[min(28rem,calc(100vw-2rem))]'],
+  'bottom-right': ['fixed', 'bottom-4', 'right-4', 'z-60', 'max-w-[min(28rem,calc(100vw-2rem))]'],
 };
 
 const EXPECTED_SEMANTIC_VARIANTS: Record<
@@ -405,6 +406,29 @@ describe('MnvSnackbar', () => {
     expect(getSnackbarElement()).not.toBeNull();
 
     vi.advanceTimersByTime(1);
+    flushViews();
+    expect(getSnackbarElement()).toBeNull();
+  });
+
+  it('counts down the next snackbar when it does not appear under the pointer that closed the previous one', () => {
+    const fixture = TestBed.createComponent(SnackbarHostComponent);
+    fixture.detectChanges();
+
+    const service = fixture.componentInstance.snackbarService;
+    service.open({ message: FIRST_MESSAGE, position: 'bottom-left' });
+    service.open({
+      message: SECOND_MESSAGE,
+      position: 'bottom-right',
+      duration: CUSTOM_DURATION_MS,
+    });
+    flushViews();
+
+    getSnackbarElement()?.dispatchEvent(new MouseEvent('mouseenter'));
+    getCloseButton()?.click();
+    flushViews();
+    expect(getSnackbarElement()?.textContent).toContain(SECOND_MESSAGE);
+
+    vi.advanceTimersByTime(CUSTOM_DURATION_MS);
     flushViews();
     expect(getSnackbarElement()).toBeNull();
   });

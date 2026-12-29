@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,6 @@ import {
   input,
   model,
   numberAttribute,
-  OnInit,
   output,
   signal,
   viewChild,
@@ -110,7 +110,9 @@ const DISABLED_STATE_CLASSES = 'bg-disabled text-disabled border-disabled cursor
     </div>
   `,
 })
-export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, MnvFormFieldControl {
+export class MnvSearchInputComponent
+  implements ControlValueAccessor, AfterContentChecked, MnvFormFieldControl
+{
   private readonly destroyRef = inject(DestroyRef);
   protected readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
@@ -192,7 +194,7 @@ export class MnvSearchInputComponent implements ControlValueAccessor, OnInit, Mn
     this.destroyRef.onDestroy(() => this.clearDebounceTimer());
   }
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

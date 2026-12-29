@@ -33,6 +33,7 @@ const CUSTOM_CLOSE_LABEL = 'Fechar gaveta';
 const CUSTOM_ARIA_LABEL = 'Painel lateral de filtros';
 const CUSTOM_PANEL_CLASS = 'bg-surface-muted';
 const CUSTOM_SECTION_CLASS = 'px-6';
+const REDUCED_MOTION_CLASS = 'motion-reduce:transition-none';
 const PANEL_SELECTOR = 'mnv-drawer-shell [role="dialog"]';
 const BACKDROP_SELECTOR = 'mnv-drawer-shell > div';
 const TEMPLATE_CLOSE_SELECTOR = '[data-testid="template-close-btn"]';
@@ -333,6 +334,8 @@ describe('MnvDrawer', () => {
 
     expect(getBackdrop()?.className).toContain('starting:opacity-0');
     expect(getPanel()?.className).toContain('starting:translate-x-full');
+    expect(getBackdrop()?.className).toContain(REDUCED_MOTION_CLASS);
+    expect(getPanel()?.className).toContain(REDUCED_MOTION_CLASS);
   });
 
   it('applies left/right side positioning, border direction and sm/md/lg/xl width classes', async () => {

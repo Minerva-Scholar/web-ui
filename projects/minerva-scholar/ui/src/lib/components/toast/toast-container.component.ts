@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { cn } from '../../utils/cn';
+import { createHoverPause } from '../../utils/hover-pause';
 import { MnvIconButtonComponent } from '../button/button.component';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvToastService } from './toast.service';
@@ -19,7 +20,7 @@ interface ToastPositionGroup {
 const TOAST_POSITIONS: readonly MnvToastPosition[] = ['top-left', 'top-center', 'top-right'];
 
 const CONTAINER_BASE_CLASSES =
-  'fixed top-4 z-50 flex flex-col gap-tight w-[calc(100vw-2rem)] max-w-sm pointer-events-none';
+  'fixed top-4 z-60 flex flex-col gap-tight w-[calc(100vw-2rem)] max-w-sm pointer-events-none';
 
 const CONTAINER_POSITION_CLASSES: Record<MnvToastPosition, string> = {
   'top-left': 'left-4',
@@ -55,12 +56,16 @@ const TOAST_VARIANT_STYLES: Record<MnvToastVariant, ToastVariantStyle> = {
 
 const CLOSE_BUTTON_PERSISTENT_CLASSES = 'shrink-0 opacity-100';
 const CLOSE_BUTTON_TIMED_CLASSES =
-  'shrink-0 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-150';
+  'shrink-0 opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto transition-opacity duration-150 motion-reduce:transition-none';
 
 @Component({
   selector: 'mnv-toast-container',
   imports: [MnvIconComponent, MnvIconButtonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    'data-ngp-modal-exempt': '',
+    'data-ngp-toast-container': '',
+  },
   template: `
     @for (group of positionGroups(); track group.position) {
       @if (group.toasts.length > 0) {
@@ -73,8 +78,8 @@ const CLOSE_BUTTON_TIMED_CLASSES =
               [attr.role]="toast.variant === 'destructive' ? 'alert' : 'status'"
               [attr.aria-live]="toast.variant === 'destructive' ? 'assertive' : 'polite'"
               aria-atomic="true"
-              (mouseenter)="toastService.pauseAll()"
-              (mouseleave)="toastService.resumeAll()"
+              (mouseenter)="hoverPause.enter(toast.id)"
+              (mouseleave)="hoverPause.leave()"
             >
               <mnv-icon
                 [name]="variantIcon(toast.variant)"
@@ -113,6 +118,13 @@ export class MnvToastContainerComponent {
       position,
       toasts: allToasts.filter((toast) => toast.position === position),
     }));
+  });
+
+  protected readonly hoverPause = createHoverPause({
+    visibleIds: computed(() => this.toastService.toasts().map((toast) => toast.id)),
+    idAttribute: 'data-toast-id',
+    pause: () => this.toastService.pauseAll(),
+    resume: () => this.toastService.resumeAll(),
   });
 
   protected containerClass(position: MnvToastPosition): string {

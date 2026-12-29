@@ -385,7 +385,7 @@ describe('MnvMenu', () => {
 
       const item = getByTestId<HTMLButtonElement>('delete-item');
       expect(item.getAttribute('data-variant')).toBe('destructive');
-      expect(item.className).toContain('text-destructive');
+      expect(item.className).toContain('text-destructive-soft-fg');
       expect(item.className).toContain('hover:bg-destructive-soft');
       expect(item.className).toContain('focus-visible:focus-ring-destructive');
       expect(item.querySelector(`i.ph-${DELETE_ICON}`)).not.toBeNull();

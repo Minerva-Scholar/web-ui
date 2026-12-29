@@ -9,6 +9,7 @@ import {
   ViewContainerRef,
 } from '@angular/core';
 import { NgpDialogManager, NgpDialogRef } from 'ng-primitives/dialog';
+import { NGP_MODAL_EXEMPT_ATTRIBUTE } from 'ng-primitives/portal';
 import { createComponentBindings, UntypedComponentBindings } from '../../utils/component-bindings';
 import { OverlayRef } from './overlay-ref';
 import { MnvOverlayConfig, MnvOverlayRef, MnvOverlaySize } from './overlay.types';
@@ -31,6 +32,10 @@ export interface OverlayShellData<TOptions = undefined> {
   readonly panelClass: string;
   readonly options: TOptions;
   readonly resolveRef: (ngpDialogRef: NgpDialogRef) => MnvOverlayRef;
+}
+
+function isFromExemptRegion({ target }: Event): boolean {
+  return target instanceof Element && target.closest(`[${NGP_MODAL_EXEMPT_ATTRIBUTE}]`) !== null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -64,7 +69,7 @@ export class OverlayOpener {
 
     const ngpDialogRef = this.dialogManager.open(shell.component, {
       data: shellData,
-      closeOnEscape: closeOnEscape && allowsDismiss,
+      closeOnEscape: closeOnEscape && ((event) => allowsDismiss() && !isFromExemptRegion(event)),
       closeOnOutsideClick: closeOnBackdrop && allowsDismiss,
       closeOnClick: closeOnBackdrop,
       role: 'dialog',

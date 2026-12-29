@@ -1,42 +1,37 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
+  AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
-  createEnvironmentInjector,
-  DestroyRef,
-  DOCUMENT,
   effect,
   ElementRef,
-  EnvironmentInjector,
   forwardRef,
   inject,
   input,
   model,
   numberAttribute,
-  OnInit,
-  PLATFORM_ID,
   signal,
   TemplateRef,
   viewChild,
-  ViewContainerRef,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
-import {
-  createOverlay,
-  NgpOverlay,
-  NgpOverlayTemplateContext,
-  NgpPlacement,
-} from 'ng-primitives/portal';
+import { NgpOverlayTemplateContext } from 'ng-primitives/portal';
 import { uniqueId } from 'ng-primitives/utils';
 import { cn } from '../../utils/cn';
-import { normalizeForSearch } from '../../utils/text-search';
 import { MnvIconButtonComponent } from '../button/button.component';
 import { MNV_FORM_FIELD_CONTROL, MNV_FORM_FIELD_STATE, MnvFormFieldControl } from '../form-field';
 import { createFormControlSync } from '../form-field/form-control-sync';
 import { MnvIconComponent } from '../icon/icon.component';
 import { MnvLoaderComponent } from '../loader/loader.component';
+import { DropdownOverlay } from '../select/dropdown-overlay';
+import {
+  filterOptions,
+  handleListKeydown,
+  keepFocusOutsideInputs,
+  ListKeyboardActions,
+  OptionNavigator,
+} from '../select/option-list';
 import {
   MnvMultiSelectCompareFn,
   MnvMultiSelectOption,
@@ -59,9 +54,6 @@ const TRIGGER_INVALID_CLASSES =
   'bg-surface text-foreground border-destructive ring-1 ring-inset ring-destructive focus-visible:focus-ring-destructive cursor-pointer';
 
 const TRIGGER_DISABLED_CLASSES = 'bg-disabled text-disabled border-disabled cursor-not-allowed';
-
-const DROPDOWN_OFFSET = 4;
-const VIEWPORT_SHIFT_PADDING = 8;
 
 const DROPDOWN_PANEL_BASE_CLASSES =
   'fixed top-0 left-0 rounded-lg border border-default bg-surface shadow-md z-50 overflow-hidden';
@@ -103,9 +95,7 @@ const OPTION_BOX_BASE_CLASSES =
     '[attr.data-invalid]': 'hasAnyError() ? "" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '[attr.data-loading]': 'loading() ? "" : null',
-    '(document:pointerdown)': 'onDocumentPointerDown($event)',
     '(focusout)': 'onFocusOut($event)',
-    '(window:resize)': 'onWindowResize()',
   },
   template: `
     <div class="relative w-full">
@@ -159,13 +149,13 @@ const OPTION_BOX_BASE_CLASSES =
 
       <ng-template #dropdownTemplate>
         <div
-          #dropdownPanel
           data-overlay
           [class]="dropdownPanelClass"
-          [attr.data-placement]="resolvedPlacement()"
-          [style.left.px]="overlayPosition().x ?? 0"
-          [style.top.px]="overlayPosition().y ?? 0"
-          [style.width.px]="panelWidth()"
+          [attr.data-placement]="dropdown.side()"
+          [style.left.px]="dropdown.position().x"
+          [style.top.px]="dropdown.position().y"
+          [style.width.px]="dropdown.panelWidth()"
+          (mousedown)="keepFocus($event)"
           (focusout)="onFocusOut($event)"
         >
           @if (searchable()) {
@@ -186,7 +176,7 @@ const OPTION_BOX_BASE_CLASSES =
                   [attr.aria-controls]="listboxId()"
                   [attr.aria-activedescendant]="activeOptionId()"
                   (input)="onSearchInput($event)"
-                  (keydown)="onSearchKeydown($event)"
+                  (keydown)="onListKeydown($event)"
                 />
               </div>
             </div>
@@ -197,6 +187,7 @@ const OPTION_BOX_BASE_CLASSES =
             role="listbox"
             aria-multiselectable="true"
             [attr.aria-label]="ariaLabel() || null"
+            [attr.aria-labelledby]="ariaLabelledby() || null"
             [class]="listboxClass"
           >
             @for (option of filteredOptions(); track option; let index = $index) {
@@ -243,28 +234,16 @@ const OPTION_BOX_BASE_CLASSES =
   `,
 })
 export class MnvMultiSelectComponent<T = unknown>
-  implements OnInit, ControlValueAccessor, MnvFormFieldControl
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
 {
-  private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly environmentInjector = inject(EnvironmentInjector);
-  private readonly viewContainerRef = inject(ViewContainerRef);
-  private readonly destroyRef = inject(DestroyRef);
-  private readonly document = inject(DOCUMENT);
-  private readonly platformId = inject(PLATFORM_ID);
-  private readonly isBrowser = isPlatformBrowser(this.platformId);
   protected readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
 
   private readonly triggerButton = viewChild<ElementRef<HTMLButtonElement>>('triggerButton');
   private readonly dropdownTemplate =
     viewChild<TemplateRef<NgpOverlayTemplateContext<unknown>>>('dropdownTemplate');
-  private readonly dropdownPanel = viewChild<ElementRef<HTMLElement>>('dropdownPanel');
   private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('searchInput');
 
   private readonly fallbackId = uniqueId('mnv-multi-select');
-  private readonly overlayRef = signal<NgpOverlay<unknown> | null>(null);
-  private readonly overlayPlacement = signal<NgpPlacement>('bottom-start').asReadonly();
-  private overlayInjector: EnvironmentInjector | null = null;
-  private closingOverlay = false;
   private onChangeFn?: (value: readonly T[]) => void;
   private onTouchedFn?: () => void;
   private wasOpenForFocus = false;
@@ -291,15 +270,7 @@ export class MnvMultiSelectComponent<T = unknown>
   readonly class = input<string>('');
 
   protected readonly open = signal(false);
-  protected readonly panelWidth = signal<number | null>(null);
   protected readonly searchQuery = signal('');
-  protected readonly activeIndex = signal(-1);
-  protected readonly overlayPosition = computed(
-    () => this.overlayRef()?.position() ?? { x: 0, y: 0 },
-  );
-  protected readonly resolvedPlacement = computed<'top' | 'bottom'>(() =>
-    this.overlayRef()?.finalPlacement()?.startsWith('top') ? 'top' : 'bottom',
-  );
 
   private readonly controlSync = createFormControlSync();
   private readonly emptyNativeMaxLength = signal<number | undefined>(undefined);
@@ -326,18 +297,26 @@ export class MnvMultiSelectComponent<T = unknown>
     return ids.length > 0 ? ids.join(' ') : null;
   });
 
-  protected readonly filteredOptions = computed(() => {
-    const query = normalizeForSearch(this.searchQuery());
-    const allOptions = this.options();
-    if (!query) {
-      return allOptions;
-    }
+  protected readonly filteredOptions = computed(() =>
+    filterOptions(this.options(), this.searchQuery()),
+  );
 
-    return allOptions.filter(
-      (option) =>
-        normalizeForSearch(option.label).includes(query) ||
-        normalizeForSearch(option.description).includes(query),
-    );
+  private readonly navigator = new OptionNavigator(this.filteredOptions);
+  private readonly keyboardActions: ListKeyboardActions = {
+    revealActive: () => this.dropdown.scrollOptionIntoView(this.activeIndex()),
+    chooseActive: () => this.toggleActiveOption(),
+    close: () => this.closeDropdown(true),
+  };
+  protected readonly activeIndex = this.navigator.activeIndex;
+  protected readonly keepFocus = keepFocusOutsideInputs;
+
+  protected readonly dropdown = new DropdownOverlay({
+    trigger: this.triggerButton,
+    template: this.dropdownTemplate,
+    dismissible: true,
+    isolatedInjector: true,
+    onDismiss: (origin) => this.closeDropdown(origin === 'keyboard'),
+    onOutsidePress: () => this.closeDropdown(false),
   });
 
   protected readonly selectedLabels = computed(() => {
@@ -349,24 +328,27 @@ export class MnvMultiSelectComponent<T = unknown>
     const compare = this.compareWith();
     const allOptions = this.options();
 
-    return selected.map((entry) => {
-      const matched = allOptions.find((option) => compare(option.value, entry));
-      return matched ? matched.label : String(entry);
-    });
+    return selected
+      .map((entry) => allOptions.find((option) => compare(option.value, entry))?.label)
+      .filter((label) => label !== undefined);
   });
 
+  private readonly showsCount = computed(() => {
+    const total = this.value().length;
+    return total > this.maxSummaryLabels() || this.selectedLabels().length < total;
+  });
+
+  private readonly showsPlaceholder = computed(() => this.value().length === 0);
+
   protected readonly summaryText = computed(() => {
-    const labels = this.selectedLabels();
-    if (labels.length === 0) {
+    if (this.showsPlaceholder()) {
       return this.placeholder();
     }
-
-    const limit = this.maxSummaryLabels();
-    if (labels.length <= limit) {
-      return labels.join(', ');
+    if (!this.showsCount()) {
+      return this.selectedLabels().join(', ');
     }
-
-    return `${labels.length} selecionados`;
+    const total = this.value().length;
+    return `${total} ${total === 1 ? 'selecionado' : 'selecionados'}`;
   });
 
   protected readonly emptyStateText = computed(() =>
@@ -405,7 +387,7 @@ export class MnvMultiSelectComponent<T = unknown>
       'block w-full truncate',
       this.isDisabled()
         ? 'text-disabled'
-        : this.selectedLabels().length === 0
+        : this.showsPlaceholder()
           ? 'text-muted'
           : 'text-foreground',
     ),
@@ -425,10 +407,7 @@ export class MnvMultiSelectComponent<T = unknown>
   constructor() {
     effect(() => {
       if (this.isDisabled() && this.open()) {
-        this.open.set(false);
-        this.searchQuery.set('');
-        this.activeIndex.set(-1);
-        this.destroyOverlay();
+        this.resetDropdown();
       }
     });
 
@@ -443,13 +422,9 @@ export class MnvMultiSelectComponent<T = unknown>
         this.wasOpenForFocus = false;
       }
     });
-
-    this.destroyRef.onDestroy(() => {
-      this.destroyOverlay();
-    });
   }
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 
@@ -503,20 +478,20 @@ export class MnvMultiSelectComponent<T = unknown>
       return;
     }
 
-    this.activeIndex.set(index);
+    this.navigator.activate(index);
     this.toggleOption(option.value);
   }
 
   protected onOptionPointerEnter(option: MnvMultiSelectOption<T>, index: number): void {
     if (!option.disabled) {
-      this.activeIndex.set(index);
+      this.navigator.activate(index);
     }
   }
 
   protected onSearchInput(event: Event): void {
     const query = (event.target as HTMLInputElement).value;
     this.searchQuery.set(query);
-    this.activeIndex.set(this.findFirstEnabledIndex());
+    this.navigator.activateEdge('first');
   }
 
   protected onTriggerKeydown(event: KeyboardEvent): void {
@@ -524,86 +499,27 @@ export class MnvMultiSelectComponent<T = unknown>
       return;
     }
 
+    if (this.open()) {
+      this.onListKeydown(event);
+      return;
+    }
+
     switch (event.key) {
       case 'ArrowDown':
-        event.preventDefault();
-        if (!this.open()) {
-          this.openDropdown('first');
-        } else {
-          this.moveActiveIndex(1);
-        }
-        break;
-      case 'ArrowUp':
-        event.preventDefault();
-        if (!this.open()) {
-          this.openDropdown('last');
-        } else {
-          this.moveActiveIndex(-1);
-        }
-        break;
-      case 'Home':
-        if (this.open()) {
-          event.preventDefault();
-          this.activeIndex.set(this.findFirstEnabledIndex());
-          this.scrollActiveOptionIntoView();
-        }
-        break;
-      case 'End':
-        if (this.open()) {
-          event.preventDefault();
-          this.activeIndex.set(this.findLastEnabledIndex());
-          this.scrollActiveOptionIntoView();
-        }
-        break;
       case 'Enter':
       case ' ':
         event.preventDefault();
-        if (!this.open()) {
-          this.openDropdown('first');
-        } else {
-          this.toggleActiveOption();
-        }
+        this.openDropdown('first');
         break;
-      case 'Escape':
-        if (this.open()) {
-          event.preventDefault();
-          event.stopPropagation();
-          this.closeDropdown(true);
-        }
+      case 'ArrowUp':
+        event.preventDefault();
+        this.openDropdown('last');
         break;
     }
   }
 
-  protected onSearchKeydown(event: KeyboardEvent): void {
-    switch (event.key) {
-      case 'ArrowDown':
-        event.preventDefault();
-        this.moveActiveIndex(1);
-        break;
-      case 'ArrowUp':
-        event.preventDefault();
-        this.moveActiveIndex(-1);
-        break;
-      case 'Home':
-        event.preventDefault();
-        this.activeIndex.set(this.findFirstEnabledIndex());
-        this.scrollActiveOptionIntoView();
-        break;
-      case 'End':
-        event.preventDefault();
-        this.activeIndex.set(this.findLastEnabledIndex());
-        this.scrollActiveOptionIntoView();
-        break;
-      case 'Enter':
-        event.preventDefault();
-        this.toggleActiveOption();
-        break;
-      case 'Escape':
-        event.preventDefault();
-        event.stopPropagation();
-        this.closeDropdown(true);
-        break;
-    }
+  protected onListKeydown(event: KeyboardEvent): void {
+    handleListKeydown(event, this.navigator, this.keyboardActions);
   }
 
   protected onTriggerBlur(): void {
@@ -613,11 +529,7 @@ export class MnvMultiSelectComponent<T = unknown>
   }
 
   protected onFocusOut(event: FocusEvent): void {
-    const relatedTarget = event.relatedTarget;
-    if (!(relatedTarget instanceof Node)) {
-      return;
-    }
-    if (this.isInsideComponentOrPanel(relatedTarget)) {
+    if (!event.relatedTarget || this.dropdown.contains(event.relatedTarget)) {
       return;
     }
 
@@ -625,22 +537,6 @@ export class MnvMultiSelectComponent<T = unknown>
       this.closeDropdown(false);
     } else {
       this.markAsTouched();
-    }
-  }
-
-  protected onDocumentPointerDown(event: Event): void {
-    if (!this.open()) {
-      return;
-    }
-    if (!this.isInsideComponentOrPanel(event.target)) {
-      this.closeDropdown(false);
-    }
-  }
-
-  protected onWindowResize(): void {
-    if (this.open()) {
-      this.syncPanelWidth();
-      this.overlayRef()?.updatePosition();
     }
   }
 
@@ -693,19 +589,10 @@ export class MnvMultiSelectComponent<T = unknown>
   }
 
   private openDropdown(initialEdge: 'first' | 'last'): void {
-    this.syncPanelWidth();
     this.searchQuery.set('');
     this.open.set(true);
-    this.activeIndex.set(
-      initialEdge === 'first' ? this.findFirstEnabledIndex() : this.findLastEnabledIndex(),
-    );
-
-    if (!this.isBrowser) {
-      return;
-    }
-
-    const overlay = this.ensureOverlay();
-    void overlay.show({ skipCooldown: true });
+    this.navigator.activateEdge(initialEdge);
+    void this.dropdown.show();
   }
 
   private closeDropdown(restoreFocus: boolean): void {
@@ -713,10 +600,7 @@ export class MnvMultiSelectComponent<T = unknown>
       return;
     }
 
-    this.open.set(false);
-    this.searchQuery.set('');
-    this.activeIndex.set(-1);
-    this.destroyOverlay();
+    this.resetDropdown();
     this.markAsTouched();
 
     if (restoreFocus) {
@@ -724,103 +608,11 @@ export class MnvMultiSelectComponent<T = unknown>
     }
   }
 
-  private ensureOverlay(): NgpOverlay<unknown> {
-    const existing = this.overlayRef();
-    if (existing) {
-      return existing;
-    }
-
-    const triggerElement = this.triggerButton()?.nativeElement ?? this.elementRef.nativeElement;
-    const overlayInjector = createEnvironmentInjector([], this.environmentInjector);
-    this.overlayInjector = overlayInjector;
-
-    const overlay = createOverlay({
-      content: this.dropdownTemplate,
-      triggerElement,
-      injector: overlayInjector,
-      viewContainerRef: this.viewContainerRef,
-      container: 'body',
-      placement: this.overlayPlacement,
-      offset: DROPDOWN_OFFSET,
-      flip: true,
-      shift: { padding: VIEWPORT_SHIFT_PADDING },
-      strategy: 'fixed',
-      scrollBehaviour: 'reposition',
-      closeOnOutsideClick: true,
-      closeOnEscape: true,
-      restoreFocus: false,
-      cooldown: 0,
-      onClose: (origin) => this.handleOverlayClose(origin),
-    });
-
-    this.overlayRef.set(overlay);
-    return overlay;
-  }
-
-  private handleOverlayClose(origin: string | null): void {
-    if (this.closingOverlay || !this.open()) {
-      return;
-    }
-
+  private resetDropdown(): void {
     this.open.set(false);
     this.searchQuery.set('');
-    this.activeIndex.set(-1);
-    this.destroyOverlay();
-    this.markAsTouched();
-
-    if (origin === 'keyboard') {
-      this.triggerButton()?.nativeElement.focus();
-    }
-  }
-
-  private destroyOverlay(): void {
-    if (this.closingOverlay) {
-      return;
-    }
-
-    this.closingOverlay = true;
-    try {
-      const overlay = this.overlayRef();
-      const overlayInjector = this.overlayInjector;
-      this.overlayRef.set(null);
-      this.overlayInjector = null;
-
-      overlay?.destroy();
-      overlayInjector?.destroy();
-    } finally {
-      this.closingOverlay = false;
-    }
-  }
-
-  private syncPanelWidth(): void {
-    if (!this.isBrowser) {
-      return;
-    }
-
-    const triggerEl = this.triggerButton()?.nativeElement;
-    if (!triggerEl) {
-      return;
-    }
-
-    this.panelWidth.set(triggerEl.getBoundingClientRect().width);
-  }
-
-  private isInsideComponentOrPanel(target: EventTarget | null): boolean {
-    if (!(target instanceof Node)) {
-      return false;
-    }
-
-    if (this.elementRef.nativeElement.contains(target)) {
-      return true;
-    }
-
-    const panelEl = this.dropdownPanel()?.nativeElement;
-    if (panelEl?.contains(target)) {
-      return true;
-    }
-
-    const overlayElements = this.overlayRef()?.getElements() ?? [];
-    return overlayElements.some((element) => element.contains(target));
+    this.navigator.reset();
+    this.dropdown.close();
   }
 
   private toggleOption(item: T): void {
@@ -841,60 +633,6 @@ export class MnvMultiSelectComponent<T = unknown>
       return;
     }
     this.toggleOption(option.value);
-  }
-
-  private moveActiveIndex(step: 1 | -1): void {
-    const options = this.filteredOptions();
-    if (options.length === 0) {
-      this.activeIndex.set(-1);
-      return;
-    }
-
-    const current = this.activeIndex();
-    let candidate = current;
-
-    for (let offset = 0; offset < options.length; offset++) {
-      candidate =
-        candidate < 0
-          ? step === 1
-            ? 0
-            : options.length - 1
-          : (candidate + step + options.length) % options.length;
-
-      if (!options[candidate]?.disabled) {
-        this.activeIndex.set(candidate);
-        this.scrollActiveOptionIntoView();
-        return;
-      }
-    }
-
-    this.activeIndex.set(-1);
-  }
-
-  private findFirstEnabledIndex(): number {
-    return this.filteredOptions().findIndex((option) => !option.disabled);
-  }
-
-  private findLastEnabledIndex(): number {
-    const options = this.filteredOptions();
-    for (let index = options.length - 1; index >= 0; index--) {
-      if (!options[index]?.disabled) {
-        return index;
-      }
-    }
-    return -1;
-  }
-
-  private scrollActiveOptionIntoView(): void {
-    const optionId = this.activeOptionId();
-    if (!optionId) {
-      return;
-    }
-
-    const optionEl = this.document.getElementById(optionId);
-    if (optionEl && typeof optionEl.scrollIntoView === 'function') {
-      optionEl.scrollIntoView({ block: 'nearest' });
-    }
   }
 
   private markAsTouched(): void {

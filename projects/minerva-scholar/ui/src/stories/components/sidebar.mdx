@@ -40,8 +40,10 @@ Abra a story **Playground** na barra lateral para testar a simulação em tela c
 - Links ativos (`a[mnvSidebarItem][active]`) aplicam `aria-current="page"` para indicar a página corrente.
 - Grupos recolhíveis (`mnv-sidebar-group[collapsible]`) e o botão do menu mobile expõem `aria-expanded` e `aria-controls` vinculados ao contêiner controlado.
 - No modo mobile, o drawer fechado recebe `inert` e `aria-hidden="true"`, evitando foco por teclado fora da tela; quando aberto, assume `role="dialog"` e `aria-modal="true"`, podendo ser fechado pelo botão dedicado, clique no backdrop ou tecla `Esc`.
+- Ao abrir o drawer mobile, o foco do teclado entra nele e o `Tab` circula apenas entre os seus elementos; ao fechar, o foco volta ao elemento que o abriu ou, na falta dele, ao botão do menu. Na barra lateral de desktop e tablet, o foco percorre a página normalmente.
 - No modo compacto, os rótulos dos itens e os detalhes de `mnv-sidebar-profile` permanecem acessíveis para tecnologias assistivas e são exibidos via tooltip (`MnvTooltipDirective`, posicionado à direita na barra lateral e abaixo na barra superior mobile) ao passar o cursor ou focar via teclado.
 - Botões compactos de `mnv-sidebar-control` aplicam `aria-label` e exibem tooltip à direita a partir de `label`.
+- As animações do drawer mobile, do recolhimento e dos grupos respeitam automaticamente a preferência do sistema para movimento reduzido (`prefers-reduced-motion`).
 - Itens desabilitados (`disabled`) assumem tokens neutros e têm cliques bloqueados.
 - Itens e perfis com menu recebem `aria-haspopup="true"` e `aria-expanded`; ao fechar o menu, o foco retorna ao gatilho. Use `button[mnvSidebarProfile]` apenas quando o perfil abrir um menu, mantendo `mnv-sidebar-profile` para exibição estática.
 

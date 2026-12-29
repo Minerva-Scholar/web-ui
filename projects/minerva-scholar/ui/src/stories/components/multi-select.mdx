@@ -9,7 +9,7 @@ Seletor de múltipla escolha em lista suspensa (`<mnv-multi-select>`) com resumo
 
 ## Uso básico
 
-Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]` com os itens disponíveis. Até `maxSummaryLabels` (padrão `2`), o gatilho exibe os rótulos selecionados separados por vírgula; acima desse limite, passa a exibir `"N selecionados"`.
+Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]` com os itens disponíveis. Até `maxSummaryLabels` (padrão `2`), o gatilho exibe os rótulos selecionados separados por vírgula; acima desse limite, passa a exibir `"N selecionados"`. Um valor sem opção correspondente, como ocorre enquanto as opções carregam, permanece no controle, e o gatilho exibe a quantidade selecionada (como `"1 selecionado"`) no lugar dos rótulos.
 
 <Canvas of={MultiSelectStories.BasicUsage} sourceState="shown" />
 
@@ -18,6 +18,15 @@ Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]
 `size` aceita `sm`, `md` e `lg` (padrão). O componente oferece filtro interno via `searchable` (que ignora acentos e maiúsculas), limpeza rápida com `clearable`, indicador de carregamento via `loading` (`aria-busy="true"`), estado inválido integrado ao formulário (`aria-invalid="true"`) e bloqueio com tokens neutros (`bg-disabled`, `text-disabled`, `border-disabled`) em `disabled`.
 
 <Canvas of={MultiSelectStories.SizesAndStates} />
+
+## Carregar opções
+
+Quando as opções vêm de uma consulta, use `loading` e `disabled` juntos até elas chegarem. Os dois são independentes: `loading` mostra o indicador giratório, mas não bloqueia o campo. Sem `disabled`, a pessoa abre uma lista sem opções, só com o aviso "Carregando opções...".
+
+<Canvas of={MultiSelectStories.LoadingOptions} />
+
+- **Valor já preenchido:** o campo mostra a quantidade selecionada. Quando as opções chegam, passa a mostrar os rótulos, até o limite de `maxSummaryLabels`.
+- **Com formulário reativo:** no lugar de `[disabled]`, chame `disable()` no controle enquanto as opções carregam e `enable()` quando chegarem. Enquanto está desabilitado, o controle fica fora da validação; para ler o valor do formulário, use `getRawValue()`.
 
 ## Propriedades
 
@@ -28,7 +37,7 @@ Importe `MnvMultiSelectComponent` de `@minerva-scholar/ui` e forneça `[options]
 
 - Associe sempre um nome acessível utilizando `<mnv-form-field label="...">` ou `aria-label`.
 - O gatilho expõe `role="combobox"`, `aria-expanded`, `aria-controls` e `aria-haspopup="listbox"`, enquanto a lista utiliza `role="listbox"` com `aria-multiselectable="true"` e opções com `role="option"` e `aria-selected`.
-- Navegação por teclado completa: `ArrowDown` e `ArrowUp` percorrem as opções habilitadas, `Enter` ou `Space` alternam a seleção mantendo a lista aberta, e `Escape` fecha a lista devolvendo o foco ao gatilho.
+- Navegação por teclado completa: `ArrowDown` e `ArrowUp` percorrem as opções habilitadas, `Enter` ou `Space` alternam a seleção mantendo a lista aberta, `Escape` fecha a lista devolvendo o foco ao gatilho, e `Tab` fecha a lista e leva o foco ao próximo elemento da página.
 - O foco visível segue o anel sólido unificado (`focus-visible:focus-ring` ou `focus-visible:focus-ring-destructive` em estado inválido).
 
 ## Quando usar e quando não usar

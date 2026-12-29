@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +8,6 @@ import {
   inject,
   input,
   model,
-  OnInit,
   signal,
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
@@ -66,7 +66,7 @@ const SEGMENTED_CONTROL_SIZE_CLASSES: Record<MnvSegmentedControlSize, string> = 
   template: `<ng-content />`,
 })
 export class MnvSegmentedControlComponent<T = unknown>
-  implements OnInit, ControlValueAccessor, MnvFormFieldControl
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
 {
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly fallbackId = uniqueId('mnv-segmented-control');
@@ -151,7 +151,7 @@ export class MnvSegmentedControlComponent<T = unknown>
     navigateToEdge: (edge: 'first' | 'last') => this.navigateToEdge(edge),
   };
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

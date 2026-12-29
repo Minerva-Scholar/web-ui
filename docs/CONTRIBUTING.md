@@ -47,6 +47,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
   - Nunca reimplementar manualmente overlays, *focus trap* ou máquinas de estado já cobertos por `ng-primitives`.
 - **Overlays:** `Tooltip`, `Select` e `MultiSelect` são renderizados em Portal no `document.body` (`ng-primitives/portal` com posicionamento do `@floating-ui/dom`, `strategy: 'fixed'`, `flip` e `shift`).
 - **Busca e filtro de texto:** todo filtro feito no navegador ignora acentos, maiúsculas e espaços repetidos, porque quem busca raramente digita os acentos (`calculo` encontra `Cálculo I`). Usar `normalizeForSearch`, exportada pela biblioteca, no termo e no texto comparado, nunca só `toLowerCase()`. Os exemplos das stories seguem a mesma regra, porque servem de modelo para as aplicações.
+- **Ordenação de texto:** toda ordenação feita no navegador segue a ordem alfabética do português (`Álgebra` antes de `Biologia`), com `Intl.Collator('pt-BR', { numeric: true })`, nunca com `<`, `>` ou `sort()` sem comparador.
 - **Formulários:** controles implementam `ControlValueAccessor` + `MNV_FORM_FIELD_CONTROL` + o helper `createFormControlSync`. As mensagens de validação globais vêm de `MNV_VALIDATION_MESSAGES` / `provideMnvValidationMessages`.
 
 ---
@@ -55,6 +56,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
 
 - **Mapas tipados + `cn()`:** definir variantes e tamanhos em constantes tipadas (`VARIANT_CLASSES`, `SIZE_CLASSES`) e compor a string final no `computed()` usando `cn(..., this.class())`, permitindo que o consumidor sobrescreva classes sem conflito.
 - **Tokens semânticos obrigatórios:** usar exclusivamente as classes expostas em `styles/theme.css` (`bg-surface`, `bg-primary`, `text-primary-fg`, `border-default`, `gap-default`, `rounded-default`, `h-control-lg`, etc.) — nunca usar cores literais do Tailwind (`bg-blue-600`, `text-gray-500`).
+- **Contraste:** todo par de texto e fundo tem no mínimo 4,5:1, e ícones e contornos de controles têm no mínimo 3:1, nos dois temas. O texto na cor de um estado usa a classe `-soft-fg` (ex.: `text-destructive-soft-fg`), porque a cor base não atinge 4,5:1 no tema escuro. O texto na cor primária que pode ficar sobre `bg-surface-hover` usa `text-primary-soft-fg`, porque a cor base não atinge 4,5:1 nessa superfície no tema Minerva claro. O ícone na cor de um estado que pode ficar sobre `bg-surface-hover` também usa `-soft-fg`, para manter 3:1 no tema escuro.
 - **Breakpoints:** usar os tokens `--mnv-breakpoint-{sm,md,lg,xl}` com os utilitários `readMnvBreakpoint` / `getMnvMinWidthQuery`, sem breakpoints literais.
 - **Regras visuais transversais:**
   - **Raio padrão:** `rounded-default` (`2px`); overlays/dialogs usam `rounded-lg` (`4px`).
@@ -79,6 +81,7 @@ Este documento reúne apenas as convenções específicas do pacote **`@minerva-
       1. **`BasicUsage`** (`tags: ['!dev']`) — exibida exclusivamente na seção `## Uso básico` do `.mdx` com `<Canvas sourceState="shown" />`, sem gerar item extra na sidebar.
       2. **Variantes / Estados / Tamanhos** — matrizes compactas (`w-auto`) cobrindo `default`, `focus` (`focus-ring`), `loading`, `disabled` (cinza), `error` e `indeterminate` (*half-state*) quando aplicável.
       3. **`Playground`** — sempre por último, interativa com controles para todas as props.
+    - **Sidebar:** reservada ao `Playground` e às stories que comparam variações lado a lado (como `SizesAndStates`). As que ilustram uma orientação ou um caso de uso levam `tags: ['!dev']` e aparecem só no `.mdx`.
   - **`<nome>.mdx` (enxuto em `pt-BR`):**
     - Usa blocos do `@storybook/addon-docs/blocks` (`Meta`, `Controls`, `Canvas`) com o estritamente necessário: **quando usar**, **quando não usar**, **regras de acessibilidade** e **exemplos de código reais** (exibindo classes Tailwind, nunca variáveis CSS `--mnv-*`).
     - Nunca usar tabelas pipe do GFM: usar listas.

@@ -24,7 +24,7 @@ import { MNV_DRAWER_DATA, MNV_DRAWER_REF, MnvDrawerOptions, MnvDrawerSide } from
 const DEFAULT_CLOSE_LABEL = 'Fechar painel';
 
 const BACKDROP_BASE_CLASSES =
-  'fixed inset-0 z-50 flex bg-foreground/40 transition-opacity duration-200 starting:opacity-0 data-[exit]:opacity-0';
+  'fixed inset-0 z-50 flex bg-foreground/40 transition-opacity duration-200 motion-reduce:transition-none starting:opacity-0 data-[exit]:opacity-0';
 
 const BACKDROP_SIDE_CLASSES: Record<MnvDrawerSide, string> = {
   left: 'justify-start',
@@ -32,7 +32,7 @@ const BACKDROP_SIDE_CLASSES: Record<MnvDrawerSide, string> = {
 };
 
 const PANEL_BASE_CLASSES =
-  'h-full w-full max-w-[90vw] flex flex-col bg-surface text-foreground shadow-lg overflow-hidden transition-transform duration-200 ease-out';
+  'h-full w-full max-w-[90vw] flex flex-col bg-surface text-foreground shadow-lg overflow-hidden transition-transform duration-200 ease-out motion-reduce:transition-none';
 
 const COMPONENT_HOST_CLASSES = '[&>*]:flex [&>*]:flex-col [&>*]:flex-1 [&>*]:min-h-0 [&>*]:h-full';
 

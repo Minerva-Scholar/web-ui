@@ -1,4 +1,5 @@
 import {
+  AfterContentChecked,
   afterRenderEffect,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -9,7 +10,6 @@ import {
   forwardRef,
   inject,
   input,
-  OnInit,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -104,7 +104,9 @@ const CHECKBOX_BOX_DISABLED_CLASSES =
     </span>
   `,
 })
-export class MnvCheckboxComponent implements OnInit, ControlValueAccessor, MnvFormFieldControl {
+export class MnvCheckboxComponent
+  implements AfterContentChecked, ControlValueAccessor, MnvFormFieldControl
+{
   private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly formFieldState = inject(MNV_FORM_FIELD_STATE, { optional: true });
   private readonly group = inject(MNV_CHECKBOX_GROUP, { optional: true });
@@ -232,7 +234,7 @@ export class MnvCheckboxComponent implements OnInit, ControlValueAccessor, MnvFo
     });
   }
 
-  ngOnInit(): void {
+  ngAfterContentChecked(): void {
     this.controlSync.connect();
   }
 

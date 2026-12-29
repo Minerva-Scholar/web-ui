@@ -16,6 +16,7 @@ const SECOND_TOAST_DURATION_MS = 6000;
 const ELAPSED_BEFORE_PAUSE_MS = 2000;
 const PAUSE_HOLD_MS = 10000;
 const LONG_WAIT_MS = 60000;
+const MOUSE_MOVE: PointerEventInit = { bubbles: true, pointerType: 'mouse' };
 
 const CLOSE_BUTTON_LABEL = 'Fechar notificação';
 const INFO_TITLE = 'Sincronização em andamento';
@@ -126,6 +127,7 @@ describe('MnvToast', () => {
     TestBed.resetTestingModule();
     document.body.querySelectorAll('mnv-toast-container').forEach((el) => el.remove());
     vi.useRealTimers();
+    Reflect.deleteProperty(document, 'elementFromPoint');
   });
 
   it('displays toasts for info, success, warning and destructive variants and removes them automatically after duration', () => {
@@ -216,6 +218,7 @@ describe('MnvToast', () => {
       expect(container).not.toBeNull();
       expect(container.className).toContain('fixed');
       expect(container.className).toContain('top-4');
+      expect(container.className).toContain('z-60');
       expect(container.className).toContain('w-[calc(100vw-2rem)]');
       expect(container.className).toContain('max-w-sm');
       expect(container.className).toContain('pointer-events-none');
@@ -294,6 +297,7 @@ describe('MnvToast', () => {
 
     expect(closeButton.className).toContain('opacity-0');
     expect(closeButton.className).toContain('group-hover:opacity-100');
+    expect(closeButton.className).toContain('motion-reduce:transition-none');
 
     vi.advanceTimersByTime(ELAPSED_BEFORE_PAUSE_MS);
     flushViews();
@@ -328,6 +332,77 @@ describe('MnvToast', () => {
     flushViews();
     expect(getToastById(secondId)).toBeNull();
     expect(getToastElements()).toHaveLength(0);
+  });
+
+  describe('dismissing a toast while the pointer pauses the countdown', () => {
+    function showTwoToasts(): { service: MnvToastService; firstId: string; secondId: string } {
+      const fixture = TestBed.createComponent(ToastHostComponent);
+      fixture.detectChanges();
+      const service = fixture.componentInstance.toastService;
+      const firstId = service.info(INFO_TITLE, undefined, { duration: CUSTOM_DURATION_MS });
+      const secondId = service.success(SUCCESS_TITLE, undefined, { duration: CUSTOM_DURATION_MS });
+      flushViews();
+      return { service, firstId, secondId };
+    }
+
+    it('resumes the remaining toasts when the hovered toast is closed', () => {
+      const { service, firstId, secondId } = showTwoToasts();
+      const firstToastEl = getToastById(firstId) as HTMLElement;
+
+      firstToastEl.dispatchEvent(new MouseEvent('mouseenter'));
+      firstToastEl
+        .querySelector<HTMLButtonElement>(`button[aria-label="${CLOSE_BUTTON_LABEL}"]`)
+        ?.click();
+      flushViews();
+
+      expect(getToastById(secondId)).not.toBeNull();
+      expect(service.paused()).toBe(false);
+
+      vi.advanceTimersByTime(CUSTOM_DURATION_MS);
+      flushViews();
+      expect(getToastElements()).toHaveLength(0);
+    });
+
+    it('stays paused when the pointer is over another toast, until that one is dismissed', () => {
+      const { service, firstId, secondId } = showTwoToasts();
+      const thirdId = service.warning(WARNING_TITLE, undefined, { duration: CUSTOM_DURATION_MS });
+      flushViews();
+
+      getToastById(secondId)?.dispatchEvent(new MouseEvent('mouseenter'));
+      service.dismiss(firstId);
+      flushViews();
+      vi.advanceTimersByTime(PAUSE_HOLD_MS);
+      flushViews();
+      expect(getToastById(secondId)).not.toBeNull();
+      expect(getToastById(thirdId)).not.toBeNull();
+
+      service.dismiss(secondId);
+      flushViews();
+      vi.advanceTimersByTime(CUSTOM_DURATION_MS);
+      flushViews();
+      expect(getToastById(thirdId)).toBeNull();
+    });
+
+    it('stays paused while another toast takes the place of the closed one under the mouse', () => {
+      const { service, firstId, secondId } = showTwoToasts();
+      const firstToastEl = getToastById(firstId) as HTMLElement;
+      const secondToastEl = getToastById(secondId) as HTMLElement;
+      document.elementFromPoint = () => secondToastEl;
+
+      firstToastEl.dispatchEvent(new MouseEvent('mouseenter'));
+      flushViews();
+      firstToastEl.dispatchEvent(new PointerEvent('pointermove', MOUSE_MOVE));
+      service.dismiss(firstId);
+      flushViews();
+      vi.advanceTimersByTime(PAUSE_HOLD_MS);
+      flushViews();
+      expect(getToastById(secondId)).not.toBeNull();
+
+      document.body.dispatchEvent(new PointerEvent('pointermove', MOUSE_MOVE));
+      vi.advanceTimersByTime(CUSTOM_DURATION_MS);
+      flushViews();
+      expect(getToastById(secondId)).toBeNull();
+    });
   });
 
   it('removes toasts immediately on dismiss(id) and dismissAll()', () => {

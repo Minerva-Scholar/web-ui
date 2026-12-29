@@ -21,7 +21,7 @@ const ITEM_VARIANT_CLASSES: Record<MnvMenuItemVariant, string> = {
   default:
     'text-foreground cursor-pointer hover:bg-surface-hover focus-visible:bg-surface-hover data-[open]:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2',
   destructive:
-    'text-destructive cursor-pointer hover:bg-destructive-soft hover:text-destructive-soft-fg focus-visible:bg-destructive-soft focus-visible:text-destructive-soft-fg focus-visible:focus-ring-destructive focus-visible:-outline-offset-2',
+    'text-destructive-soft-fg cursor-pointer hover:bg-destructive-soft focus-visible:bg-destructive-soft focus-visible:focus-ring-destructive focus-visible:-outline-offset-2',
 };
 
 const ITEM_DISABLED_CLASSES = 'text-disabled cursor-not-allowed';

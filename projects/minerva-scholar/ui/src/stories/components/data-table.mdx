@@ -45,6 +45,10 @@ Use `loading` quando ainda não há dados para mostrar, como na primeira carga o
 />
 ```
 
+## Ordenação
+
+A ordenação local de textos segue a ordem alfabética do português, com ou sem acento: "Álgebra" vem antes de "Biologia". Números dentro do texto são comparados pelo valor, então "Turma 2" vem antes de "Turma 10". Com `manualSorting`, essa regra fica a cargo da API.
+
 ## Busca
 
 A busca espera a pessoa parar de digitar por `searchDebounceMs` (padrão de 300 ms) antes de atualizar `[(search)]` e voltar à página 1. Assim, a tabela não filtra nem dispara uma consulta a cada tecla. Limpar o campo vale na hora, e com `0` a busca vale a cada tecla.

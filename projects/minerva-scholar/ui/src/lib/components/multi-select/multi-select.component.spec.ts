@@ -1,4 +1,10 @@
-import { ApplicationRef, Component, PLATFORM_ID, signal } from '@angular/core';
+import {
+  ApplicationRef,
+  ChangeDetectionStrategy,
+  Component,
+  PLATFORM_ID,
+  signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -37,11 +43,17 @@ const TOP_TRIGGER_BOTTOM = 120;
 const TRIGGER_WIDTH = 240;
 const RESIZED_TRIGGER_WIDTH = 320;
 const PANEL_HEIGHT = 200;
+const UNKNOWN_VALUE = 'desconhecida';
+const TOUCHED_NOTICE = 'Campo visitado';
 const UNACCENTED_LABEL_TERM = 'CALCULO';
 const UNACCENTED_DESCRIPTION_TERM = 'logica';
 
 function getBodyListbox(): HTMLElement | null {
   return document.body.querySelector('[role="listbox"]');
+}
+
+function getSearchInput(): HTMLInputElement | null {
+  return document.body.querySelector(`input[placeholder="${SEARCH_PLACEHOLDER}"]`);
 }
 
 function getBodyPanel(): HTMLElement | null {
@@ -176,6 +188,41 @@ class NgModelMultiSelectHostComponent {
   readonly ariaLabel = STANDALONE_ARIA_LABEL;
   readonly options = SAMPLE_OPTIONS;
   readonly selected = signal<readonly string[]>(INITIAL_NG_MODEL_VALUE);
+}
+
+@Component({
+  imports: [MnvMultiSelectComponent],
+  template: `
+    <mnv-multi-select [options]="options" [aria-label]="ariaLabel" />
+    {{ registerCheck() }}
+  `,
+})
+class CheckCountingMultiSelectHostComponent {
+  readonly ariaLabel = STANDALONE_ARIA_LABEL;
+  readonly options = SAMPLE_OPTIONS;
+  checkCount = 0;
+
+  registerCheck(): string {
+    this.checkCount++;
+    return '';
+  }
+}
+
+@Component({
+  imports: [ReactiveFormsModule, MnvMultiSelectComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <mnv-multi-select [options]="options" [formControl]="control" [aria-label]="ariaLabel" />
+    @if (control.touched) {
+      <p id="touched-notice">{{ notice }}</p>
+    }
+  `,
+})
+class TouchedMultiSelectHostComponent {
+  readonly ariaLabel = STANDALONE_ARIA_LABEL;
+  readonly options = SAMPLE_OPTIONS;
+  readonly notice = TOUCHED_NOTICE;
+  readonly control = new FormControl(null);
 }
 
 describe('MnvMultiSelectComponent', () => {
@@ -735,5 +782,153 @@ describe('MnvMultiSelectComponent', () => {
 
     expect(getBodyPanel()).toBeNull();
     expect(getBodyListbox()).toBeNull();
+  });
+
+  it.each([{ searchable: false }, { searchable: true }])(
+    'closes the list on Tab and lets the focus follow from the trigger (searchable: $searchable)',
+    async ({ searchable }) => {
+      const fixture = TestBed.createComponent(MultiSelectHostComponent);
+      fixture.componentInstance.searchable.set(searchable);
+      fixture.detectChanges();
+
+      const triggerEl = fixture.nativeElement.querySelector(
+        'button[role="combobox"]',
+      ) as HTMLButtonElement;
+      triggerEl.focus();
+      triggerEl.click();
+      await flushOverlay(fixture);
+
+      const focusedEl = document.activeElement as HTMLElement;
+      expect(focusedEl).toBe(searchable ? getSearchInput() : triggerEl);
+
+      const tabEvent = new KeyboardEvent('keydown', {
+        key: 'Tab',
+        bubbles: true,
+        cancelable: true,
+      });
+      focusedEl.dispatchEvent(tabEvent);
+      fixture.detectChanges();
+
+      expect(getBodyListbox()).toBeNull();
+      expect(triggerEl.getAttribute('aria-expanded')).toBe('false');
+      expect(tabEvent.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(triggerEl);
+    },
+  );
+
+  it('keeps the focus on the control when an option is pressed and lets the search receive it', async () => {
+    const fixture = TestBed.createComponent(MultiSelectHostComponent);
+    fixture.componentInstance.searchable.set(true);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+
+    const pressOption = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    getBodyOptions()[0].dispatchEvent(pressOption);
+    expect(pressOption.defaultPrevented).toBe(true);
+
+    const pressSearch = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    getSearchInput()?.dispatchEvent(pressSearch);
+    expect(pressSearch.defaultPrevented).toBe(false);
+  });
+
+  it.each([
+    { selected: [], summary: DEFAULT_PLACEHOLDER, tone: 'text-muted' },
+    { selected: [UNKNOWN_VALUE], summary: '1 selecionado', tone: 'text-foreground' },
+    { selected: ['calc', UNKNOWN_VALUE], summary: '2 selecionados', tone: 'text-foreground' },
+    {
+      selected: ['calc', 'alg', UNKNOWN_VALUE],
+      summary: '3 selecionados',
+      tone: 'text-foreground',
+    },
+  ])(
+    'shows "$summary" for $selected, without the raw value of a missing option',
+    ({ selected, summary, tone }) => {
+      const fixture = TestBed.createComponent(MultiSelectHostComponent);
+      fixture.componentInstance.selected.set(selected);
+      fixture.detectChanges();
+
+      const summaryEl = fixture.nativeElement.querySelector('button[role="combobox"] > span');
+      expect(summaryEl.textContent.trim()).toBe(summary);
+      expect(summaryEl.className).toContain(tone);
+      expect(fixture.componentInstance.selected()).toEqual(selected);
+    },
+  );
+
+  it('shows the count until the options of the current value are loaded', () => {
+    const fixture = TestBed.createComponent(MultiSelectHostComponent);
+    fixture.componentInstance.options.set([]);
+    fixture.componentInstance.selected.set(['calc', 'alg']);
+    fixture.detectChanges();
+
+    const triggerEl = fixture.nativeElement.querySelector('button[role="combobox"]');
+    expect(triggerEl.textContent.trim()).toBe('2 selecionados');
+
+    fixture.componentInstance.options.set(SAMPLE_OPTIONS);
+    fixture.detectChanges();
+
+    expect(triggerEl.textContent.trim()).toBe('Cálculo I, Algoritmos');
+    expect(fixture.componentInstance.selected()).toEqual(['calc', 'alg']);
+  });
+
+  it('listens to the page only while the list is open, without checking the parent when closed', async () => {
+    const fixture = TestBed.createComponent(CheckCountingMultiSelectHostComponent);
+    const appRef = TestBed.inject(ApplicationRef);
+    const host = fixture.componentInstance;
+    await flushOverlay(fixture);
+
+    const countChecksOnPageEvents = () => {
+      const checksBefore = host.checkCount;
+      document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('resize'));
+      appRef.tick();
+      return host.checkCount - checksBefore;
+    };
+
+    expect(host.checkCount).toBeGreaterThan(0);
+    expect(countChecksOnPageEvents()).toBe(0);
+
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+    expect(getBodyListbox()).not.toBeNull();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await flushOverlay(fixture);
+    expect(getBodyListbox()).toBeNull();
+    expect(countChecksOnPageEvents()).toBe(0);
+  });
+
+  it('measures the trigger on resize only while the list is open', async () => {
+    const fixture = TestBed.createComponent(CheckCountingMultiSelectHostComponent);
+    await flushOverlay(fixture);
+    const triggerEl = fixture.nativeElement.querySelector('button[role="combobox"]');
+
+    triggerEl.click();
+    await flushOverlay(fixture);
+    const measureTrigger = vi.spyOn(triggerEl, 'getBoundingClientRect');
+    window.dispatchEvent(new Event('resize'));
+    expect(measureTrigger).toHaveBeenCalled();
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    await flushOverlay(fixture);
+    expect(getBodyListbox()).toBeNull();
+    measureTrigger.mockClear();
+    window.dispatchEvent(new Event('resize'));
+    expect(measureTrigger).not.toHaveBeenCalled();
+  });
+
+  it('updates a parent that reads control.touched when the list closes by a press outside', async () => {
+    const fixture = TestBed.createComponent(TouchedMultiSelectHostComponent);
+    await flushOverlay(fixture);
+    fixture.nativeElement.querySelector('button[role="combobox"]').click();
+    await flushOverlay(fixture);
+    expect(fixture.nativeElement.textContent).not.toContain(TOUCHED_NOTICE);
+
+    document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+    TestBed.inject(ApplicationRef).tick();
+
+    expect(fixture.nativeElement.textContent).toContain(TOUCHED_NOTICE);
   });
 });

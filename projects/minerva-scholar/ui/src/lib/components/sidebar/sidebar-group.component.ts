@@ -73,7 +73,10 @@ export class MnvSidebarGroupComponent {
 
   protected readonly hostClass = computed(() => cn('flex flex-col gap-0.5', this.class()));
   protected readonly caretClass = computed(() =>
-    cn('transition-transform duration-150', !this.expanded() && '-rotate-90'),
+    cn(
+      'transition-transform duration-150 motion-reduce:transition-none',
+      !this.expanded() && '-rotate-90',
+    ),
   );
   protected readonly contentClass = computed(() =>
     this.isItemsVisible() ? 'flex flex-col gap-0.5' : 'hidden',

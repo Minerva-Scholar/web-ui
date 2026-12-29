@@ -162,6 +162,76 @@ class DataTableHostComponent {
   }
 }
 
+interface SubjectRecord {
+  id: string;
+  name: string | null | undefined;
+  startsAt?: Date;
+}
+
+const SUBJECT_COLUMN_HELPER = createMnvColumnHelper<SubjectRecord>();
+const NAME_COLUMN_ID = 'name';
+const STARTS_AT_COLUMN_ID = 'startsAt';
+const SUBJECT_COLUMNS: readonly MnvDataTableColumnDef<SubjectRecord>[] =
+  SUBJECT_COLUMN_HELPER.columns([
+    SUBJECT_COLUMN_HELPER.accessor(NAME_COLUMN_ID, { header: 'Disciplina' }),
+    SUBJECT_COLUMN_HELPER.accessor(STARTS_AT_COLUMN_ID, { header: 'Início', cell: '' }),
+  ]);
+const SORT_BY_NAME: MnvDataTableSortingState = [{ id: NAME_COLUMN_ID, desc: false }];
+const SORT_BY_NAME_DESC: MnvDataTableSortingState = [{ id: NAME_COLUMN_ID, desc: true }];
+const SORT_BY_START_THEN_NAME: MnvDataTableSortingState = [
+  { id: STARTS_AT_COLUMN_ID, desc: false },
+  { id: NAME_COLUMN_ID, desc: false },
+];
+const UNSORTED_ACCENTED_NAMES = ['Zoologia', 'Álgebra', 'Ética', 'Biologia'];
+const SORTED_ACCENTED_NAMES = ['Álgebra', 'Biologia', 'Ética', 'Zoologia'];
+const TEXT_SORT_FNS = [
+  'text',
+  'textCaseSensitive',
+  'alphanumeric',
+  'alphanumericCaseSensitive',
+] as const;
+const CASE_SENSITIVE_SORT_FNS = ['textCaseSensitive', 'alphanumericCaseSensitive'] as const;
+const CASE_INSENSITIVE_SORT_FNS = ['text', 'alphanumeric'] as const;
+const MIXED_CASE_NAMES = ['Ética', 'álgebra', 'Álgebra'];
+const LEADING_EMPTY_NAMES_COUNT = 10;
+const EARLIER_DATE = new Date('2026-02-01T00:00:00Z');
+const LATER_DATE = new Date('2026-08-01T00:00:00Z');
+
+function toSubjects(names: readonly (string | null | undefined)[]): SubjectRecord[] {
+  return names.map((name, index) => ({ id: `subject-${index}`, name }));
+}
+
+function createNameColumns(
+  sortFn: (typeof TEXT_SORT_FNS)[number],
+): readonly MnvDataTableColumnDef<SubjectRecord>[] {
+  return SUBJECT_COLUMN_HELPER.columns([
+    SUBJECT_COLUMN_HELPER.accessor(NAME_COLUMN_ID, { header: 'Disciplina', sortFn }),
+  ]);
+}
+
+@Component({
+  imports: [MnvDataTableComponent],
+  template: `
+    <mnv-data-table
+      [data]="data()"
+      [columns]="columns()"
+      [sorting]="sorting()"
+      [paginated]="false"
+    />
+  `,
+})
+class SubjectTableHostComponent {
+  readonly data = signal<readonly SubjectRecord[]>([]);
+  readonly columns = signal(SUBJECT_COLUMNS);
+  readonly sorting = signal(SORT_BY_NAME);
+}
+
+function renderSubjectNames(setup: (host: SubjectTableHostComponent) => void): string[] {
+  const fixture = TestBed.createComponent(SubjectTableHostComponent);
+  setup(fixture.componentInstance);
+  fixture.detectChanges();
+  return getBodyRows(fixture.nativeElement).map((row) => getRowTextCells(row)[0]);
+}
 function getErrorAlert(hostEl: HTMLElement): HTMLElement | null {
   return hostEl.querySelector('tbody [role="alert"]');
 }
@@ -818,5 +888,95 @@ describe('MnvDataTableComponent', () => {
     expect(firstRowCells[0].className).toContain('text-right');
     expect(firstRowCells[0].className).toContain('px-3');
     expect(firstRowCells[1].className).not.toContain('font-mono');
+  });
+});
+
+describe('MnvDataTableComponent local text sorting', () => {
+  it('places accented names in alphabetical order when the column does not define sortFn', () => {
+    const data = toSubjects(UNSORTED_ACCENTED_NAMES);
+
+    expect(renderSubjectNames((host) => host.data.set(data))).toEqual(SORTED_ACCENTED_NAMES);
+    expect(
+      renderSubjectNames((host) => {
+        host.data.set(data);
+        host.sorting.set(SORT_BY_NAME_DESC);
+      }),
+    ).toEqual([...SORTED_ACCENTED_NAMES].reverse());
+  });
+
+  it.each(TEXT_SORT_FNS)(
+    'places accented names in alphabetical order with sortFn "%s"',
+    (sortFn) => {
+      expect(
+        renderSubjectNames((host) => {
+          host.data.set(toSubjects(UNSORTED_ACCENTED_NAMES));
+          host.columns.set(createNameColumns(sortFn));
+        }),
+      ).toEqual(SORTED_ACCENTED_NAMES);
+    },
+  );
+
+  it.each(CASE_SENSITIVE_SORT_FNS)('puts the uppercase name first on a tie with "%s"', (sortFn) => {
+    expect(
+      renderSubjectNames((host) => {
+        host.data.set(toSubjects(MIXED_CASE_NAMES));
+        host.columns.set(createNameColumns(sortFn));
+      }),
+    ).toEqual(['Álgebra', 'álgebra', 'Ética']);
+  });
+
+  it.each(CASE_INSENSITIVE_SORT_FNS)(
+    'keeps the incoming order on a case tie with "%s"',
+    (sortFn) => {
+      expect(
+        renderSubjectNames((host) => {
+          host.data.set(toSubjects([...MIXED_CASE_NAMES, 'Biologia']));
+          host.columns.set(createNameColumns(sortFn));
+        }),
+      ).toEqual(['álgebra', 'Álgebra', 'Biologia', 'Ética']);
+    },
+  );
+
+  it('compares the numbers inside accented names by value', () => {
+    expect(
+      renderSubjectNames((host) =>
+        host.data.set(toSubjects(['Física 1', 'Ética 10', 'Ética 2', 'Etica 3'])),
+      ),
+    ).toEqual(['Ética 2', 'Etica 3', 'Ética 10', 'Física 1']);
+  });
+
+  it.each([
+    { situation: 'null names first', emptyName: null, expected: ['', 'Álgebra', 'Zoologia'] },
+    {
+      situation: 'undefined names last',
+      emptyName: undefined,
+      expected: ['Álgebra', 'Zoologia', ''],
+    },
+  ])('keeps $situation', ({ emptyName, expected }) => {
+    expect(
+      renderSubjectNames((host) => host.data.set(toSubjects(['Zoologia', emptyName, 'Álgebra']))),
+    ).toEqual(expected);
+  });
+
+  it('sorts accented names even when the first rows have no name', () => {
+    const emptyNames = Array.from({ length: LEADING_EMPTY_NAMES_COUNT }, () => null);
+    const names = renderSubjectNames((host) =>
+      host.data.set(toSubjects([...emptyNames, ...UNSORTED_ACCENTED_NAMES])),
+    );
+
+    expect(names.slice(LEADING_EMPTY_NAMES_COUNT)).toEqual(SORTED_ACCENTED_NAMES);
+  });
+
+  it('sorts dates by time and breaks ties by the accented name', () => {
+    expect(
+      renderSubjectNames((host) => {
+        host.data.set([
+          { id: 'later', name: 'Biologia', startsAt: LATER_DATE },
+          { id: 'earlier-z', name: 'Zoologia', startsAt: new Date(EARLIER_DATE) },
+          { id: 'earlier-a', name: 'Álgebra', startsAt: new Date(EARLIER_DATE) },
+        ]);
+        host.sorting.set(SORT_BY_START_THEN_NAME);
+      }),
+    ).toEqual(['Álgebra', 'Zoologia', 'Biologia']);
   });
 });

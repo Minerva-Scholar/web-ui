@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { moduleMetadata, type Meta, type StoryObj } from '@storybook/angular-vite';
+import { MnvButtonComponent } from '../../lib/components/button/button.component';
 import { MnvFormFieldComponent } from '../../lib/components/form-field';
 import {
   MnvMultiSelectComponent,
@@ -9,6 +10,7 @@ import {
 } from '../../lib/components/multi-select';
 
 const MULTI_SELECT_SIZES: readonly MnvMultiSelectSize[] = ['sm', 'md', 'lg'];
+const SIMULATED_LOADING_MS = 2000;
 
 const DISCIPLINE_OPTIONS: readonly MnvMultiSelectOption<string>[] = [
   {
@@ -96,7 +98,12 @@ const meta: Meta<MultiSelectStoryArgs> = {
   component: MnvMultiSelectComponent,
   decorators: [
     moduleMetadata({
-      imports: [ReactiveFormsModule, MnvFormFieldComponent, MnvMultiSelectComponent],
+      imports: [
+        ReactiveFormsModule,
+        MnvButtonComponent,
+        MnvFormFieldComponent,
+        MnvMultiSelectComponent,
+      ],
     }),
   ],
   argTypes: {
@@ -127,7 +134,8 @@ const meta: Meta<MultiSelectStoryArgs> = {
       control: 'boolean',
     },
     loading: {
-      description: 'Exibe indicador giratório no gatilho e define `aria-busy="true"`.',
+      description:
+        'Exibe indicador giratório no gatilho e define `aria-busy="true"`. Não bloqueia o campo: combine com `disabled` enquanto as opções carregam.',
       control: 'boolean',
     },
     required: {
@@ -275,7 +283,7 @@ export const SizesAndStates: Story = {
               <th class="py-2 pr-3 font-medium">tamanho</th>
               <th class="py-2 px-3 font-medium">default</th>
               <th class="py-2 px-3 font-medium">searchable</th>
-              <th class="py-2 px-3 font-medium">loading</th>
+              <th class="py-2 px-3 font-medium">loading e disabled</th>
               <th class="py-2 px-3 font-medium">invalid</th>
               <th class="py-2 pl-3 font-medium">disabled</th>
             </tr>
@@ -304,9 +312,10 @@ export const SizesAndStates: Story = {
                 </td>
                 <td class="py-3 px-3">
                   <mnv-multi-select
-                    [options]="options"
+                    [options]="[]"
                     [size]="size"
                     [loading]="true"
+                    [disabled]="true"
                     [value]="['algoritmos']"
                     class="w-48"
                     [attr.aria-label]="'Multi select ' + size + ' carregando'"
@@ -361,7 +370,7 @@ import {
             <th class="py-2 pr-3 font-medium">tamanho</th>
             <th class="py-2 px-3 font-medium">default</th>
             <th class="py-2 px-3 font-medium">searchable</th>
-            <th class="py-2 px-3 font-medium">loading</th>
+            <th class="py-2 px-3 font-medium">loading e disabled</th>
             <th class="py-2 px-3 font-medium">invalid</th>
             <th class="py-2 pl-3 font-medium">disabled</th>
           </tr>
@@ -390,9 +399,10 @@ import {
               </td>
               <td class="py-3 px-3">
                 <mnv-multi-select
-                  [options]="options"
+                  [options]="[]"
                   [size]="size"
                   [loading]="true"
+                  [disabled]="true"
                   [value]="['algoritmos']"
                   class="w-48"
                   [attr.aria-label]="'Multi select ' + size + ' carregando'"
@@ -454,6 +464,97 @@ export class MultiSelectSizesAndStatesComponent {
       control.markAsTouched();
     }
   }
+}`,
+      },
+    },
+  },
+};
+
+export const LoadingOptions: Story = {
+  tags: ['!dev'],
+  render: () => {
+    const options = signal<readonly MnvMultiSelectOption<string>[]>([]);
+    const loading = signal(true);
+    const load = (): void => {
+      options.set([]);
+      loading.set(true);
+      setTimeout(() => {
+        options.set(DISCIPLINE_OPTIONS);
+        loading.set(false);
+      }, SIMULATED_LOADING_MS);
+    };
+    load();
+
+    return {
+      props: {
+        options,
+        loading,
+        load,
+        selected: signal<readonly string[]>(['algoritmos', 'redes']),
+      },
+      template: `
+        <div class="flex flex-col gap-default max-w-md">
+          <mnv-form-field label="Disciplinas">
+            <mnv-multi-select
+              [options]="options()"
+              [(value)]="selected"
+              [loading]="loading()"
+              [disabled]="loading()"
+              placeholder="Selecione as disciplinas..."
+            />
+          </mnv-form-field>
+
+          <button
+            mnvButton
+            variant="secondary"
+            size="sm"
+            class="self-start"
+            [disabled]="loading()"
+            (click)="load()"
+          >
+            Simular o carregamento
+          </button>
+        </div>
+      `,
+    };
+  },
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import {
+  MnvFormFieldComponent,
+  MnvMultiSelectComponent,
+  MnvMultiSelectOption,
+} from '@minerva-scholar/ui';
+import { CatalogService } from './catalog.service';
+
+@Component({
+  selector: 'app-multi-select-loading-options',
+  imports: [MnvFormFieldComponent, MnvMultiSelectComponent],
+  template: \`
+    <mnv-form-field label="Disciplinas">
+      <mnv-multi-select
+        [options]="options()"
+        [(value)]="selected"
+        [loading]="subjects.isLoading()"
+        [disabled]="!subjects.hasValue()"
+        placeholder="Selecione as disciplinas..."
+      />
+    </mnv-form-field>
+  \`,
+})
+export class MultiSelectLoadingOptionsComponent {
+  private readonly catalogService = inject(CatalogService);
+
+  readonly subjects = rxResource({ stream: () => this.catalogService.listSubjects() });
+  readonly options = computed<readonly MnvMultiSelectOption<string>[]>(() =>
+    this.subjects.hasValue()
+      ? this.subjects.value().map(({ code, name }) => ({ value: code, label: name }))
+      : [],
+  );
+  readonly selected = signal<readonly string[]>(['algoritmos', 'redes']);
 }`,
       },
     },
